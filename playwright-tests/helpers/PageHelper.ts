@@ -307,6 +307,34 @@ export class PageHelper {
       throw new SessionEndedError(`submitting ${eventId} got HTTP ${status} and CCD did not save it`);
     }
 
+    // Submits an event whose submit callback answers with warnings, as Remove document does for each document it
+    // removes: the first Submit comes back with the warnings, which are checked to contain expectedWarning and then
+    // accepted with "Ignore Warning and Submit", which submits the event again and saves it (through submitEvent,
+    // with its session checks). Fails if the first Submit saves the event without a warning, or is rejected.
+    async submitEventAcceptingWarning(expectedWarning: string, buttonName: string = 'Submit', responseTimeoutSeconds: number = continueRetries.responseTimeoutSeconds) {
+      const submitButton = this.page.getByRole('button', { name: buttonName });
+      await submitButton.waitFor({ state: 'visible' });
+      const submitResponse = this.page
+        .waitForResponse(
+          (response) => response.request().method() === 'POST' && /\/data\/cases\/\d+\/events(\?|$)/.test(response.url()),
+          { timeout: responseTimeoutSeconds * 1000 },
+        )
+        .catch(() => null);
+      await submitButton.click();
+      const response = await submitResponse;
+      if (response === null) {
+        throw new Error(`Submitting did not get a response from CCD within ${responseTimeoutSeconds}s`);
+      }
+      const body = await response.text().catch(() => '');
+      if (response.ok() || response.status() !== 422 || !this.isWarningOnly(body)) {
+        throw new Error(`Submitting was expected to come back with a warning, but CCD answered HTTP ${response.status()}: ${body.slice(0, 500)}`);
+      }
+      const warnings: string[] = JSON.parse(body).callbackWarnings;
+      expect(warnings.join('\n'), 'The warning shown on submitting').toContain(expectedWarning);
+      // On check your answers XUI's button is "Ignore Warning and Submit" (on other pages "... and Continue")
+      await this.submitEvent('Ignore Warning', responseTimeoutSeconds);
+    }
+
     // Whether CCD's response body only holds callback warnings, which the user can continue past
     private isWarningOnly(body: string): boolean {
       try {

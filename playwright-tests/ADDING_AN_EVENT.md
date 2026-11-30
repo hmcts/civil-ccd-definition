@@ -49,7 +49,11 @@ yarn event:info
                                 only when: applicant1Represented = "No" OR specRespondent1Represented = "No"
   CHANGE_SOLICITOR_EMAIL        Change solicitor's information    caseworker-civil-solicitor
   ...
+
+Left out as system events (civil-service does them, see systemEvents in event-info.ts): TAKE_CASE_OFFLINE
 ```
+
+A system event is one a user role could do but in practice only civil-service does, so the journeys have no step for it. Each is listed with why in `systemEvents` at the top of `playwright-tests/scripts/event-info.ts`, and `yarn event:info <EVENT_ID>` gives the reason.
 
 With an event ID, it prints what you need to write the classes and the event file:
 
@@ -65,6 +69,18 @@ States:
   Offered in: CASE_ISSUED, AWAITING_CASE_DETAILS_NOTIFICATION, AWAITING_RESPONDENT_ACKNOWLEDGEMENT, ...
   Moves the claim to: no change (or set by civil-service)
   Check your answers page: no (the last page submits)
+Callbacks (code that runs during the event):
+  As it starts (about to start), which can fill in its pages:
+    civil-service /cases/callbacks/about-to-start
+  On Continue from page Applicant1SolicitorEmail (mid event), which can check the page or fill in the next:
+    civil-service /cases/callbacks/mid/validate-applicant1-solicitor-email
+  ...
+  As it is submitted, before CCD saves it (about to submit), which can change the case, or answer with errors or warnings:
+    civil-service /cases/callbacks/about-to-submit
+  Once saved (submitted), which gives the confirmation page:
+    civil-service /cases/callbacks/submitted
+  Read civil-service's handler for the event to see what they do:
+    grep -rl "CHANGE_SOLICITOR_EMAIL" <civil-service>/src/main/java/uk/gov/hmcts/reform/civil/handler/callback
 Pages (3), with the fields XUI can show. In XUI a field's element is #<field ID>:
   ...
   2. Applicant1SolicitorEmail
@@ -98,11 +114,16 @@ From it, note:
    ```
 
    Pages can also differ through a field civil-service fills in differently for each journey (such as `setSmallClaimsFlag` in `CREATE_SDO`). `yarn event:info` shows those conditions but not which journey they fit, so read the condition or try the event by hand in each journey.
+7. **The callbacks**: the code civil-service runs during the event, and so what your classes have to allow for:
+   - **As it starts (about to start)**: civil-service can fill in the pages, so a list or a value already on a page comes from it. An API class gets it by starting the event. Remove document is an example: its only page is a read-only list of the case's documents that civil-service builds when the event starts.
+   - **On Continue from a page (mid event)**: civil-service checks the page, or sets what the next page shows. The UI class just presses Continue; the API class lists that page so it is validated (section 4).
+   - **As it is submitted (about to submit)**: civil-service changes the case as it is saved, and can answer with errors, or with warnings the user has to accept. For warnings, the UI class submits with `pageHelper.submitEventAcceptingWarning('<text the warning contains>')` in place of `submitEvent()`, and the API class submits with `ignoreWarning` set to true. Remove document warns for each document it removes.
+   - **Once saved (submitted)**: civil-service gives the confirmation page. With no submitted callback, or one that returns nothing, there is no confirmation page and XUI goes straight back to the case.
 
 Then:
 
 - **Try the event by hand in XUI on AAT**, as the user, on a claim in the right state (for a brand new event, on your PR's preview: see "A brand new event" in section 7). The definition doesn't say everything: which pages a given user sees, what the confirmation page says, and what civil-service rejects.
-- **Read civil-service's callback handler** for the event (search `civil-service/src/main/java` for the event ID, under `handler/callback/user`). It shows what it validates (for example, dates that must be in the past) and the confirmation header. `CHANGE_SOLICITOR_EMAIL`'s handler checks the email and confirms with "You have updated a claimant's legal representative's information".
+- **Read civil-service's callback handler** for the event, which the `grep` at the end of the callbacks finds (it is usually under `handler/callback/user`). It shows what it validates (for example, dates that must be in the past) and the confirmation header. `CHANGE_SOLICITOR_EMAIL`'s handler checks the email and confirms with "You have updated a claimant's legal representative's information".
 
 Write what you find in a comment at the top of the UI class. The next person to change it will need it.
 
@@ -121,9 +142,8 @@ Copy a UI class for an event shaped like yours and change it:
 `CHANGE_SOLICITOR_EMAIL`'s UI class, copied from `AmendPartyDetails.ts`:
 
 ```typescript
-import { expect, Page } from '@playwright/test';
+import { Page } from '@playwright/test';
 import { PageHelper } from '../../../../helpers/PageHelper';
-import { ButtonHelper } from '../../../../helpers/ButtonHelper.ts';
 
 // The claimant's solicitor changing their own email address for notifications (event CHANGE_SOLICITOR_EMAIL, "Change
 // solicitor's information"). civil-service works out which party's legal representative is making the change, so the
@@ -131,11 +151,9 @@ import { ButtonHelper } from '../../../../helpers/ButtonHelper.ts';
 // should go to a different address than MyHMCTS has, and the email address, which civil-service checks. The event has
 // no check your answers page and leaves the claim in its state.
 export class ChangeSolicitorEmail {
-  private buttonHelper: ButtonHelper;
   private pageHelper: PageHelper;
 
   constructor(public page: Page) {
-    this.buttonHelper = new ButtonHelper(this.page);
     this.pageHelper = new PageHelper(this.page);
   }
 
@@ -146,8 +164,7 @@ export class ChangeSolicitorEmail {
     await this.page.locator('#applicantSolicitor1UserDetails_email').fill(email);
     await this.pageHelper.submitEvent();
 
-    await expect(this.page.locator('#confirmation-header')).toContainText('You have updated a claimant\'s legal representative\'s information');
-    await this.buttonHelper.closeAndReturnToCaseDetailsButton.click();
+    await this.pageHelper.closeConfirmationPage('You have updated a claimant\'s legal representative\'s information');
   }
 }
 ```
@@ -158,8 +175,8 @@ A UI class:
 - has a `submit(...)` method that takes the answers as parameters
 - opens the event with `pageHelper.selectNextStep('<Next step name>')`
 - fills in each page with the element IDs `yarn event:info` gives, and moves on with `pageHelper.continueToNextPage()`
-- submits with `pageHelper.submitEvent()`, from the last page or the check your answers page
-- checks the confirmation page, where there is one, and closes it
+- submits with `pageHelper.submitEvent()`, from the last page or the check your answers page, or with `pageHelper.submitEventAcceptingWarning(...)` where civil-service warns on submit (see the callbacks in section 2)
+- checks the confirmation page's heading and goes back to the case with `pageHelper.closeConfirmationPage('<heading>')`, where there is one; where there isn't, waits until XUI is back on the case
 
 Tips:
 

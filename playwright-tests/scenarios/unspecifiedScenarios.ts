@@ -499,8 +499,9 @@ const scenarios: Scenario[] = [
   },
 
   // Court staff events: a case note once the claim is issued, the particulars of claim added with "Add or amend claim
-  // documents", the legal representatives' details amended, then after the claimant's response the case is stayed and
-  // the hearing centre admin messages a judge, who replies, and the stay is lifted. Then the claim is taken offline.
+  // documents", the sealed claim form removed with "Remove document", the legal representatives' details amended, then
+  // after the claimant's response the case is stayed and the hearing centre admin messages a judge, who replies, and
+  // the stay is lifted. Then the claim is taken offline.
   {
     name: 'UNSPEC_1v1_FAST_COURT_STAFF_EVENTS',
     tags: [NIGHTLY],
@@ -508,6 +509,7 @@ const scenarios: Scenario[] = [
       ...individual1v1,
       ADD_CASE_NOTE: 'Yes',
       ADD_OR_AMEND_CLAIM_DOCUMENTS: 'Yes',
+      REMOVE_DOCUMENT: 'Yes',
       AMEND_PARTY_DETAILS: 'Yes',
       STAY_CASE: 'Yes',
       SEND_AND_REPLY: 'Yes',

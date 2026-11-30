@@ -575,6 +575,7 @@ Defaults apply when a parameter is not set. Every on/off parameter takes Yes or 
 | `AMEND_PARTY_DETAILS` | Yes, No | No | Optional event: once Notify claim details has run, the hearing centre admin changes the legal representatives' email addresses with "Amend party details": Defendant 1's solicitor's to the address they sign in with (the claim is created with a made-up one) and the claimant's solicitor's to theirs. The test checks they were saved. Skipped where Defendant 1 is a litigant in person or the claim went offline when notified. Has an API version. |
 | `CHANGE_SOLICITOR_EMAIL` | Yes, No | No | Optional step: once the defendants have the claim, the claimant's solicitor sets the email address they get notifications at, with "Change solicitor's information". Has an API version. |
 | `DISMISS_CASE` | Yes, No | No | Optional event, once the rest of the journey has run or where STOP_AT_STATE or STOP_AFTER_TEST stops it: the hearing centre admin dismisses the case with "Dismiss case", which moves it to CASE_DISMISSED and tells the parties. It is offered in the same states as "Settle this claim", but not CASE_STAYED. Cannot be used with SETTLE_CLAIM, DISCONTINUE_CLAIM or CASE_PROCEEDS_IN_CASEMAN. Has an API version. |
+| `REMOVE_DOCUMENT` | Yes, No | No | Optional event: once the claim is issued, the ctsc or hearing admin can "Remove document". The test removes the Sealed Claim Form - claims can still progress without this document. Has an API version. |
 
 <!-- End of the claim parameters written from e2e/journey/settings.ts -->
 

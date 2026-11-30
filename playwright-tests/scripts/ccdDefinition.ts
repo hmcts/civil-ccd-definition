@@ -15,6 +15,10 @@ export interface CcdEvent {
   ShowSummary?: string;
   // When XUI offers the event in Next step, as a show condition on the case data
   EventEnablingCondition?: string;
+  // The service the event calls back, and when: as it starts, as it is submitted (before CCD saves it) and once saved
+  CallBackURLAboutToStartEvent?: string;
+  CallBackURLAboutToSubmitEvent?: string;
+  CallBackURLSubmittedEvent?: string;
 }
 
 // Whether the definition hides the event from XUI's Next step list for everyone (it can only be done through the API)
@@ -32,6 +36,8 @@ interface CcdEventField {
   FieldShowCondition?: string;
   PageShowCondition?: string;
   PageLabel?: string;
+  // The service the page calls back when Continue is pressed on it
+  CallBackURLMidEvent?: string;
 }
 
 interface CcdField {
@@ -142,6 +148,8 @@ export interface EventPage {
   id: string;
   label?: string;
   showCondition?: string;
+  // The service the page calls back when Continue is pressed on it, if it does
+  midEventCallback?: string;
   fields: EventPageField[];
 }
 
@@ -190,6 +198,7 @@ export function eventPages(eventId: string): EventPage[] {
     const page = pages.get(row.PageID) ?? { id: row.PageID, order: row.PageDisplayOrder ?? 0, fields: [] };
     page.label = page.label ?? row.PageLabel;
     page.showCondition = page.showCondition ?? row.PageShowCondition;
+    page.midEventCallback = page.midEventCallback ?? (row.CallBackURLMidEvent || undefined);
     const field = fieldsById.get(row.CaseFieldID);
     const displayContext = row.DisplayContext ?? 'OPTIONAL';
     const described = field === undefined ? { type: 'unknown' } : describeField(field.FieldType, field.FieldTypeParameter, row.CaseFieldID, 0);
@@ -204,7 +213,7 @@ export function eventPages(eventId: string): EventPage[] {
     });
     pages.set(row.PageID, page);
   }
-  return [...pages.values()].sort((a, b) => a.order - b.order).map((page) => ({ id: page.id, label: page.label, showCondition: page.showCondition, fields: page.fields }));
+  return [...pages.values()].sort((a, b) => a.order - b.order).map((page) => ({ id: page.id, label: page.label, showCondition: page.showCondition, midEventCallback: page.midEventCallback, fields: page.fields }));
 }
 
 interface CcdEventAuthorisation {

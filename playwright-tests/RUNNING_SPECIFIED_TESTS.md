@@ -463,6 +463,7 @@ Defaults apply when a parameter is not set. Every on/off parameter takes Yes or 
 | `CHANGE_SOLICITOR_EMAIL` | Yes, No | No | Optional step: once the defendants have the claim, the claimant's solicitor sets the email address they get notifications at, with "Change solicitor's information". Has an API version. |
 | `DISMISS_CASE` | Yes, No | No | Optional step, once the rest of the journey has run or where it is stopped: the hearing centre admin dismisses the case with "Dismiss case", which moves it to CASE_DISMISSED. Cannot be used with SETTLE_CLAIM, DISCONTINUE_CLAIM or CASE_PROCEEDS_IN_CASEMAN. Has an API version. |
 | `MEDIATION_SUCCESSFUL` | Yes, No | No | Optional step: mediation settles a small claim, which stays the case (CASE_STAYED) and ends the journey, instead of mediation being unsuccessful. |
+| `REMOVE_DOCUMENT` | Yes, No | No | Optional event: once the claim is issued, the ctsc or hearing admin can "Remove document". The test removes the Sealed Claim Form - claims can still progress without this document. Has an API version. |
 
 <!-- End of the claim parameters written from e2e/journey/settings.ts -->
 

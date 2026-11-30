@@ -111,6 +111,19 @@ function printField(field: EventPageField, indent: string) {
   (field.parts ?? []).forEach((part) => printField(part, `${indent}  - `.replace('- ', '  ')));
 }
 
+// Where a callback goes: civil-service (the definition's \${CCD_DEF_CASE_SERVICE_BASE_URL}), or the service it names,
+// and the path, e.g. "civil-service /cases/callbacks/about-to-start"
+function callback(url: string | undefined): string | undefined {
+  if (!url) {
+    return undefined;
+  }
+  const match = /^\$\{([A-Z_]+)\}(.*)$/.exec(url.trim());
+  if (match === null) {
+    return url.trim();
+  }
+  return `${match[1] === 'CCD_DEF_CASE_SERVICE_BASE_URL' ? 'civil-service' : match[1]} ${match[2]}`;
+}
+
 function describe(event: CcdEvent) {
   const done = covered();
   const steps = journeySteps();
@@ -140,6 +153,25 @@ function describe(event: CcdEvent) {
   }
 
   const pages = eventPages(event.ID);
+  // The code the event runs, so you know what to read before writing its classes: what fills in its pages, checks
+  // them, and changes the case as it is saved
+  const callbacks = [
+    ['As it starts (about to start), which can fill in its pages', callback(event.CallBackURLAboutToStartEvent)],
+    ...pages.map((page) => [`On Continue from page ${page.id} (mid event), which can check the page or fill in the next`, callback(page.midEventCallback)]),
+    ['As it is submitted, before CCD saves it (about to submit), which can change the case, or answer with errors or warnings', callback(event.CallBackURLAboutToSubmitEvent)],
+    ['Once saved (submitted), which gives the confirmation page', callback(event.CallBackURLSubmittedEvent)],
+  ].filter(([, url]) => url !== undefined);
+  console.log('\nCallbacks (code that runs during the event):');
+  if (callbacks.length === 0) {
+    console.log('  none: the event only saves what is entered');
+  } else {
+    callbacks.forEach(([when, url]) => console.log(`  ${when}:\n    ${url}`));
+    if (callbacks.some(([, url]) => url?.startsWith('civil-service'))) {
+      console.log(`  Read civil-service's handler for the event to see what they do:`);
+      console.log(`    grep -rl "${event.ID}" <civil-service>/src/main/java/uk/gov/hmcts/reform/civil/handler/callback`);
+    }
+  }
+
   console.log(`\nPages (${pages.length}), with the fields XUI can show. In XUI a field's element is #<field ID>:`);
   pages.forEach((page, index) => {
     console.log(`\n  ${index + 1}. ${page.id}${page.label ? ` - ${page.label}` : ''}`);
