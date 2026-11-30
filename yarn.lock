@@ -453,13 +453,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@opensourcesforge/envguard@npm:^1.1.1":
-  version: 1.1.1
-  resolution: "@opensourcesforge/envguard@npm:1.1.1"
-  checksum: 10/59431b3a2155f086a8ef41c7b26202ca334ec0fc00d02ca50fe5ef568b9a33ed72077cce90bb1237f08b1b04da115894e3e99f95d4cf5cbe2c6a36e53e77877e
-  languageName: node
-  linkType: hard
-
 "@pkgjs/parseargs@npm:^0.11.0":
   version: 0.11.0
   resolution: "@pkgjs/parseargs@npm:0.11.0"
@@ -1588,7 +1581,6 @@ __metadata:
     "@axe-core/playwright": "npm:^4.10.0"
     "@eslint/js": "npm:^10.0.0"
     "@faker-js/faker": "npm:^10.0.0"
-    "@opensourcesforge/envguard": "npm:^1.1.1"
     "@playwright/test": "npm:1.65.1"
     "@types/node": "npm:^26.0.0"
     "@typescript-eslint/eslint-plugin": "npm:^8.0.0"

@@ -301,7 +301,6 @@
     "@axe-core/playwright": "^4.10.0",
     "@eslint/js": "^10.0.0",
     "@faker-js/faker": "^10.0.0",
-    "@opensourcesforge/envguard": "^1.1.1",
     "@playwright/test": "1.65.1",
     "@types/node": "^26.0.0",
     "@typescript-eslint/eslint-plugin": "^8.0.0",
