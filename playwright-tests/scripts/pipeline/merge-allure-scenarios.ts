@@ -47,7 +47,7 @@ const statusOrder = ['failed', 'broken', 'passed', 'skipped', 'unknown'];
 const failureScreenshotName = 'Failure screenshot';
 
 const label = (result: AllureResult, name: string) => result.labels?.find((l) => l.name === name)?.value;
-// " > chromium > ../../playwright-tests/e2e/journeys/SpecifiedSS.test.ts > SPEC_1v1_SMALL > test3" → its parts
+// " > chromium > ../../playwright-tests/e2e/tests/SpecifiedSS.test.ts > SPEC_1v1_SMALL > test3" → its parts
 const titleParts = (result: AllureResult) => (label(result, 'titlePath') ?? '').split(' > ').map((p) => p.trim()).filter(Boolean);
 const testNumber = (parts: string[]) => Number(parts.find((p) => /^test\d+$/.test(p))?.slice(4) ?? Number.MAX_SAFE_INTEGER);
 const hash = (text: string) => crypto.createHash('md5').update(text).digest('hex');

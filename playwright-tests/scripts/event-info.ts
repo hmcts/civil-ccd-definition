@@ -3,7 +3,7 @@ import path from 'node:path';
 import { CcdEvent, EventPageField, eventPages, eventRoles, hiddenFromXui, userEvents } from './ccdDefinition.ts';
 
 // What you need to know to add an event, from the CCD definition and the journeys, so you can copy an existing UI
-// class, API class and event file (playwright-tests/events) and change them:
+// class, API class and event file (playwright-tests/eventFiles) and change them:
 //   yarn event:info <EVENT_ID>   the event's Next step name, who can do it, the states it is offered in and moves the
 //                                claim to, its pages and fields, and each journey's steps to choose "after" from
 //   yarn event:info              the Next step events with no UI class yet
@@ -36,9 +36,9 @@ function covered(): { names: Set<string>; mentioned: string; eventFiles: Set<str
       names.add(match[1]);
     }
   }
-  const sources = [...tsFiles(path.join(root, 'e2e/flows')), ...tsFiles(path.join(root, 'e2e/journey')), ...tsFiles(path.join(root, 'events'))];
+  const sources = [...tsFiles(path.join(root, 'e2e/flows')), ...tsFiles(path.join(root, 'e2e/journey')), ...tsFiles(path.join(root, 'eventFiles'))];
   const mentioned = sources.map((file) => readFileSync(file, 'utf8')).join('\n');
-  const eventFiles = new Set(tsFiles(path.join(root, 'events'))
+  const eventFiles = new Set(tsFiles(path.join(root, 'eventFiles'))
     .map((file) => /id:\s*'([A-Z0-9_]+)'/.exec(readFileSync(file, 'utf8'))?.[1])
     .filter((id): id is string => id !== undefined));
   return { names, mentioned, eventFiles };
@@ -109,7 +109,7 @@ function describe(event: CcdEvent) {
     console.log(`  ${event.Description}`);
   }
   if (done.eventFiles.has(event.ID)) {
-    console.log('  Already wired in by an event file in playwright-tests/events.');
+    console.log('  Already wired in by an event file in playwright-tests/eventFiles.');
   } else if (isCovered(event, done)) {
     console.log('  The journeys already do it (a class or step in e2e/flows or e2e/journey).');
   }

@@ -1,8 +1,8 @@
 import { expect } from '@playwright/test';
-import { sessionUsers } from '../../helpers/SessionHelper.ts';
-import { PaymentHelper } from '../../helpers/PaymentHelper.ts';
-import * as ui from '../flows/events/ui/index.ts';
-import { JourneyContext, JourneyStep, insertAfterStep } from './journeyRunner.ts';
+import { sessionUsers } from '../../../helpers/SessionHelper.ts';
+import { PaymentHelper } from '../../../helpers/PaymentHelper.ts';
+import * as ui from '../../flows/events/ui/index.ts';
+import { JourneyContext, JourneyStep, insertAfterStep } from '../journeyRunner.ts';
 
 // What the refund approver does with the refund (REFUND): approve it, reject it, or return it to the claimant's solicitor,
 // who changes the reason and sends it again, after which it is approved

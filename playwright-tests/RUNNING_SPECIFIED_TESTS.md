@@ -1,6 +1,6 @@
 # Running the specified claim journey
 
-Example command lines for the playwright-tests specified journey (playwright-tests/e2e/journeys/SpecifiedSS.test.ts), and the parameters a claim can be built with. Run every command from the repository root. Settings are environment variables put in front of the command. Add --headed to watch the browser. The unspecified journey has its own guide, RUNNING_UNSPECIFIED_TESTS.md.
+Example command lines for the playwright-tests specified journey (playwright-tests/e2e/tests/SpecifiedSS.test.ts), and the parameters a claim can be built with. Run every command from the repository root. Settings are environment variables put in front of the command. Add --headed to watch the browser. The unspecified journey has its own guide, RUNNING_UNSPECIFIED_TESTS.md.
 
 Each command starts the journey from scratch: it creates a new specified (money) claim and takes it through the steps in order. A step that is switched off, that the claim type does not have, or that comes after STOP_AFTER_TEST is left out of the run, so the report only lists the steps that run. A step that turns out not to apply while the journey runs, such as one after STOP_AT_STATE, is skipped. The journey currently ends with court staff confirming the judge's final order, which moves the claim to All_FINAL_ORDERS_ISSUED. A small claim goes to mediation, then after unsuccessful mediation gets a legal adviser's small claims Standard Direction Order, the solicitors' evidence uploads and a small claims hearing notice, the claimant's solicitor pays the hearing fee and the trial bundle is created. After the hearing the judge's final order and the order review take it to All_FINAL_ORDERS_ISSUED, as on the other tracks.
 
@@ -9,14 +9,21 @@ Each command starts the journey from scratch: it creates a new specified (money)
 ENV picks the settings file playwright-tests/env/.env.<ENV>, exactly as for the unspecified journey (see section 1 of RUNNING_UNSPECIFIED_TESTS.md for the preview settings).
 
 ```bash
-ENV=aat npx playwright test playwright-tests/e2e/journeys/SpecifiedSS.test.ts --project chromium
+ENV=aat npx playwright test playwright-tests/e2e/tests/SpecifiedSS.test.ts --project chromium
 ```
 
 ```bash
-ENV=preview PREVIEW_SERVICE=ccd PR_NUMBER=8265 npx playwright test playwright-tests/e2e/journeys/SpecifiedSS.test.ts --project chromium
+ENV=preview PREVIEW_SERVICE=ccd PR_NUMBER=8265 npx playwright test playwright-tests/e2e/tests/SpecifiedSS.test.ts --project chromium
 ```
 
 ## 2. Steps
+
+To see the steps a scenario or your settings run, in order, with the reason for each one left out, use yarn list:steps. It runs nothing and needs no environment. Add --running to show only the steps that run:
+
+```bash
+yarn list:steps SPEC_1v1_FAST
+CLAIM_TYPE=1v2DS STAY_CASE=Yes yarn list:steps SPECIFIED
+```
 
 Steps, in the order they run:
 
@@ -73,13 +80,13 @@ Every event step has an API version except PAY_HEARING_FEE, which is paid in the
 Everything that has an API version through the API (All_FINAL_ORDERS_ISSUED is the last state the journey reaches, so every step that has an API version uses it):
 
 ```bash
-ENV=aat API_UNTIL=All_FINAL_ORDERS_ISSUED npx playwright test playwright-tests/e2e/journeys/SpecifiedSS.test.ts --project chromium
+ENV=aat API_UNTIL=All_FINAL_ORDERS_ISSUED npx playwright test playwright-tests/e2e/tests/SpecifiedSS.test.ts --project chromium
 ```
 
 Create the claim through the API, then do the extension and the responses through the UI:
 
 ```bash
-ENV=aat API_UNTIL=AWAITING_RESPONDENT_ACKNOWLEDGEMENT INFORM_AGREED_EXTENSION=Yes npx playwright test playwright-tests/e2e/journeys/SpecifiedSS.test.ts --project chromium --headed
+ENV=aat API_UNTIL=AWAITING_RESPONDENT_ACKNOWLEDGEMENT INFORM_AGREED_EXTENSION=Yes npx playwright test playwright-tests/e2e/tests/SpecifiedSS.test.ts --project chromium --headed
 ```
 
 ### API_FROM: the UI first, then the API
@@ -96,13 +103,13 @@ How the switch happens:
 Do a 1v2DS claim in the UI up to and including the claimant's response, which is the step that confirms JUDICIAL_REFERRAL, then the rest of the journey through the API:
 
 ```bash
-ENV=aat CLAIM_TYPE=1v2DS API_FROM=JUDICIAL_REFERRAL npx playwright test playwright-tests/e2e/journeys/SpecifiedSS.test.ts --project chromium
+ENV=aat CLAIM_TYPE=1v2DS API_FROM=JUDICIAL_REFERRAL npx playwright test playwright-tests/e2e/tests/SpecifiedSS.test.ts --project chromium
 ```
 
 API_UNTIL and API_FROM can be used together: the steps go through the API until API_UNTIL, the UI between the two, and the API again from API_FROM, so API_FROM must be a later state. For example, get to the order quickly, make the Standard Direction Order in the UI, and finish the journey through the API once it moves the claim to CASE_PROGRESSION:
 
 ```bash
-ENV=aat API_UNTIL=JUDICIAL_REFERRAL API_FROM=CASE_PROGRESSION npx playwright test playwright-tests/e2e/journeys/SpecifiedSS.test.ts --project chromium
+ENV=aat API_UNTIL=JUDICIAL_REFERRAL API_FROM=CASE_PROGRESSION npx playwright test playwright-tests/e2e/tests/SpecifiedSS.test.ts --project chromium
 ```
 
 A step that goes through the API checks the claim's state and what it saved, but doesn't open the event's pages, so use API_FROM after the event you are checking, not before it.
@@ -114,13 +121,13 @@ STOP_AT_STATE=<state> stops as soon as the claim is in that state, and STOP_AFTE
 Settling, discontinuing, taking the claim offline or dismissing it (SETTLE_CLAIM, DISCONTINUE_CLAIM, CASE_PROCEEDS_IN_CASEMAN, DISMISS_CASE) still runs where the journey is stopped, so the claim can be closed at any point. An invalid combination of settings fails the run before the first test, with every problem listed: for example more than one of SETTLE_CLAIM, DISCONTINUE_CLAIM, CASE_PROCEEDS_IN_CASEMAN and DISMISS_CASE, settling or discontinuing as the claimant's solicitor against two defendants where one is a litigant in person, or closing the claim where the journey ends in a state the event is not offered in (such as SETTLE_CLAIM=MARK_PAID_IN_FULL after successful mediation, or DISCONTINUE_CLAIM on a journey that runs to All_FINAL_ORDERS_ISSUED).
 
 ```bash
-ENV=aat STOP_AFTER_TEST=ASSIGN_DEFENDANT_SOLICITORS KEEP_CASE_ASSIGNMENTS=Yes npx playwright test playwright-tests/e2e/journeys/SpecifiedSS.test.ts --project chromium
+ENV=aat STOP_AFTER_TEST=ASSIGN_DEFENDANT_SOLICITORS KEEP_CASE_ASSIGNMENTS=Yes npx playwright test playwright-tests/e2e/tests/SpecifiedSS.test.ts --project chromium
 ```
 
 STOP_AT_STATE=AWAITING_RESPONDENT_ACKNOWLEDGEMENT stops as soon as the claim is issued, while it waits for the defendants to respond. The defendants' solicitors are assigned to the claim before the run stops, as ASSIGN_DEFENDANT_SOLICITORS is skipped, so you can carry on as them by hand. A defendant who is a litigant in person has no solicitor, so is not assigned. This only happens when STOP_AT_STATE is set to AWAITING_RESPONDENT_ACKNOWLEDGEMENT. Add KEEP_CASE_ASSIGNMENTS=Yes, or the clean-up at the end of the run takes the case away from them again.
 
 ```bash
-ENV=aat CLAIM_TYPE=1v2DS API_UNTIL=AWAITING_RESPONDENT_ACKNOWLEDGEMENT STOP_AT_STATE=AWAITING_RESPONDENT_ACKNOWLEDGEMENT KEEP_CASE_ASSIGNMENTS=Yes npx playwright test playwright-tests/e2e/journeys/SpecifiedSS.test.ts --project chromium
+ENV=aat CLAIM_TYPE=1v2DS API_UNTIL=AWAITING_RESPONDENT_ACKNOWLEDGEMENT STOP_AT_STATE=AWAITING_RESPONDENT_ACKNOWLEDGEMENT KEEP_CASE_ASSIGNMENTS=Yes npx playwright test playwright-tests/e2e/tests/SpecifiedSS.test.ts --project chromium
 ```
 
 States the journey reaches: PENDING_CASE_ISSUED, AWAITING_RESPONDENT_ACKNOWLEDGEMENT, AWAITING_APPLICANT_INTENTION, JUDICIAL_REFERRAL, CASE_PROGRESSION, HEARING_READINESS, PREPARE_FOR_HEARING_CONDUCT_HEARING, DECISION_OUTCOME, IN_MEDIATION, CASE_STAYED, All_FINAL_ORDERS_ISSUED, PROCEEDS_IN_HERITAGE_SYSTEM.
@@ -130,7 +137,7 @@ States the journey reaches: PENDING_CASE_ISSUED, AWAITING_RESPONDENT_ACKNOWLEDGE
 INFORM_AGREED_EXTENSION=Yes runs the extension steps. The new deadline is 14 days after the current one, moved to a working day (weekends and GOV.UK England and Wales bank holidays are skipped). The test checks the response deadline is the agreed date afterwards, and in a 1v2SS claim that Defendant 2's deadline moved too.
 
 ```bash
-ENV=aat CLAIM_TYPE=1v2DS INFORM_AGREED_EXTENSION=Yes npx playwright test playwright-tests/e2e/journeys/SpecifiedSS.test.ts --project chromium
+ENV=aat CLAIM_TYPE=1v2DS INFORM_AGREED_EXTENSION=Yes npx playwright test playwright-tests/e2e/tests/SpecifiedSS.test.ts --project chromium
 ```
 
 ## 6. Defendant responses: defences, admissions and counterclaims
@@ -157,25 +164,25 @@ In a 1v2DS claim the claim stays in AWAITING_RESPONDENT_ACKNOWLEDGEMENT after De
 In a 1v2DS claim Defendant 2's solicitor should only see Defendant 2's financial pages. If they are shown one of Defendant 1's (DefendantSelfEmployment, DefendantIncomeExpenses or DefendantIncomeExpensesFullAdmission, which hold Defendant 1's answers), the step fails. Those pages' show conditions in the CCD definition need isRespondent1 = "Yes"; until that fix is deployed, a 1v2DS claim where both defendants admit and pay later fails at Defendant 2's response.
 
 ```bash
-ENV=aat RESPONDENT1_RESPONSE=FULL_ADMISSION ADMISSION_PAYMENT_ROUTE=BY_SET_DATE npx playwright test playwright-tests/e2e/journeys/SpecifiedSS.test.ts --project chromium
+ENV=aat RESPONDENT1_RESPONSE=FULL_ADMISSION ADMISSION_PAYMENT_ROUTE=BY_SET_DATE npx playwright test playwright-tests/e2e/tests/SpecifiedSS.test.ts --project chromium
 ```
 
 ```bash
-ENV=aat RESPONDENT1_RESPONSE=PART_ADMISSION ADMISSION_PAYMENT_ROUTE=SUGGESTION_OF_REPAYMENT_PLAN npx playwright test playwright-tests/e2e/journeys/SpecifiedSS.test.ts --project chromium
+ENV=aat RESPONDENT1_RESPONSE=PART_ADMISSION ADMISSION_PAYMENT_ROUTE=SUGGESTION_OF_REPAYMENT_PLAN npx playwright test playwright-tests/e2e/tests/SpecifiedSS.test.ts --project chromium
 ```
 
 ```bash
-ENV=aat RESPONDENT1_RESPONSE=PART_ADMISSION ADMISSION_PAYMENT_ROUTE=SUGGESTION_OF_REPAYMENT_PLAN RESPONDENT1_EMPLOYMENT=SELF_EMPLOYED npx playwright test playwright-tests/e2e/journeys/SpecifiedSS.test.ts --project chromium
+ENV=aat RESPONDENT1_RESPONSE=PART_ADMISSION ADMISSION_PAYMENT_ROUTE=SUGGESTION_OF_REPAYMENT_PLAN RESPONDENT1_EMPLOYMENT=SELF_EMPLOYED npx playwright test playwright-tests/e2e/tests/SpecifiedSS.test.ts --project chromium
 ```
 
 ```bash
-ENV=aat CLAIM_TYPE=1v2DS RESPONDENT1_RESPONSE=FULL_DEFENCE RESPONDENT2_RESPONSE=COUNTER_CLAIM npx playwright test playwright-tests/e2e/journeys/SpecifiedSS.test.ts --project chromium
+ENV=aat CLAIM_TYPE=1v2DS RESPONDENT1_RESPONSE=FULL_DEFENCE RESPONDENT2_RESPONSE=COUNTER_CLAIM npx playwright test playwright-tests/e2e/tests/SpecifiedSS.test.ts --project chromium
 ```
 
 Through the API:
 
 ```bash
-ENV=aat CLAIM_TYPE=1v2SS RESPONDENT1_RESPONSE=FULL_DEFENCE RESPONDENT2_RESPONSE=PART_ADMISSION API_UNTIL=JUDICIAL_REFERRAL npx playwright test playwright-tests/e2e/journeys/SpecifiedSS.test.ts --project chromium
+ENV=aat CLAIM_TYPE=1v2SS RESPONDENT1_RESPONSE=FULL_DEFENCE RESPONDENT2_RESPONSE=PART_ADMISSION API_UNTIL=JUDICIAL_REFERRAL npx playwright test playwright-tests/e2e/tests/SpecifiedSS.test.ts --project chromium
 ```
 
 Through the API, a 2v1 defendant can only give the two claimants different responses when one of them is a full defence. Other combinations stop with an error; use the UI for them.
@@ -196,11 +203,11 @@ Proceeding, the claimant uploads a response to the defence and answers the direc
 | Does not proceed (CLAIMANT_PROCEED=No) | PROCEEDS_IN_HERITAGE_SYSTEM | PROCEEDS_IN_HERITAGE_SYSTEM |
 
 ```bash
-ENV=aat CLAIM_TYPE=1v2DS npx playwright test playwright-tests/e2e/journeys/SpecifiedSS.test.ts --project chromium
+ENV=aat CLAIM_TYPE=1v2DS npx playwright test playwright-tests/e2e/tests/SpecifiedSS.test.ts --project chromium
 ```
 
 ```bash
-ENV=aat TRACK=SMALL_CLAIM CLAIMANT_PROCEED=No API_UNTIL=All_FINAL_ORDERS_ISSUED npx playwright test playwright-tests/e2e/journeys/SpecifiedSS.test.ts --project chromium
+ENV=aat TRACK=SMALL_CLAIM CLAIMANT_PROCEED=No API_UNTIL=All_FINAL_ORDERS_ISSUED npx playwright test playwright-tests/e2e/tests/SpecifiedSS.test.ts --project chromium
 ```
 
 ### After admissions (1v1)
@@ -223,11 +230,11 @@ A full admission paid immediately asks nothing: the claimant only sees when the 
 | Admits part of it, by a set date or a repayment plan | Accepts the amount, rejects the date or plan | JUDICIAL_REFERRAL |
 
 ```bash
-ENV=aat RESPONDENT1_RESPONSE=PART_ADMISSION ADMISSION_PAYMENT_ROUTE=SUGGESTION_OF_REPAYMENT_PLAN npx playwright test playwright-tests/e2e/journeys/SpecifiedSS.test.ts --project chromium
+ENV=aat RESPONDENT1_RESPONSE=PART_ADMISSION ADMISSION_PAYMENT_ROUTE=SUGGESTION_OF_REPAYMENT_PLAN npx playwright test playwright-tests/e2e/tests/SpecifiedSS.test.ts --project chromium
 ```
 
 ```bash
-ENV=aat RESPONDENT1_RESPONSE=FULL_ADMISSION ADMISSION_PAYMENT_ROUTE=BY_SET_DATE CLAIMANT_ACCEPTS_PLAN=No CLAIMANT_SUGGESTED_PAYMENT=REPAYMENT_PLAN API_UNTIL=All_FINAL_ORDERS_ISSUED npx playwright test playwright-tests/e2e/journeys/SpecifiedSS.test.ts --project chromium
+ENV=aat RESPONDENT1_RESPONSE=FULL_ADMISSION ADMISSION_PAYMENT_ROUTE=BY_SET_DATE CLAIMANT_ACCEPTS_PLAN=No CLAIMANT_SUGGESTED_PAYMENT=REPAYMENT_PLAN API_UNTIL=All_FINAL_ORDERS_ISSUED npx playwright test playwright-tests/e2e/tests/SpecifiedSS.test.ts --project chromium
 ```
 
 Through the API, asking for judgment (accepting a date or plan) only works without interest or fixed commencement costs; use the UI for those.
@@ -248,11 +255,11 @@ CASE_FLAGS switches on the case flag steps. Once the claimant has responded and 
 The holders are CASE, CLAIMANT_1, CLAIMANT_2 (2v1) and DEFENDANT_1, DEFENDANT_2 (1v2). A specified claim's directions questionnaires name no experts or witnesses, so they cannot be flagged. A holder the claim does not have stops the run before it starts.
 
 ```bash
-ENV=aat CASE_FLAGS=representative STOP_AFTER_TEST=MAKE_CASE_FLAG_INACTIVE npx playwright test playwright-tests/e2e/journeys/SpecifiedSS.test.ts --project chromium
+ENV=aat CASE_FLAGS=representative STOP_AFTER_TEST=MAKE_CASE_FLAG_INACTIVE npx playwright test playwright-tests/e2e/tests/SpecifiedSS.test.ts --project chromium
 ```
 
 ```bash
-ENV=aat CLAIM_TYPE=1v2DS API_UNTIL=JUDICIAL_REFERRAL CASE_FLAGS='CASE:CF0002,DEFENDANT_2:PF0015:Spanish' STOP_AFTER_TEST=MAKE_CASE_FLAG_INACTIVE npx playwright test playwright-tests/e2e/journeys/SpecifiedSS.test.ts --project chromium
+ENV=aat CLAIM_TYPE=1v2DS API_UNTIL=JUDICIAL_REFERRAL CASE_FLAGS='CASE:CF0002,DEFENDANT_2:PF0015:Spanish' STOP_AFTER_TEST=MAKE_CASE_FLAG_INACTIVE npx playwright test playwright-tests/e2e/tests/SpecifiedSS.test.ts --project chromium
 ```
 
 ## 9. Manage Contact Information
@@ -267,11 +274,11 @@ A party's email and first address line are changed, someone attending for an org
 civil-service does not let a solicitor manage contact information while a claim waits in AWAITING_APPLICANT_INTENTION (a 1v1 full admission paid immediately), so a solicitor's run is skipped then; the admin's still runs.
 
 ```bash
-ENV=aat MANAGE_CONTACT_INFORMATION=representative STOP_AFTER_TEST=MANAGE_CONTACT_INFORMATION npx playwright test playwright-tests/e2e/journeys/SpecifiedSS.test.ts --project chromium
+ENV=aat MANAGE_CONTACT_INFORMATION=representative STOP_AFTER_TEST=MANAGE_CONTACT_INFORMATION npx playwright test playwright-tests/e2e/tests/SpecifiedSS.test.ts --project chromium
 ```
 
 ```bash
-ENV=aat CLAIM_TYPE=1v2DS DEFENDANT_TYPE=COMPANY API_UNTIL=JUDICIAL_REFERRAL MANAGE_CONTACT_INFORMATION='admin:CLAIMANT_1,respondent1Solicitor:DEFENDANT_1_ORGANISATION_INDIVIDUALS,respondent2Solicitor:DEFENDANT_2' STOP_AFTER_TEST=MANAGE_CONTACT_INFORMATION npx playwright test playwright-tests/e2e/journeys/SpecifiedSS.test.ts --project chromium
+ENV=aat CLAIM_TYPE=1v2DS DEFENDANT_TYPE=COMPANY API_UNTIL=JUDICIAL_REFERRAL MANAGE_CONTACT_INFORMATION='admin:CLAIMANT_1,respondent1Solicitor:DEFENDANT_1_ORGANISATION_INDIVIDUALS,respondent2Solicitor:DEFENDANT_2' STOP_AFTER_TEST=MANAGE_CONTACT_INFORMATION npx playwright test playwright-tests/e2e/tests/SpecifiedSS.test.ts --project chromium
 ```
 
 ## 10. Notice of change
@@ -286,13 +293,13 @@ A specified claim is not notified, so the earliest the notices of change can com
 A LIP defendant gets a solicitor once the claim is issued, and the solicitor responds:
 
 ```bash
-ENV=aat CLAIM_TYPE=1v1LIP NOTICE_OF_CHANGE=DEFENDANT_1 STOP_AFTER_TEST=RESPOND_TO_DEFENCE npx playwright test playwright-tests/e2e/journeys/SpecifiedSS.test.ts --project chromium
+ENV=aat CLAIM_TYPE=1v1LIP NOTICE_OF_CHANGE=DEFENDANT_1 STOP_AFTER_TEST=RESPOND_TO_DEFENCE npx playwright test playwright-tests/e2e/tests/SpecifiedSS.test.ts --project chromium
 ```
 
 Both parties change solicitor once the claimant has responded:
 
 ```bash
-ENV=aat NOTICE_OF_CHANGE=CLAIMANT_1,DEFENDANT_1 NOTICE_OF_CHANGE_AFTER=RESPOND_TO_DEFENCE npx playwright test playwright-tests/e2e/journeys/SpecifiedSS.test.ts --project chromium
+ENV=aat NOTICE_OF_CHANGE=CLAIMANT_1,DEFENDANT_1 NOTICE_OF_CHANGE_AFTER=RESPOND_TO_DEFENCE npx playwright test playwright-tests/e2e/tests/SpecifiedSS.test.ts --project chromium
 ```
 
 The same settings fail the run before the first test as in the unspecified journey, with ASSIGN_DEFENDANT_SOLICITORS in place of NOTIFY_CLAIM_DETAILS.
@@ -304,7 +311,7 @@ Queries work as in the unspecified journey (see section 7 of RUNNING_UNSPECIFIED
 They come after RESPOND_TO_DEFENCE by default. QUERY_MANAGEMENT_AFTER moves them, but a defendant's solicitor can only raise one once they have the claim (ASSIGN_DEFENDANT_SOLICITORS).
 
 ```bash
-ENV=aat CLAIM_TYPE=1v1 API_UNTIL=JUDICIAL_REFERRAL QUERY_MANAGEMENT=claimant,defendant1 QUERY_MANAGEMENT_FOLLOW_UP=Yes STOP_AFTER_TEST=QUERY_MANAGEMENT npx playwright test playwright-tests/e2e/journeys/SpecifiedSS.test.ts --project chromium
+ENV=aat CLAIM_TYPE=1v1 API_UNTIL=JUDICIAL_REFERRAL QUERY_MANAGEMENT=claimant,defendant1 QUERY_MANAGEMENT_FOLLOW_UP=Yes STOP_AFTER_TEST=QUERY_MANAGEMENT npx playwright test playwright-tests/e2e/tests/SpecifiedSS.test.ts --project chromium
 ```
 
 ## 12. General applications
@@ -314,13 +321,13 @@ General applications work as in the unspecified journey (see "General applicatio
 The application comes after RESPOND_TO_DEFENCE by default, which on the small claims track leaves the claim in mediation (IN_MEDIATION). GENERAL_APPLICATION_AFTER moves it, but a defendant's solicitor can only apply or respond once they have the claim (ASSIGN_DEFENDANT_SOLICITORS).
 
 ```bash
-ENV=aat CLAIM_TYPE=1v1 API_UNTIL=JUDICIAL_REFERRAL GENERAL_APPLICATION=EXTEND_TIME STOP_AFTER_TEST=GENERAL_APPLICATION npx playwright test playwright-tests/e2e/journeys/SpecifiedSS.test.ts --project chromium
+ENV=aat CLAIM_TYPE=1v1 API_UNTIL=JUDICIAL_REFERRAL GENERAL_APPLICATION=EXTEND_TIME STOP_AFTER_TEST=GENERAL_APPLICATION npx playwright test playwright-tests/e2e/tests/SpecifiedSS.test.ts --project chromium
 ```
 
 A stay application made without notice, which the judge sends to the other side before deciding it:
 
 ```bash
-ENV=aat CLAIM_TYPE=1v1 API_UNTIL=JUDICIAL_REFERRAL GENERAL_APPLICATION=STAY_THE_CLAIM GENERAL_APPLICATION_WITH_NOTICE=No GENERAL_APPLICATION_SEND_TO_OTHER_PARTY=Yes STOP_AFTER_TEST=GENERAL_APPLICATION npx playwright test playwright-tests/e2e/journeys/SpecifiedSS.test.ts --project chromium
+ENV=aat CLAIM_TYPE=1v1 API_UNTIL=JUDICIAL_REFERRAL GENERAL_APPLICATION=STAY_THE_CLAIM GENERAL_APPLICATION_WITH_NOTICE=No GENERAL_APPLICATION_SEND_TO_OTHER_PARTY=Yes STOP_AFTER_TEST=GENERAL_APPLICATION npx playwright test playwright-tests/e2e/tests/SpecifiedSS.test.ts --project chromium
 ```
 
 ## 13. Paying fees by PBA or card
@@ -328,7 +335,7 @@ ENV=aat CLAIM_TYPE=1v1 API_UNTIL=JUDICIAL_REFERRAL GENERAL_APPLICATION=STAY_THE_
 PAYMENT_METHOD picks how the claimant's solicitor pays the claim fee and the hearing fee, and how the applicant pays a general application's fees. PBA (the default) pays from their PBA account. CARD pays on GOV.UK Pay's pages with a test card, always in the UI, even when the claim is created through the API. Use CARD when PBA payments fail on the environment, for example with "Unable to retrieve account information".
 
 ```bash
-ENV=aat PAYMENT_METHOD=CARD API_UNTIL=JUDICIAL_REFERRAL npx playwright test playwright-tests/e2e/journeys/SpecifiedSS.test.ts --project chromium
+ENV=aat PAYMENT_METHOD=CARD API_UNTIL=JUDICIAL_REFERRAL npx playwright test playwright-tests/e2e/tests/SpecifiedSS.test.ts --project chromium
 ```
 
 ### Refunds
@@ -336,7 +343,7 @@ ENV=aat PAYMENT_METHOD=CARD API_UNTIL=JUDICIAL_REFERRAL npx playwright test play
 Refunds work as in the unspecified journey (see "Refunds" in section 7 of RUNNING_UNSPECIFIED_TESTS.md for the screens, who does what and the settings). REFUND is APPROVE, REJECT or RETURN, and REFUND_AFTER moves the refund from straight after CREATE_CLAIM.
 
 ```bash
-ENV=aat API_UNTIL=AWAITING_RESPONDENT_ACKNOWLEDGEMENT REFUND=APPROVE STOP_AFTER_TEST=REFUND npx playwright test playwright-tests/e2e/journeys/SpecifiedSS.test.ts --project chromium
+ENV=aat API_UNTIL=AWAITING_RESPONDENT_ACKNOWLEDGEMENT REFUND=APPROVE STOP_AFTER_TEST=REFUND npx playwright test playwright-tests/e2e/tests/SpecifiedSS.test.ts --project chromium
 ```
 
 ## 14. Named scenarios
@@ -344,7 +351,7 @@ ENV=aat API_UNTIL=AWAITING_RESPONDENT_ACKNOWLEDGEMENT REFUND=APPROVE STOP_AFTER_
 Run a named scenario from playwright-tests/scenarios/specifiedScenarios.ts, or use a test:SPEC_* script in package.json:
 
 ```bash
-ENV=aat SCENARIOS=Yes npx playwright test playwright-tests/e2e/journeys/SpecifiedSS.test.ts --project chromium --grep @SPEC_1v2DS_FAST
+ENV=aat SCENARIOS=Yes npx playwright test playwright-tests/e2e/tests/SpecifiedSS.test.ts --project chromium --grep @SPEC_1v2DS_FAST
 ```
 
 The pipeline sets are picked by tag, each run by a project of the same name (with SCENARIOS=Yes, headless):
@@ -369,13 +376,13 @@ yarn check:scenarios checks every named scenario's settings without running anyt
 The default judgment scenarios are SPEC_1v1_DEFAULT_JUDGMENT and SPEC_1v2DS_DEFAULT_JUDGMENT:
 
 ```bash
-ENV=aat SCENARIOS=Yes npx playwright test playwright-tests/e2e/journeys/SpecifiedSS.test.ts --project chromium --grep @SPEC_1v1_DEFAULT_JUDGMENT
+ENV=aat SCENARIOS=Yes npx playwright test playwright-tests/e2e/tests/SpecifiedSS.test.ts --project chromium --grep @SPEC_1v1_DEFAULT_JUDGMENT
 ```
 
 The notice of change scenarios are SPEC_1v1_LIP_FAST_NOTICE_OF_CHANGE, where a LIP defendant gets a solicitor (yarn test:SPEC_1v1_LIP_FAST_NOTICE_OF_CHANGE), and SPEC_1v1_FAST_NOTICE_OF_CHANGE, where both parties change solicitor after the claimant's response (yarn test:SPEC_1v1_FAST_NOTICE_OF_CHANGE):
 
 ```bash
-ENV=aat SCENARIOS=Yes npx playwright test playwright-tests/e2e/journeys/SpecifiedSS.test.ts --project chromium --grep @SPEC_1v1_FAST_NOTICE_OF_CHANGE
+ENV=aat SCENARIOS=Yes npx playwright test playwright-tests/e2e/tests/SpecifiedSS.test.ts --project chromium --grep @SPEC_1v1_FAST_NOTICE_OF_CHANGE
 ```
 
 The counterclaim scenarios (SPEC_1v1_FAST_COUNTER_CLAIM, SPEC_1v2SS_FAST_COUNTER_CLAIM, SPEC_2v1_FAST_COUNTER_CLAIM and the same three on the small claims track through the API) have every defendant respond with a counterclaim, which takes the claim offline. The interest scenarios create a claim with interest: the statutory 8%, a breakdown and a different rate from a specific date in the UI (SPEC_1v1_SMALL_INTEREST_*), and 8% from a specific date through the API, to the final order (SPEC_1v1_FAST_INTEREST_FROM_DATE).

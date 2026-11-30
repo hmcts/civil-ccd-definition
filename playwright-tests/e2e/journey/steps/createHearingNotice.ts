@@ -2,7 +2,7 @@ import * as ui from '../../flows/events/ui/index.ts';
 import * as api from '../../flows/events/api/index.ts';
 import caseStates from '../../../enums/caseStates.ts';
 import yesNo from '../../../enums/yesNo.ts';
-import { runHearingNoticeScheduler } from '../hearingNoticeScheduler.ts';
+import { runHearingNoticeScheduler } from './hearingNoticeScheduler.ts';
 import { JourneyContext, JourneyStep } from '../journeyRunner.ts';
 import { JourneyConfig } from './journeyConfig.ts';
 

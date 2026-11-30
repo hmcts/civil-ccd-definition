@@ -1,11 +1,11 @@
 import { expect } from '@playwright/test';
-import caseStates from '../../enums/caseStates.ts';
-import NotSuitableSdo from '../../enums/notSuitableSdo.ts';
-import * as ui from '../flows/events/ui/index.ts';
-import * as api from '../flows/events/api/index.ts';
-import { SessionUserKey } from '../../helpers/SessionHelper.ts';
-import { WaTaskHelper } from '../../helpers/WaTaskHelper.ts';
-import { JourneyContext, JourneyStep } from './journeyRunner.ts';
+import caseStates from '../../../enums/caseStates.ts';
+import NotSuitableSdo from '../../../enums/notSuitableSdo.ts';
+import * as ui from '../../flows/events/ui/index.ts';
+import * as api from '../../flows/events/api/index.ts';
+import { SessionUserKey } from '../../../helpers/SessionHelper.ts';
+import { WaTaskHelper } from '../../../helpers/WaTaskHelper.ts';
+import { JourneyContext, JourneyStep } from '../journeyRunner.ts';
 
 // The steps for NOT_SUITABLE_SDO, which go just before CREATE_SDO, while the claim is in JUDICIAL_REFERRAL:
 //  - NOT_SUITABLE_SDO: the user who would make the Standard Direction Order (sdoUser) claims the same directions task

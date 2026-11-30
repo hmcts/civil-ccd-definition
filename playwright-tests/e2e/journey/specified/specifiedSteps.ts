@@ -3,7 +3,7 @@ import { envUrl } from '../../../civilConfig.ts';
 import { CreateSpecifiedCase } from '../../flows/createSpecifiedCase.ts';
 import * as ui from '../../flows/events/ui/index.ts';
 import * as api from '../../flows/events/api/index.ts';
-import { sendAndReplySteps } from '../sendAndReplySteps.ts';
+import { sendAndReplySteps } from '../steps/sendAndReplySteps.ts';
 import { ReconsiderationDecision, RequestForReconsiderationBy } from '../../../enums/reconsideration.ts';
 import { WaTaskHelper } from '../../../helpers/WaTaskHelper.ts';
 import claimTrack from '../../../enums/track.ts';
@@ -32,17 +32,17 @@ import { trialReadyCheck } from '../steps/trialReadyCheck.ts';
 import { createTrialBundle } from '../steps/createTrialBundle.ts';
 import { caseFlagSteps } from '../steps/caseFlagSteps.ts';
 import { manageContactInformationSteps } from '../steps/manageContactInformationSteps.ts';
-import { withNoticeOfChange } from '../noticeOfChangeSteps.ts';
+import { withNoticeOfChange } from '../steps/noticeOfChangeSteps.ts';
 import { withEvents } from '../eventSteps.ts';
-import { withGeneralApplication } from '../generalApplicationSteps.ts';
-import { withQueryManagement } from '../queryManagementSteps.ts';
-import { addUnavailableDatesSteps } from '../addUnavailableDatesSteps.ts';
-import { notSuitableSdoSteps, withNotSuitableSdo } from '../notSuitableSdoSteps.ts';
-import { withDisputeResolutionHearing } from '../disputeResolutionHearing.ts';
-import { expectFlightDelayClaim, expectFlightDelayCourt } from '../flightDelay.ts';
+import { withGeneralApplication } from '../steps/generalApplicationSteps.ts';
+import { withQueryManagement } from '../steps/queryManagementSteps.ts';
+import { addUnavailableDatesSteps } from '../steps/addUnavailableDatesSteps.ts';
+import { notSuitableSdoSteps, withNotSuitableSdo } from '../steps/notSuitableSdoSteps.ts';
+import { withDisputeResolutionHearing } from '../steps/disputeResolutionHearing.ts';
+import { expectFlightDelayClaim, expectFlightDelayCourt } from '../steps/flightDelay.ts';
 import { countMediationDocuments } from '../../flows/events/shared_api_ui/uploadMediationDocumentsSpecs.ts';
 import NotSuitableSdo from '../../../enums/notSuitableSdo.ts';
-import { withRefund } from '../refundSteps.ts';
+import { withRefund } from '../steps/refundSteps.ts';
 import { specifiedConfig, SpecifiedConfig } from './specifiedConfig.ts';
 
 // The steps of the specified journey, in the order they run. Each step that does not apply to the journey's claim
@@ -98,7 +98,7 @@ function journeySteps(c: SpecifiedConfig, ctx: JourneyContext): JourneyStep[] {
   const closingProblems = closingProblemsFor(c, journeyEndState);
 
   // The facts each step needs are added to its skipIf straight away (withNeeds), as later code reads and copies them,
-  // and the events in playwright-tests/events are put in (withEvents)
+  // and the events in playwright-tests/eventFiles are put in (withEvents)
   const steps: JourneyStep[] = withEvents(c, ctx, closingProblems, withNeeds([
     {
       name: 'CREATE_CLAIM',

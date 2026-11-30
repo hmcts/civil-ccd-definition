@@ -1,10 +1,10 @@
 import { expect } from '@playwright/test';
-import { envUrl } from '../../civilConfig.ts';
-import claimTypes from '../../enums/claim-types.ts';
-import { CaseUserKey, CaseUserRegistry } from '../../helpers/CaseUserRegistry.ts';
-import { sessionUsers, SessionUserKey } from '../../helpers/SessionHelper.ts';
-import * as ui from '../flows/events/ui/index.ts';
-import * as api from '../flows/events/api/index.ts';
+import { envUrl } from '../../../civilConfig.ts';
+import claimTypes from '../../../enums/claim-types.ts';
+import { CaseUserKey, CaseUserRegistry } from '../../../helpers/CaseUserRegistry.ts';
+import { sessionUsers, SessionUserKey } from '../../../helpers/SessionHelper.ts';
+import * as ui from '../../flows/events/ui/index.ts';
+import * as api from '../../flows/events/api/index.ts';
 import {
   nocCaseRole,
   NocClaim,
@@ -14,8 +14,8 @@ import {
   NocSpec,
   nocSpecs,
   nocUsersAfter,
-} from '../flows/events/shared_api_ui/noticeOfChangeSpecs.ts';
-import { JourneyContext, JourneyStep, insertAfterStep } from './journeyRunner.ts';
+} from '../../flows/events/shared_api_ui/noticeOfChangeSpecs.ts';
+import { JourneyContext, JourneyStep, insertAfterStep } from '../journeyRunner.ts';
 
 // Adds the notices of change (NOTICE_OF_CHANGE) to a journey's steps. They are given after the NOTICE_OF_CHANGE_AFTER
 // step, one step per party in group NOTICE_OF_CHANGE. From then on:

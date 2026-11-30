@@ -12,7 +12,7 @@ An event needs at most three files, and a line in a scenario:
 | --- | --- | --- | --- |
 | UI class | `playwright-tests/e2e/flows/events/ui/<Event>.ts` | Picks the event from Next step in XUI, fills in its pages and submits it. | Yes |
 | API class | `playwright-tests/e2e/flows/events/api/<Event>.ts` | Submits the same event with the same answers through the CCD API, with no browser. | No, but recommended |
-| Event file | `playwright-tests/events/<event>.ts` | Says who does the event, when in the journey, which classes to call and what to check. | Yes |
+| Event file | `playwright-tests/eventFiles/<event>.ts` | Says who does the event, when in the journey, which classes to call and what to check. | Yes |
 | Scenario | `playwright-tests/scenarios/<journey>Scenarios.ts` | Turns the event on in a named scenario, so the pipeline runs it. | To run it in the pipeline |
 
 You don't edit anything else. The journeys find the event file themselves, and from it they work out:
@@ -321,7 +321,7 @@ When an event's answers are more than a couple of values, put them in `playwrigh
 
 ## 5. Write the event file
 
-Copy an event file from `playwright-tests/events` and change it. `CHANGE_SOLICITOR_EMAIL`'s, copied from `amendPartyDetails.ts`:
+Copy an event file from `playwright-tests/eventFiles` and change it. `CHANGE_SOLICITOR_EMAIL`'s, copied from `amendPartyDetails.ts`:
 
 ```typescript
 import { expect } from '@playwright/test';
@@ -419,7 +419,7 @@ Default judgment is handled for you. Where the claim has default judgment, the j
 
 ### 5.3 An event that closes the claim (`closesClaim`)
 
-An event that ends the claim (dismissing it, for example) has `closesClaim` instead of `after`, with the states it is offered in. It goes at the end of both journeys and still runs where `STOP_AT_STATE` or `STOP_AFTER_TEST` stopped the journey earlier, so a test can close a claim wherever it stops. The run fails before it starts if the journey would end in a state the event isn't offered in, and the step is skipped if the claim turns out to be in such a state while it runs. From `playwright-tests/events/dismissCase.ts`:
+An event that ends the claim (dismissing it, for example) has `closesClaim` instead of `after`, with the states it is offered in. It goes at the end of both journeys and still runs where `STOP_AT_STATE` or `STOP_AFTER_TEST` stopped the journey earlier, so a test can close a claim wherever it stops. The run fails before it starts if the journey would end in a state the event isn't offered in, and the step is skipped if the claim turns out to be in such a state while it runs. From `playwright-tests/eventFiles/dismissCase.ts`:
 
 ```typescript
   user: 'hearingCentreAdmin',
@@ -439,7 +439,7 @@ Many events start a business process in civil-service (Camunda) once submitted, 
 
 ### 5.5 Checking what the event saved (`check`)
 
-`check` runs once the event is done, with the case data as saved. Check the fields the event should have changed with `toMatchObject` or `toBe`, with a message that says what went wrong. It gets `inUi` too, for a check that only makes sense in the browser, such as the note on the Notes tab in `events/addCaseNote.ts`:
+`check` runs once the event is done, with the case data as saved. Check the fields the event should have changed with `toMatchObject` or `toBe`, with a message that says what went wrong. It gets `inUi` too, for a check that only makes sense in the browser, such as the note on the Notes tab in `eventFiles/addCaseNote.ts`:
 
 ```typescript
   check: async ({ caseData, page, inUi, answers }) => {
@@ -457,30 +457,30 @@ If the event moves the claim to a state the framework hasn't seen before, add it
 
 ## 7. Run it
 
-Check where the step lands first. `--list` shows the tests without running anything:
+Check where the step lands first. `yarn list:steps` shows the journey's steps in order without running anything, with the reason for each one left out:
 
 ```bash
-ENV=aat CHANGE_SOLICITOR_EMAIL=Yes npx playwright test playwright-tests/e2e/journeys/SpecifiedSS.test.ts --project chromium --list
+CHANGE_SOLICITOR_EMAIL=Yes yarn list:steps SPECIFIED
 ```
 
-Then run the journey with the setting on, stopping straight after the event. Run the UI version and the API version, in each journey and on each claim type the event applies to. Without `--list` these run a real journey on AAT.
+Then run the journey with the setting on, stopping straight after the event. Run the UI version and the API version, in each journey and on each claim type the event applies to. These run a real journey on AAT.
 
 UI version, specified 1v1 claim:
 
 ```bash
-ENV=aat CHANGE_SOLICITOR_EMAIL=Yes STOP_AFTER_TEST=CHANGE_SOLICITOR_EMAIL npx playwright test playwright-tests/e2e/journeys/SpecifiedSS.test.ts --project chromium --headed
+ENV=aat CHANGE_SOLICITOR_EMAIL=Yes STOP_AFTER_TEST=CHANGE_SOLICITOR_EMAIL npx playwright test playwright-tests/e2e/tests/SpecifiedSS.test.ts --project chromium --headed
 ```
 
 API version: fast-forward through the API past the event, so the event itself goes through the API:
 
 ```bash
-ENV=aat CHANGE_SOLICITOR_EMAIL=Yes STOP_AFTER_TEST=CHANGE_SOLICITOR_EMAIL API_UNTIL=AWAITING_APPLICANT_INTENTION npx playwright test playwright-tests/e2e/journeys/SpecifiedSS.test.ts --project chromium
+ENV=aat CHANGE_SOLICITOR_EMAIL=Yes STOP_AFTER_TEST=CHANGE_SOLICITOR_EMAIL API_UNTIL=AWAITING_APPLICANT_INTENTION npx playwright test playwright-tests/e2e/tests/SpecifiedSS.test.ts --project chromium
 ```
 
 Both journeys at once, two at a time:
 
 ```bash
-ENV=aat WORKERS=2 CHANGE_SOLICITOR_EMAIL=Yes STOP_AFTER_TEST=CHANGE_SOLICITOR_EMAIL npx playwright test playwright-tests/e2e/journeys/SpecifiedSS.test.ts playwright-tests/e2e/journeys/UnspecifiedSS.test.ts --project chromium
+ENV=aat WORKERS=2 CHANGE_SOLICITOR_EMAIL=Yes STOP_AFTER_TEST=CHANGE_SOLICITOR_EMAIL npx playwright test playwright-tests/e2e/tests/SpecifiedSS.test.ts playwright-tests/e2e/tests/UnspecifiedSS.test.ts --project chromium
 ```
 
 ### A brand new event
@@ -492,7 +492,7 @@ An event that isn't on AAT yet, because it is added by your PR, only exists on t
 - Run the same commands with `ENV=preview PREVIEW_SERVICE=ccd PR_NUMBER=<civil-ccd-definition PR number>` in place of `ENV=aat`:
 
 ```bash
-ENV=preview PREVIEW_SERVICE=ccd PR_NUMBER=1234 CHANGE_SOLICITOR_EMAIL=Yes STOP_AFTER_TEST=CHANGE_SOLICITOR_EMAIL npx playwright test playwright-tests/e2e/journeys/SpecifiedSS.test.ts --project chromium --headed
+ENV=preview PREVIEW_SERVICE=ccd PR_NUMBER=1234 CHANGE_SOLICITOR_EMAIL=Yes STOP_AFTER_TEST=CHANGE_SOLICITOR_EMAIL npx playwright test playwright-tests/e2e/tests/SpecifiedSS.test.ts --project chromium --headed
 ```
 
 - Where the event only needs civil-service (no definition change), run it on the civil-service PR's preview with `PREVIEW_SERVICE=service PR_NUMBER=<civil-service PR number>`.
@@ -521,7 +521,7 @@ Add the setting to a named scenario in `playwright-tests/scenarios/specifiedScen
 A scenario that sets a name that isn't a setting, or one only the other journey has, fails before it starts. Run it by its tag to check it:
 
 ```bash
-ENV=aat SCENARIOS=Yes npx playwright test playwright-tests/e2e/journeys/SpecifiedSS.test.ts --project chromium --grep @SPEC_1v1_FAST_DISMISS_CASE
+ENV=aat SCENARIOS=Yes npx playwright test playwright-tests/e2e/tests/SpecifiedSS.test.ts --project chromium --grep @SPEC_1v1_FAST_DISMISS_CASE
 ```
 
 Keep PR scenarios few and quick: PR previews have fewer resources than AAT. Most new events belong in a nightly scenario.
@@ -554,7 +554,7 @@ Steps the two journeys share are written once, in `playwright-tests/e2e/journey/
 - [ ] Event tried by hand in XUI on AAT (a brand new event: on your PR's preview), and civil-service's handler read for its checks and confirmation
 - [ ] UI class in `flows/events/ui`, copied from a similar one, with a comment describing the event's pages
 - [ ] API class in `flows/events/api`, answering the same pages the same way
-- [ ] Event file in `playwright-tests/events`, with `after` (or `closesClaim`), the facts it needs in `onlyWhen`, `expect` and a `check` of what it saves
+- [ ] Event file in `playwright-tests/eventFiles`, with `after` (or `closesClaim`), the facts it needs in `onlyWhen`, `expect` and a `check` of what it saves
 - [ ] New case states added to `enums/caseStates.ts`
 - [ ] UI and API versions both passed on AAT (a brand new event: on your PR's preview, with `civilServicePr:<number>` where it needs a civil-service PR), in each journey and claim type the event applies to
 - [ ] Setting added to a scenario with the right pipeline tag (a brand new event: not in a master or nightly scenario until it is on AAT)

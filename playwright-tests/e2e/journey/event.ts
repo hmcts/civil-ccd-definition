@@ -5,7 +5,7 @@ import type { SpecifiedClaimFacts, UnspecifiedClaimFacts } from './claimFacts.ts
 import type { Journey } from './settings.ts';
 import type { JourneyConfig } from './steps/journeyConfig.ts';
 
-// An event wired into the journeys from one file in playwright-tests/events. The event's pages are done by its UI class
+// An event wired into the journeys from one file in playwright-tests/eventFiles. The event's pages are done by its UI class
 // (e2e/flows/events/ui) and, where it has one, its API class (e2e/flows/events/api), written as for any other event.
 // The file says who does the event, when, which class to call and what to check, and the journeys do the rest (see
 // eventSteps.ts): the setting that turns it on, where it goes, when it is skipped, which settings it can't be used
@@ -41,7 +41,7 @@ export interface EventDefinition<Answers = undefined> {
   check?: (args: { caseData: Record<string, any>; page: Page; inUi: boolean; answers: Answers; claim: JourneyConfig }) => Promise<void> | void;
 }
 
-// Declares an event (the default export of a file in playwright-tests/events)
+// Declares an event (the default export of a file in playwright-tests/eventFiles)
 export function event<Answers = undefined>(definition: EventDefinition<Answers>): EventDefinition<Answers> {
   return definition;
 }

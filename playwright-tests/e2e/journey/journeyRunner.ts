@@ -285,30 +285,8 @@ export function defineJourney(
   options: { stopAfterTest: string | undefined; validate: () => void },
 ) {
   requirePlaywrightTestsEnv();
-  // Each step's test number: the next number, unless it is in the same group as the step before it
-  const numberedSteps = steps.reduce<Array<{ step: JourneyStep; testNumber: number }>>((numbered, step) => {
-    const previous = numbered[numbered.length - 1];
-    const sameGroup = previous !== undefined && step.group !== undefined && step.group === previous.step.group;
-    const testNumber = previous === undefined ? 1 : sameGroup ? previous.testNumber : previous.testNumber + 1;
-    return [...numbered, { step, testNumber }];
-  }, []);
-  // The tests that close the claim, which stopping the journey does not skip
-  const closingTestNumbers = new Set(numberedSteps.filter(({ step }) => step.closesClaim).map(({ testNumber }) => testNumber));
-
   const { stopAfterTest } = options;
-  const stopAfterNamed = stopAfterTest === undefined
-    ? undefined
-    : numberedSteps.find(({ step }) => step.name === stopAfterTest) ?? numberedSteps.find(({ step }) => step.group === stopAfterTest);
-  const stopAfterTestNumber = stopAfterNamed
-    ? stopAfterNamed.testNumber
-    : stopAfterTest !== undefined && /^test\d+$/.test(stopAfterTest)
-      ? Number(stopAfterTest.slice('test'.length))
-      : undefined;
-  // Where STOP_AFTER_TEST names one step of a group, such as GA_SEND_TO_OTHER_PARTY_JUDGE in GENERAL_APPLICATION, the
-  // steps after it in the same group are skipped too, as they share its test number
-  const stopAfterStepIndex = stopAfterNamed !== undefined && stopAfterNamed.step.name === stopAfterTest
-    ? numberedSteps.indexOf(stopAfterNamed)
-    : undefined;
+  const { plannedSteps, closingTestNumbers, stopAfterTestNumber } = planJourney(steps, stopAfterTest);
 
   test.beforeAll(async ({}) => {
     options.validate();
@@ -377,17 +355,9 @@ export function defineJourney(
   });
 
   test.describe.configure({ mode: 'serial' });
-  // Whether the settings rule a step out before the run starts (see above)
-  const leftOut = ({ step, testNumber }: { step: JourneyStep; testNumber: number }) => {
-    const stepIndex = numberedSteps.findIndex((numbered) => numbered.step === step);
-    const stoppedAfterStep = stopAfterStepIndex !== undefined && stepIndex > stopAfterStepIndex && !step.closesClaim;
-    const stoppedAfterTest = stopAfterTestNumber !== undefined && testNumber > stopAfterTestNumber && !closingTestNumbers.has(testNumber);
-    const switchedOff = (step.skipIf ?? []).some(([condition]) => condition);
-    return stoppedAfterStep || stoppedAfterTest || switchedOff;
-  };
-  for (const testNumber of [...new Set(numberedSteps.map((numbered) => numbered.testNumber))]) {
-    const stepsInTest = numberedSteps.filter((numbered) => numbered.testNumber === testNumber);
-    const stepsToRun = stepsInTest.filter((numbered) => !leftOut(numbered));
+  for (const testNumber of [...new Set(plannedSteps.map((planned) => planned.testNumber))]) {
+    const stepsInTest = plannedSteps.filter((planned) => planned.testNumber === testNumber);
+    const stepsToRun = stepsInTest.filter((planned) => planned.leftOutBecause === undefined);
     if (stepsToRun.length === 0) {
       continue;
     }
@@ -396,12 +366,57 @@ export function defineJourney(
       if (stepsInTest.length === 1) {
         defineStep(stepsToRun[0].step);
       } else {
-        for (const numbered of stepsToRun) {
-          test.describe(numbered.step.name, () => defineStep(numbered.step));
+        for (const planned of stepsToRun) {
+          test.describe(planned.step.name, () => defineStep(planned.step));
         }
       }
     });
   }
+}
+
+// A journey step with its test number, and why the settings leave it out of the run, if they do
+export interface PlannedStep {
+  step: JourneyStep;
+  testNumber: number;
+  leftOutBecause?: string;
+}
+
+// Numbers a journey's steps and works out which of them the settings leave out before the run starts (see
+// defineJourney). defineJourney defines the tests from it, and yarn list:steps prints it.
+export function planJourney(steps: JourneyStep[], stopAfterTest: string | undefined) {
+  // Each step's test number: the next number, unless it is in the same group as the step before it
+  const numberedSteps = steps.reduce<Array<{ step: JourneyStep; testNumber: number }>>((numbered, step) => {
+    const previous = numbered[numbered.length - 1];
+    const sameGroup = previous !== undefined && step.group !== undefined && step.group === previous.step.group;
+    const testNumber = previous === undefined ? 1 : sameGroup ? previous.testNumber : previous.testNumber + 1;
+    return [...numbered, { step, testNumber }];
+  }, []);
+  // The tests that close the claim, which stopping the journey does not skip
+  const closingTestNumbers = new Set(numberedSteps.filter(({ step }) => step.closesClaim).map(({ testNumber }) => testNumber));
+
+  const stopAfterNamed = stopAfterTest === undefined
+    ? undefined
+    : numberedSteps.find(({ step }) => step.name === stopAfterTest) ?? numberedSteps.find(({ step }) => step.group === stopAfterTest);
+  const stopAfterTestNumber = stopAfterNamed
+    ? stopAfterNamed.testNumber
+    : stopAfterTest !== undefined && /^test\d+$/.test(stopAfterTest)
+      ? Number(stopAfterTest.slice('test'.length))
+      : undefined;
+  // Where STOP_AFTER_TEST names one step of a group, such as GA_SEND_TO_OTHER_PARTY_JUDGE in GENERAL_APPLICATION, the
+  // steps after it in the same group are left out too, as they share its test number
+  const stopAfterStepIndex = stopAfterNamed !== undefined && stopAfterNamed.step.name === stopAfterTest
+    ? numberedSteps.indexOf(stopAfterNamed)
+    : undefined;
+
+  const plannedSteps: PlannedStep[] = numberedSteps.map(({ step, testNumber }, stepIndex) => {
+    const skipReason = (step.skipIf ?? []).find(([condition]) => condition)?.[1];
+    const stoppedAfterStep = stopAfterStepIndex !== undefined && stepIndex > stopAfterStepIndex && !step.closesClaim;
+    const stoppedAfterTest = stopAfterTestNumber !== undefined && testNumber > stopAfterTestNumber && !closingTestNumbers.has(testNumber);
+    const leftOutBecause = skipReason
+      ?? (stoppedAfterStep || stoppedAfterTest ? `after STOP_AFTER_TEST=${stopAfterTest}` : undefined);
+    return { step, testNumber, leftOutBecause };
+  });
+  return { plannedSteps, closingTestNumbers, stopAfterTestNumber };
 }
 
 function defineStep(step: JourneyStep) {

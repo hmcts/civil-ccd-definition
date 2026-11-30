@@ -1,7 +1,7 @@
 import { expect } from '@playwright/test';
-import claimTrack from '../../enums/track.ts';
-import yesNo from '../../enums/yesNo.ts';
-import { JourneyContext, JourneyStep } from './journeyRunner.ts';
+import claimTrack from '../../../enums/track.ts';
+import yesNo from '../../../enums/yesNo.ts';
+import { JourneyContext, JourneyStep } from '../journeyRunner.ts';
 
 // DISPUTE_RESOLUTION_HEARING=Yes: the small claims Standard Direction Order (CREATE_SDO) is for a dispute resolution
 // hearing (DRH) rather than a small claims hearing. The rest of the journey is the same.

@@ -12,7 +12,7 @@ import { JourneyConfig } from './journeyConfig.ts';
 
 // The steps that close the claim, the same in both journeys: settling and discontinuing it, and taking it offline.
 // Each journey lists them at the end of its steps. They have closesClaim, so they still run where STOP_AT_STATE or
-// STOP_AFTER_TEST stops the journey. Dismissing the case is an event file (playwright-tests/events/dismissCase.ts).
+// STOP_AFTER_TEST stops the journey. Dismissing the case is an event file (playwright-tests/eventFiles/dismissCase.ts).
 
 // The problems with closing the claim, given the settings and how the run is stopped (see closingProblemsFor)
 export type ClosingProblems = (setting: string, stops: JourneyStops, offeredIn: caseStates[], claimantSolicitor: boolean) => Array<[boolean, string]>;

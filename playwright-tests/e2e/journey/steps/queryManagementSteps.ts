@@ -1,10 +1,10 @@
 import { expect } from '@playwright/test';
-import { workAllocation } from '../../civilConfig.ts';
-import yesNo from '../../enums/yesNo.ts';
-import { WaTaskHelper } from '../../helpers/WaTaskHelper.ts';
-import { ClaimShape } from '../flows/createClaimShape.ts';
-import * as ui from '../flows/events/ui/index.ts';
-import * as api from '../flows/events/api/index.ts';
+import { workAllocation } from '../../../civilConfig.ts';
+import yesNo from '../../../enums/yesNo.ts';
+import { WaTaskHelper } from '../../../helpers/WaTaskHelper.ts';
+import { ClaimShape } from '../../flows/createClaimShape.ts';
+import * as ui from '../../flows/events/ui/index.ts';
+import * as api from '../../flows/events/api/index.ts';
 import {
   followUpQuestionFor,
   newQueryFor,
@@ -13,8 +13,8 @@ import {
   QueryParty,
   queryParties,
   queryResponseFor,
-} from '../flows/events/shared_api_ui/queryManagementSpecs.ts';
-import { JourneyContext, JourneyStep, insertAfterStep } from './journeyRunner.ts';
+} from '../../flows/events/shared_api_ui/queryManagementSpecs.ts';
+import { JourneyContext, JourneyStep, insertAfterStep } from '../journeyRunner.ts';
 
 // The parts of a journey's settings that query management uses
 export interface QueryClaim {

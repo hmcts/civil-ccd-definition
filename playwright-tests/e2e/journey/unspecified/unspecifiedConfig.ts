@@ -21,9 +21,9 @@ import caseStates from '../../../enums/caseStates.ts';
 import { caseFlagsProblem } from '../../flows/caseFlags/caseFlagSpecs.ts';
 import { mciProblem } from '../../flows/events/shared_api_ui/manageContactInformationSpecs.ts';
 import { nocProblem } from '../../flows/events/shared_api_ui/noticeOfChangeSpecs.ts';
-import { generalApplicationProblem } from '../generalApplicationSteps.ts';
-import { queryManagementProblem } from '../queryManagementSteps.ts';
-import { refundProblem } from '../refundSteps.ts';
+import { generalApplicationProblem } from '../steps/generalApplicationSteps.ts';
+import { queryManagementProblem } from '../steps/queryManagementSteps.ts';
+import { refundProblem } from '../steps/refundSteps.ts';
 import { createClaimShape } from '../../flows/createClaimShape.ts';
 
 export type UnspecifiedConfig = ReturnType<typeof unspecifiedConfig>;

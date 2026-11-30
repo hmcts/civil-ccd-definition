@@ -1,18 +1,18 @@
 import { expect, test } from '@playwright/test';
-import CaseType from '../../enums/caseType.ts';
-import GaCaseStates from '../../enums/gaCaseStates.ts';
-import PaymentMethod from '../../enums/paymentMethod.ts';
-import yesNo from '../../enums/yesNo.ts';
-import { CaseUserKey, CaseUserRegistry } from '../../helpers/CaseUserRegistry.ts';
-import { sessionUsers, SessionUserKey } from '../../helpers/SessionHelper.ts';
-import { WaTaskHelper } from '../../helpers/WaTaskHelper.ts';
-import { PaymentPage } from '../page-objects/pages/payment_page.ts';
-import { ClaimShape } from '../flows/createClaimShape.ts';
-import * as ui from '../flows/events/ui/index.ts';
-import * as api from '../flows/events/api/index.ts';
-import { gaHearingNotice } from '../flows/events/shared_api_ui/gaHearingNoticeSpecs.ts';
-import { GaOrder, gaOrderAnswers } from '../flows/events/shared_api_ui/gaOrderSpecs.ts';
-import { JourneyContext, JourneyStep, insertAfterStep } from './journeyRunner.ts';
+import CaseType from '../../../enums/caseType.ts';
+import GaCaseStates from '../../../enums/gaCaseStates.ts';
+import PaymentMethod from '../../../enums/paymentMethod.ts';
+import yesNo from '../../../enums/yesNo.ts';
+import { CaseUserKey, CaseUserRegistry } from '../../../helpers/CaseUserRegistry.ts';
+import { sessionUsers, SessionUserKey } from '../../../helpers/SessionHelper.ts';
+import { WaTaskHelper } from '../../../helpers/WaTaskHelper.ts';
+import { PaymentPage } from '../../page-objects/pages/payment_page.ts';
+import { ClaimShape } from '../../flows/createClaimShape.ts';
+import * as ui from '../../flows/events/ui/index.ts';
+import * as api from '../../flows/events/api/index.ts';
+import { gaHearingNotice } from '../../flows/events/shared_api_ui/gaHearingNoticeSpecs.ts';
+import { GaOrder, gaOrderAnswers } from '../../flows/events/shared_api_ui/gaOrderSpecs.ts';
+import { JourneyContext, JourneyStep, insertAfterStep } from '../journeyRunner.ts';
 
 // The application types the journeys can make, as "Make an application" lists them
 export const generalApplicationTypes = [

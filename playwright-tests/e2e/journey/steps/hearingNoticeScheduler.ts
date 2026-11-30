@@ -1,8 +1,8 @@
 import { expect } from '@playwright/test';
-import caseStates from '../../enums/caseStates.ts';
-import trackType from '../../enums/track.ts';
-import * as api from '../flows/events/api/index.ts';
-import { JourneyContext } from './journeyRunner.ts';
+import caseStates from '../../../enums/caseStates.ts';
+import trackType from '../../../enums/track.ts';
+import * as api from '../../flows/events/api/index.ts';
+import { JourneyContext } from '../journeyRunner.ts';
 
 // HEARING_NOTICE_SCHEDULER=Yes on a civil-service PR preview: HMC (WireMock) returns a LISTED trial for the claim and
 // civil-service's automated hearing notice scheduler sends the notice, in place of the hearing centre admin's

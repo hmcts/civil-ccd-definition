@@ -1,6 +1,6 @@
 # Running the unspecified claim journey
 
-Example command lines for the playwright-tests unspecified journey (playwright-tests/e2e/journeys/UnspecifiedSS.test.ts), and the parameters a claim can be built with. Run every command from the repository root. Settings are environment variables put in front of the command. Add --headed to watch the browser. The specified journey has its own guide, RUNNING_SPECIFIED_TESTS.md.
+Example command lines for the playwright-tests unspecified journey (playwright-tests/e2e/tests/UnspecifiedSS.test.ts), and the parameters a claim can be built with. Run every command from the repository root. Settings are environment variables put in front of the command. Add --headed to watch the browser. The specified journey has its own guide, RUNNING_SPECIFIED_TESTS.md.
 
 Each command starts the journey from scratch: it creates a new claim and takes it through the steps in order. A step that is switched off, that the claim type does not have, or that comes after STOP_AFTER_TEST is left out of the run, so the report only lists the steps that run. A step that turns out not to apply while the journey runs, such as one after STOP_AT_STATE, is skipped.
 
@@ -11,7 +11,7 @@ ENV picks the git-ignored settings file playwright-tests/env/.env.<ENV>, and eve
 ### AAT
 
 ```bash
-ENV=aat npx playwright test playwright-tests/e2e/journeys/UnspecifiedSS.test.ts --project chromium
+ENV=aat npx playwright test playwright-tests/e2e/tests/UnspecifiedSS.test.ts --project chromium
 ```
 
 Steps that claim a work allocation task first, such as validating a discontinuance, need AAT's Camunda engine and task monitor in env/.env.aat:
@@ -24,37 +24,37 @@ WA_TASK_MONITOR_URL=http://wa-task-monitor-aat.service.core-compute-aat.internal
 ### Demo
 
 ```bash
-ENV=demo npx playwright test playwright-tests/e2e/journeys/UnspecifiedSS.test.ts --project chromium
+ENV=demo npx playwright test playwright-tests/e2e/tests/UnspecifiedSS.test.ts --project chromium
 ```
 
 ### ITHC
 
 ```bash
-ENV=ithc npx playwright test playwright-tests/e2e/journeys/UnspecifiedSS.test.ts --project chromium
+ENV=ithc npx playwright test playwright-tests/e2e/tests/UnspecifiedSS.test.ts --project chromium
 ```
 
 ### Preview: civil-ccd-definition PR
 
 ```bash
-ENV=preview PREVIEW_SERVICE=ccd PR_NUMBER=8265 npx playwright test playwright-tests/e2e/journeys/UnspecifiedSS.test.ts --project chromium
+ENV=preview PREVIEW_SERVICE=ccd PR_NUMBER=8265 npx playwright test playwright-tests/e2e/tests/UnspecifiedSS.test.ts --project chromium
 ```
 
 ### Preview: civil-service PR
 
 ```bash
-ENV=preview PREVIEW_SERVICE=service PR_NUMBER=1234 npx playwright test playwright-tests/e2e/journeys/UnspecifiedSS.test.ts --project chromium
+ENV=preview PREVIEW_SERVICE=service PR_NUMBER=1234 npx playwright test playwright-tests/e2e/tests/UnspecifiedSS.test.ts --project chromium
 ```
 
 ### Preview: civil-citizen-ui PR
 
 ```bash
-ENV=preview PREVIEW_SERVICE=citizen-ui PR_NUMBER=8327 npx playwright test playwright-tests/e2e/journeys/UnspecifiedSS.test.ts --project chromium
+ENV=preview PREVIEW_SERVICE=citizen-ui PR_NUMBER=8327 npx playwright test playwright-tests/e2e/tests/UnspecifiedSS.test.ts --project chromium
 ```
 
 ### Preview: XUI webapp PR (everything behind XUI is AAT)
 
 ```bash
-ENV=preview PREVIEW_SERVICE=webapp PR_NUMBER=5365 npx playwright test playwright-tests/e2e/journeys/UnspecifiedSS.test.ts --project chromium
+ENV=preview PREVIEW_SERVICE=webapp PR_NUMBER=5365 npx playwright test playwright-tests/e2e/tests/UnspecifiedSS.test.ts --project chromium
 ```
 
 Replace the PR numbers with your own. ENV=preview needs both PREVIEW_SERVICE and PR_NUMBER.
@@ -66,13 +66,13 @@ API_UNTIL=<state> does the steps that have an API version through the CCD API un
 Every event step has an API version except PAY_HEARING_FEE, which is paid in the UI's Service Request tab, so API_UNTIL=All_FINAL_ORDERS_ISSUED takes a claim through the whole journey with only the payment in the UI. An API version answers the same pages as the UI with the same answers. Where a page runs a civil-service callback when Continue is pressed (to fill in a list such as the hearing court, or to generate an order document), the API version has CCD run it too, as XUI does, and it submits only the event's own fields. Documents are civil-service's test document, except a judge's completed order, which must be a Word document: TEST_ORDER.docx is uploaded through XUI as the judge. Through the API, ADD_CASE_NOTE checks the case's saved notes rather than the Notes tab.
 
 ```bash
-ENV=aat API_UNTIL=JUDICIAL_REFERRAL STOP_AT_STATE=JUDICIAL_REFERRAL npx playwright test playwright-tests/e2e/journeys/UnspecifiedSS.test.ts --project chromium
+ENV=aat API_UNTIL=JUDICIAL_REFERRAL STOP_AT_STATE=JUDICIAL_REFERRAL npx playwright test playwright-tests/e2e/tests/UnspecifiedSS.test.ts --project chromium
 ```
 
 Create an issued claim through the API only:
 
 ```bash
-ENV=aat API_UNTIL=CASE_ISSUED STOP_AT_STATE=CASE_ISSUED npx playwright test playwright-tests/e2e/journeys/UnspecifiedSS.test.ts --project chromium
+ENV=aat API_UNTIL=CASE_ISSUED STOP_AT_STATE=CASE_ISSUED npx playwright test playwright-tests/e2e/tests/UnspecifiedSS.test.ts --project chromium
 ```
 
 ## 3. UI only
@@ -80,7 +80,7 @@ ENV=aat API_UNTIL=CASE_ISSUED STOP_AT_STATE=CASE_ISSUED npx playwright test play
 Leave API_UNTIL unset and every step goes through the UI, from creating the claim to the final order.
 
 ```bash
-ENV=aat npx playwright test playwright-tests/e2e/journeys/UnspecifiedSS.test.ts --project chromium --headed
+ENV=aat npx playwright test playwright-tests/e2e/tests/UnspecifiedSS.test.ts --project chromium --headed
 ```
 
 ## 4. Stop at a state
@@ -88,7 +88,7 @@ ENV=aat npx playwright test playwright-tests/e2e/journeys/UnspecifiedSS.test.ts 
 STOP_AT_STATE=<state> stops as soon as the claim is confirmed to be in that state. The remaining tests are skipped. Add KEEP_CASE_ASSIGNMENTS=Yes to keep the solicitors assigned so you can carry on with the case by hand.
 
 ```bash
-ENV=aat STOP_AT_STATE=CASE_PROGRESSION KEEP_CASE_ASSIGNMENTS=Yes npx playwright test playwright-tests/e2e/journeys/UnspecifiedSS.test.ts --project chromium
+ENV=aat STOP_AT_STATE=CASE_PROGRESSION KEEP_CASE_ASSIGNMENTS=Yes npx playwright test playwright-tests/e2e/tests/UnspecifiedSS.test.ts --project chromium
 ```
 
 States: PENDING_CASE_ISSUED, CASE_ISSUED, AWAITING_CASE_DETAILS_NOTIFICATION, AWAITING_RESPONDENT_ACKNOWLEDGEMENT, AWAITING_APPLICANT_INTENTION, JUDICIAL_REFERRAL, CASE_STAYED, CASE_PROGRESSION, HEARING_READINESS, PREPARE_FOR_HEARING_CONDUCT_HEARING, DECISION_OUTCOME, All_FINAL_ORDERS_ISSUED, PROCEEDS_IN_HERITAGE_SYSTEM.
@@ -96,7 +96,7 @@ States: PENDING_CASE_ISSUED, CASE_ISSUED, AWAITING_CASE_DETAILS_NOTIFICATION, AW
 STOP_AT_STATE=AWAITING_RESPONDENT_ACKNOWLEDGEMENT stops after Notify claim details, while the claim waits for the defendants to acknowledge and respond. The defendants' solicitors are assigned to the claim before the run stops, as the acknowledgements that would assign them are skipped, so you can carry on as them by hand. A defendant who is a litigant in person has no solicitor, so is not assigned. This only happens when STOP_AT_STATE is set to AWAITING_RESPONDENT_ACKNOWLEDGEMENT, not with STOP_AFTER_TEST. Add KEEP_CASE_ASSIGNMENTS=Yes, or the clean-up at the end of the run takes the case away from them again.
 
 ```bash
-ENV=aat CLAIM_TYPE=1v2DS API_UNTIL=AWAITING_RESPONDENT_ACKNOWLEDGEMENT STOP_AT_STATE=AWAITING_RESPONDENT_ACKNOWLEDGEMENT KEEP_CASE_ASSIGNMENTS=Yes npx playwright test playwright-tests/e2e/journeys/UnspecifiedSS.test.ts --project chromium
+ENV=aat CLAIM_TYPE=1v2DS API_UNTIL=AWAITING_RESPONDENT_ACKNOWLEDGEMENT STOP_AT_STATE=AWAITING_RESPONDENT_ACKNOWLEDGEMENT KEEP_CASE_ASSIGNMENTS=Yes npx playwright test playwright-tests/e2e/tests/UnspecifiedSS.test.ts --project chromium
 ```
 
 ## 5. Stop at an event
@@ -104,16 +104,23 @@ ENV=aat CLAIM_TYPE=1v2DS API_UNTIL=AWAITING_RESPONDENT_ACKNOWLEDGEMENT STOP_AT_S
 STOP_AFTER_TEST=<step> stops after that step (or group of steps). A test number such as test12 also works, but numbers move when steps are added, so a name is safer. If both STOP_AT_STATE and STOP_AFTER_TEST are set, the run stops at whichever comes first.
 
 ```bash
-ENV=aat STOP_AFTER_TEST=CREATE_HEARING_NOTICE npx playwright test playwright-tests/e2e/journeys/UnspecifiedSS.test.ts --project chromium
+ENV=aat STOP_AFTER_TEST=CREATE_HEARING_NOTICE npx playwright test playwright-tests/e2e/tests/UnspecifiedSS.test.ts --project chromium
 ```
 
 Settling, discontinuing, taking the claim offline or dismissing it (SETTLE_CLAIM, DISCONTINUE_CLAIM, CASE_PROCEEDS_IN_CASEMAN, DISMISS_CASE) still runs where STOP_AT_STATE or STOP_AFTER_TEST stops the journey, so the claim can be closed at any point. For example, this discontinues a claim at JUDICIAL_REFERRAL without the court's permission:
 
 ```bash
-ENV=aat API_UNTIL=JUDICIAL_REFERRAL STOP_AT_STATE=JUDICIAL_REFERRAL DISCONTINUE_CLAIM=NO_PERMISSION_NEEDED npx playwright test playwright-tests/e2e/journeys/UnspecifiedSS.test.ts --project chromium
+ENV=aat API_UNTIL=JUDICIAL_REFERRAL STOP_AT_STATE=JUDICIAL_REFERRAL DISCONTINUE_CLAIM=NO_PERMISSION_NEEDED npx playwright test playwright-tests/e2e/tests/UnspecifiedSS.test.ts --project chromium
 ```
 
 An invalid combination of settings fails the run before the first test, with every problem listed: for example more than one of SETTLE_CLAIM, DISCONTINUE_CLAIM, CASE_PROCEEDS_IN_CASEMAN and DISMISS_CASE, settling or discontinuing as the claimant's solicitor against two defendants where one is a LIP, or closing the claim where the journey ends in a state the event is not offered in (such as DISCONTINUE_CLAIM on a journey that runs to All_FINAL_ORDERS_ISSUED without STOP_AT_STATE).
+
+To see the steps a scenario or your settings run, in order, with the reason for each one left out, use yarn list:steps. It runs nothing and needs no environment. Add --running to show only the steps that run:
+
+```bash
+yarn list:steps UNSPEC_1v1_FAST
+CLAIM_TYPE=1v2DS STAY_CASE=Yes yarn list:steps UNSPECIFIED
+```
 
 Steps, in the order they run:
 
@@ -165,13 +172,13 @@ The steps up to the API_UNTIL state go through the API, and every step after it 
 Get to the claimant's response quickly through the API, then do the claimant response and the Standard Direction Order through the UI:
 
 ```bash
-ENV=aat API_UNTIL=AWAITING_APPLICANT_INTENTION STOP_AFTER_TEST=CREATE_SDO npx playwright test playwright-tests/e2e/journeys/UnspecifiedSS.test.ts --project chromium --headed
+ENV=aat API_UNTIL=AWAITING_APPLICANT_INTENTION STOP_AFTER_TEST=CREATE_SDO npx playwright test playwright-tests/e2e/tests/UnspecifiedSS.test.ts --project chromium --headed
 ```
 
 Create and issue the claim through the API, then do everything else through the UI:
 
 ```bash
-ENV=aat API_UNTIL=CASE_ISSUED npx playwright test playwright-tests/e2e/journeys/UnspecifiedSS.test.ts --project chromium
+ENV=aat API_UNTIL=CASE_ISSUED npx playwright test playwright-tests/e2e/tests/UnspecifiedSS.test.ts --project chromium
 ```
 
 ### API_FROM: the UI first, then the API
@@ -188,13 +195,13 @@ How the switch happens:
 Do a 1v2DS claim in the UI up to and including the claimant's response, which is the step that confirms JUDICIAL_REFERRAL, then the rest of the journey through the API:
 
 ```bash
-ENV=aat CLAIM_TYPE=1v2DS API_FROM=JUDICIAL_REFERRAL npx playwright test playwright-tests/e2e/journeys/UnspecifiedSS.test.ts --project chromium
+ENV=aat CLAIM_TYPE=1v2DS API_FROM=JUDICIAL_REFERRAL npx playwright test playwright-tests/e2e/tests/UnspecifiedSS.test.ts --project chromium
 ```
 
 API_UNTIL and API_FROM can be used together: the steps go through the API until API_UNTIL, the UI between the two, and the API again from API_FROM, so API_FROM must be a later state. For example, get to the order quickly, make the Standard Direction Order in the UI, and finish the journey through the API once it moves the claim to CASE_PROGRESSION:
 
 ```bash
-ENV=aat API_UNTIL=JUDICIAL_REFERRAL API_FROM=CASE_PROGRESSION npx playwright test playwright-tests/e2e/journeys/UnspecifiedSS.test.ts --project chromium
+ENV=aat API_UNTIL=JUDICIAL_REFERRAL API_FROM=CASE_PROGRESSION npx playwright test playwright-tests/e2e/tests/UnspecifiedSS.test.ts --project chromium
 ```
 
 A step that goes through the API checks the claim's state and what it saved, but doesn't open the event's pages, so use API_FROM after the event you are checking, not before it.
@@ -206,29 +213,29 @@ These events are off by default. Switch one on with its setting.
 ### Case note (straight after the claim is issued)
 
 ```bash
-ENV=aat ADD_CASE_NOTE=Yes STOP_AFTER_TEST=ADD_CASE_NOTE npx playwright test playwright-tests/e2e/journeys/UnspecifiedSS.test.ts --project chromium
+ENV=aat ADD_CASE_NOTE=Yes STOP_AFTER_TEST=ADD_CASE_NOTE npx playwright test playwright-tests/e2e/tests/UnspecifiedSS.test.ts --project chromium
 ```
 
 ### Stay the case, request an update, lift the stay
 
 ```bash
-ENV=aat STAY_CASE=Yes STOP_AFTER_TEST=LIFT_STAY npx playwright test playwright-tests/e2e/journeys/UnspecifiedSS.test.ts --project chromium
+ENV=aat STAY_CASE=Yes STOP_AFTER_TEST=LIFT_STAY npx playwright test playwright-tests/e2e/tests/UnspecifiedSS.test.ts --project chromium
 ```
 
 ### Inform an agreed extension date (1v2DS shown, so both defendants do it)
 
 ```bash
-ENV=aat CLAIM_TYPE=1v2DS INFORM_AGREED_EXTENSION=Yes STOP_AFTER_TEST=RESPOND_TO_CLAIM_DEFENDANT2 npx playwright test playwright-tests/e2e/journeys/UnspecifiedSS.test.ts --project chromium
+ENV=aat CLAIM_TYPE=1v2DS INFORM_AGREED_EXTENSION=Yes STOP_AFTER_TEST=RESPOND_TO_CLAIM_DEFENDANT2 npx playwright test playwright-tests/e2e/tests/UnspecifiedSS.test.ts --project chromium
 ```
 
 ### Case flags
 
 ```bash
-ENV=aat CASE_FLAGS=representative STOP_AFTER_TEST=MAKE_CASE_FLAG_INACTIVE npx playwright test playwright-tests/e2e/journeys/UnspecifiedSS.test.ts --project chromium
+ENV=aat CASE_FLAGS=representative STOP_AFTER_TEST=MAKE_CASE_FLAG_INACTIVE npx playwright test playwright-tests/e2e/tests/UnspecifiedSS.test.ts --project chromium
 ```
 
 ```bash
-ENV=aat CLAIM_TYPE=1v2SS CASE_FLAGS='CLAIMANT_1:RA0042:British Sign Language (BSL),DEFENDANT_1:PF0019,DEFENDANT_2:PF0015:Spanish' npx playwright test playwright-tests/e2e/journeys/UnspecifiedSS.test.ts --project chromium
+ENV=aat CLAIM_TYPE=1v2SS CASE_FLAGS='CLAIMANT_1:RA0042:British Sign Language (BSL),DEFENDANT_1:PF0019,DEFENDANT_2:PF0015:Spanish' npx playwright test playwright-tests/e2e/tests/UnspecifiedSS.test.ts --project chromium
 ```
 
 ### Manage contact information
@@ -236,13 +243,13 @@ ENV=aat CLAIM_TYPE=1v2SS CASE_FLAGS='CLAIMANT_1:RA0042:British Sign Language (BS
 The representative set: the admin adds a witness for Defendant 1, the claimant's solicitor changes Claimant 1's details and adds someone attending for their firm, and each defendant's solicitor changes their client's details.
 
 ```bash
-ENV=aat MANAGE_CONTACT_INFORMATION=representative STOP_AFTER_TEST=MANAGE_CONTACT_INFORMATION npx playwright test playwright-tests/e2e/journeys/UnspecifiedSS.test.ts --project chromium
+ENV=aat MANAGE_CONTACT_INFORMATION=representative STOP_AFTER_TEST=MANAGE_CONTACT_INFORMATION npx playwright test playwright-tests/e2e/tests/UnspecifiedSS.test.ts --project chromium
 ```
 
 Or a list of user:party, one run of the event each:
 
 ```bash
-ENV=aat CLAIM_TYPE=1v2DS DEFENDANT_TYPE=COMPANY EXPERTS=1 MANAGE_CONTACT_INFORMATION='admin:DEFENDANT_1_EXPERTS,respondent1Solicitor:DEFENDANT_1_ORGANISATION_INDIVIDUALS,respondent2Solicitor:DEFENDANT_2_EXPERTS' STOP_AFTER_TEST=MANAGE_CONTACT_INFORMATION npx playwright test playwright-tests/e2e/journeys/UnspecifiedSS.test.ts --project chromium
+ENV=aat CLAIM_TYPE=1v2DS DEFENDANT_TYPE=COMPANY EXPERTS=1 MANAGE_CONTACT_INFORMATION='admin:DEFENDANT_1_EXPERTS,respondent1Solicitor:DEFENDANT_1_ORGANISATION_INDIVIDUALS,respondent2Solicitor:DEFENDANT_2_EXPERTS' STOP_AFTER_TEST=MANAGE_CONTACT_INFORMATION npx playwright test playwright-tests/e2e/tests/UnspecifiedSS.test.ts --project chromium
 ```
 
 ### Admissions and counterclaims
@@ -254,17 +261,17 @@ Anything other than a full defence from every defendant takes the claim offline 
 An unspecified response does not ask when or how an admitted amount will be paid, so there is no ADMISSION_PAYMENT_ROUTE and no repayment plan here. Those are only in the specified journey (see RUNNING_SPECIFIED_TESTS.md).
 
 ```bash
-ENV=aat RESPONDENT1_RESPONSE=PART_ADMISSION npx playwright test playwright-tests/e2e/journeys/UnspecifiedSS.test.ts --project chromium
+ENV=aat RESPONDENT1_RESPONSE=PART_ADMISSION npx playwright test playwright-tests/e2e/tests/UnspecifiedSS.test.ts --project chromium
 ```
 
 ```bash
-ENV=aat CLAIM_TYPE=1v2DS RESPONDENT1_RESPONSE=FULL_DEFENCE RESPONDENT2_RESPONSE=COUNTER_CLAIM npx playwright test playwright-tests/e2e/journeys/UnspecifiedSS.test.ts --project chromium
+ENV=aat CLAIM_TYPE=1v2DS RESPONDENT1_RESPONSE=FULL_DEFENCE RESPONDENT2_RESPONSE=COUNTER_CLAIM npx playwright test playwright-tests/e2e/tests/UnspecifiedSS.test.ts --project chromium
 ```
 
 Through the API up to the responses (2v1, a full defence to Claimant 1 and a full admission to Claimant 2):
 
 ```bash
-ENV=aat CLAIM_TYPE=2v1 RESPONDENT1_RESPONSE=FULL_DEFENCE RESPONDENT2_RESPONSE=FULL_ADMISSION API_UNTIL=JUDICIAL_REFERRAL npx playwright test playwright-tests/e2e/journeys/UnspecifiedSS.test.ts --project chromium
+ENV=aat CLAIM_TYPE=2v1 RESPONDENT1_RESPONSE=FULL_DEFENCE RESPONDENT2_RESPONSE=FULL_ADMISSION API_UNTIL=JUDICIAL_REFERRAL npx playwright test playwright-tests/e2e/tests/UnspecifiedSS.test.ts --project chromium
 ```
 
 ### Notice of change
@@ -290,13 +297,13 @@ The notices of change are given after NOTIFY_CLAIM_DETAILS, or after the step NO
 A defendant who is a LIP gets a solicitor straight after the claim details are served. The solicitor then acknowledges and responds as usual:
 
 ```bash
-ENV=aat CLAIM_TYPE=1v1LIP NOTICE_OF_CHANGE=DEFENDANT_1 STOP_AFTER_TEST=RESPOND_TO_DEFENCE npx playwright test playwright-tests/e2e/journeys/UnspecifiedSS.test.ts --project chromium
+ENV=aat CLAIM_TYPE=1v1LIP NOTICE_OF_CHANGE=DEFENDANT_1 STOP_AFTER_TEST=RESPOND_TO_DEFENCE npx playwright test playwright-tests/e2e/tests/UnspecifiedSS.test.ts --project chromium
 ```
 
 Both parties change solicitor once the claimant has responded. The new solicitors then upload the evidence, pay the hearing fee and confirm the trial arrangements:
 
 ```bash
-ENV=aat NOTICE_OF_CHANGE=CLAIMANT_1,DEFENDANT_1 NOTICE_OF_CHANGE_AFTER=RESPOND_TO_DEFENCE npx playwright test playwright-tests/e2e/journeys/UnspecifiedSS.test.ts --project chromium
+ENV=aat NOTICE_OF_CHANGE=CLAIMANT_1,DEFENDANT_1 NOTICE_OF_CHANGE_AFTER=RESPOND_TO_DEFENCE npx playwright test playwright-tests/e2e/tests/UnspecifiedSS.test.ts --project chromium
 ```
 
 With API_UNTIL, the notice of change goes through the case assignment service's API instead of the XUI pages, as long as the claim has not yet reached the API_UNTIL state. The service's address is worked out for each environment: on a preview it follows the XUI address (manage-case-assignment-civil-citizen-ui-pr-<n>...). AAC_API_URL overrides it.
@@ -336,7 +343,7 @@ The CTSC admin is ctsc_admin@justice.gov.uk; an environment whose CTSC admins di
 The claimant's and Defendant 2's solicitors each raise a query and ask a follow-up, once the claimant has responded:
 
 ```bash
-ENV=aat CLAIM_TYPE=1v2DS API_UNTIL=JUDICIAL_REFERRAL QUERY_MANAGEMENT=claimant,defendant2 QUERY_MANAGEMENT_FOLLOW_UP=Yes STOP_AFTER_TEST=QUERY_MANAGEMENT npx playwright test playwright-tests/e2e/journeys/UnspecifiedSS.test.ts --project chromium
+ENV=aat CLAIM_TYPE=1v2DS API_UNTIL=JUDICIAL_REFERRAL QUERY_MANAGEMENT=claimant,defendant2 QUERY_MANAGEMENT_FOLLOW_UP=Yes STOP_AFTER_TEST=QUERY_MANAGEMENT npx playwright test playwright-tests/e2e/tests/UnspecifiedSS.test.ts --project chromium
 ```
 
 With API_UNTIL, the queries and responses go through the CCD API as long as the claim has not yet reached the API_UNTIL state. A query does not change the claim's state, so to send them through the API set API_UNTIL to a later state, such as CASE_PROGRESSION. XUI completes CTSC's task as it submits a response, but work allocation does not complete it for a response sent through the API, so the test completes it, as XUI would. Left open, it would sit beside the next query's task.
@@ -368,7 +375,7 @@ On AAT the claimant's solicitor has the refund requester roles (payments-refund)
 The refund comes straight after the claim is issued, or after the step REFUND_AFTER names. It does not change the claim's state.
 
 ```bash
-ENV=aat API_UNTIL=CASE_ISSUED REFUND=RETURN STOP_AFTER_TEST=REFUND npx playwright test playwright-tests/e2e/journeys/UnspecifiedSS.test.ts --project chromium
+ENV=aat API_UNTIL=CASE_ISSUED REFUND=RETURN STOP_AFTER_TEST=REFUND npx playwright test playwright-tests/e2e/tests/UnspecifiedSS.test.ts --project chromium
 ```
 
 A REFUND value other than APPROVE, REJECT or RETURN, or a REFUND_AFTER step that does not exist or closes the claim, fails the run before the first test.
@@ -399,19 +406,19 @@ Every step has an API version, apart from paying by card, which is always in the
 A stay application, made with notice, which Defendant 1's solicitor responds to and the judge approves:
 
 ```bash
-ENV=aat API_UNTIL=JUDICIAL_REFERRAL GENERAL_APPLICATION=STAY_THE_CLAIM STOP_AFTER_TEST=GENERAL_APPLICATION npx playwright test playwright-tests/e2e/journeys/UnspecifiedSS.test.ts --project chromium
+ENV=aat API_UNTIL=JUDICIAL_REFERRAL GENERAL_APPLICATION=STAY_THE_CLAIM STOP_AFTER_TEST=GENERAL_APPLICATION npx playwright test playwright-tests/e2e/tests/UnspecifiedSS.test.ts --project chromium
 ```
 
 A stay application made without notice, which the judge sends to the other side. The claimant's solicitor pays the extra fee, Defendant 1's solicitor responds, and the judge then approves it:
 
 ```bash
-ENV=aat API_UNTIL=JUDICIAL_REFERRAL GENERAL_APPLICATION=STAY_THE_CLAIM GENERAL_APPLICATION_WITH_NOTICE=No GENERAL_APPLICATION_SEND_TO_OTHER_PARTY=Yes STOP_AFTER_TEST=GENERAL_APPLICATION npx playwright test playwright-tests/e2e/journeys/UnspecifiedSS.test.ts --project chromium
+ENV=aat API_UNTIL=JUDICIAL_REFERRAL GENERAL_APPLICATION=STAY_THE_CLAIM GENERAL_APPLICATION_WITH_NOTICE=No GENERAL_APPLICATION_SEND_TO_OTHER_PARTY=Yes STOP_AFTER_TEST=GENERAL_APPLICATION npx playwright test playwright-tests/e2e/tests/UnspecifiedSS.test.ts --project chromium
 ```
 
 Defendant 2's solicitor applies to extend time in a 1v2DS claim, and the claimant's and Defendant 1's solicitors respond, all through the API:
 
 ```bash
-ENV=aat CLAIM_TYPE=1v2DS API_UNTIL=All_FINAL_ORDERS_ISSUED GENERAL_APPLICATION=EXTEND_TIME GENERAL_APPLICATION_BY=defendant2 STOP_AFTER_TEST=GENERAL_APPLICATION npx playwright test playwright-tests/e2e/journeys/UnspecifiedSS.test.ts --project chromium
+ENV=aat CLAIM_TYPE=1v2DS API_UNTIL=All_FINAL_ORDERS_ISSUED GENERAL_APPLICATION=EXTEND_TIME GENERAL_APPLICATION_BY=defendant2 STOP_AFTER_TEST=GENERAL_APPLICATION npx playwright test playwright-tests/e2e/tests/UnspecifiedSS.test.ts --project chromium
 ```
 
 These settings fail the run before the first test:
@@ -429,7 +436,7 @@ These settings fail the run before the first test:
 ### Several at once, with the API for the early steps
 
 ```bash
-ENV=aat API_UNTIL=CASE_ISSUED ADD_CASE_NOTE=Yes STAY_CASE=Yes CASE_FLAGS=representative npx playwright test playwright-tests/e2e/journeys/UnspecifiedSS.test.ts --project chromium
+ENV=aat API_UNTIL=CASE_ISSUED ADD_CASE_NOTE=Yes STAY_CASE=Yes CASE_FLAGS=representative npx playwright test playwright-tests/e2e/tests/UnspecifiedSS.test.ts --project chromium
 ```
 
 ## 8. Paying fees by PBA or card
@@ -439,13 +446,13 @@ PAYMENT_METHOD picks how the claimant's solicitor pays the claim fee and the hea
 A card payment is always made in the UI. With API_UNTIL the claim is still created through the API, and its fee is then paid by card from the Service Request tab.
 
 ```bash
-ENV=aat PAYMENT_METHOD=CARD npx playwright test playwright-tests/e2e/journeys/UnspecifiedSS.test.ts --project chromium
+ENV=aat PAYMENT_METHOD=CARD npx playwright test playwright-tests/e2e/tests/UnspecifiedSS.test.ts --project chromium
 ```
 
 Create the claim through the API and pay its fee by card, then pay the hearing fee by card later in the run:
 
 ```bash
-ENV=aat API_UNTIL=JUDICIAL_REFERRAL STOP_AFTER_TEST=PAY_HEARING_FEE PAYMENT_METHOD=CARD npx playwright test playwright-tests/e2e/journeys/UnspecifiedSS.test.ts --project chromium
+ENV=aat API_UNTIL=JUDICIAL_REFERRAL STOP_AFTER_TEST=PAY_HEARING_FEE PAYMENT_METHOD=CARD npx playwright test playwright-tests/e2e/tests/UnspecifiedSS.test.ts --project chromium
 ```
 
 Card payment is useful when PBA payments are failing on the environment, for example with "Unable to retrieve account information".
@@ -455,13 +462,13 @@ Card payment is useful when PBA payments are failing on the environment, for exa
 A 1v1 fast track road accident claim with fixed recoverable costs, experts and witnesses (the same as yarn test:UNSPEC_1v1_FAST):
 
 ```bash
-ENV=aat CLAIM_TYPE=1v1 CLAIMANT_TYPE=INDIVIDUAL DEFENDANT_TYPE=INDIVIDUAL TYPE_OF_CLAIM=PERSONAL_INJURY SUB_TYPE=ROAD_ACCIDENT TRACK=FAST_CLAIM FIXED_RECOVERABLE_COSTS=Yes FIXED_RECOVERY_COSTS_BAND=BAND_2 EXPERTS=2 WITNESSES=2 LANGUAGE=ENGLISH UNAVAILABLE_DATES=Yes FINAL_ORDER=ASSISTED_ORDER npx playwright test playwright-tests/e2e/journeys/UnspecifiedSS.test.ts --project chromium
+ENV=aat CLAIM_TYPE=1v1 CLAIMANT_TYPE=INDIVIDUAL DEFENDANT_TYPE=INDIVIDUAL TYPE_OF_CLAIM=PERSONAL_INJURY SUB_TYPE=ROAD_ACCIDENT TRACK=FAST_CLAIM FIXED_RECOVERABLE_COSTS=Yes FIXED_RECOVERY_COSTS_BAND=BAND_2 EXPERTS=2 WITNESSES=2 LANGUAGE=ENGLISH UNAVAILABLE_DATES=Yes FINAL_ORDER=ASSISTED_ORDER npx playwright test playwright-tests/e2e/tests/UnspecifiedSS.test.ts --project chromium
 ```
 
 Run a named scenario from playwright-tests/scenarios/unspecifiedScenarios.ts:
 
 ```bash
-ENV=aat SCENARIOS=Yes npx playwright test playwright-tests/e2e/journeys/UnspecifiedSS.test.ts --project chromium --grep @UNSPEC_1v2DS_FAST_STAY_CASE
+ENV=aat SCENARIOS=Yes npx playwright test playwright-tests/e2e/tests/UnspecifiedSS.test.ts --project chromium --grep @UNSPEC_1v2DS_FAST_STAY_CASE
 ```
 
 The pipeline sets are picked by tag, each run by a project of the same name (with SCENARIOS=Yes, headless):
@@ -486,7 +493,7 @@ yarn check:scenarios checks every named scenario's settings without running anyt
 The default judgment scenarios are UNSPEC_1v1_FAST_DEFAULT_JUDGMENT and UNSPEC_1v2DS_FAST_DEFAULT_JUDGMENT, which run in the nightly set:
 
 ```bash
-ENV=aat SCENARIOS=Yes npx playwright test playwright-tests/e2e/journeys/UnspecifiedSS.test.ts --project chromium --grep @UNSPEC_1v1_FAST_DEFAULT_JUDGMENT
+ENV=aat SCENARIOS=Yes npx playwright test playwright-tests/e2e/tests/UnspecifiedSS.test.ts --project chromium --grep @UNSPEC_1v1_FAST_DEFAULT_JUDGMENT
 ```
 
 The notice of change scenarios run in the nightly set too. UNSPEC_1v1_LIP_FAST_NOTICE_OF_CHANGE gives a LIP defendant a solicitor (yarn test:UNSPEC_1v1_LIP_FAST_NOTICE_OF_CHANGE). UNSPEC_1v1_FAST_NOTICE_OF_CHANGE changes both parties' solicitors after the claimant's response (yarn test:UNSPEC_1v1_FAST_NOTICE_OF_CHANGE).
@@ -494,7 +501,7 @@ The notice of change scenarios run in the nightly set too. UNSPEC_1v1_LIP_FAST_N
 UNSPEC_1v1_FAST_QUERY_MANAGEMENT runs in the nightly set too: once the claimant has responded, both solicitors raise a query about the hearing, CTSC answers, each asks a follow-up question and CTSC answers that too (yarn test:UNSPEC_1v1_FAST_QUERY_MANAGEMENT). UNSPEC_1v1_FAST_REFUND has a refund returned, changed and then approved straight after the claim is issued (yarn test:UNSPEC_1v1_FAST_REFUND).
 
 ```bash
-ENV=aat SCENARIOS=Yes npx playwright test playwright-tests/e2e/journeys/UnspecifiedSS.test.ts --project chromium --grep @UNSPEC_1v1_FAST_NOTICE_OF_CHANGE
+ENV=aat SCENARIOS=Yes npx playwright test playwright-tests/e2e/tests/UnspecifiedSS.test.ts --project chromium --grep @UNSPEC_1v1_FAST_NOTICE_OF_CHANGE
 ```
 
 ## 10. Claim parameters

@@ -5,8 +5,8 @@ import claimTrack from '../../../enums/track.ts';
 import yesNo from '../../../enums/yesNo.ts';
 import { WaTaskHelper } from '../../../helpers/WaTaskHelper.ts';
 import { SessionUserKey } from '../../../helpers/SessionHelper.ts';
-import { expectDisputeResolutionHearing } from '../disputeResolutionHearing.ts';
-import { expectFlightDelayDirections } from '../flightDelay.ts';
+import { expectDisputeResolutionHearing } from './disputeResolutionHearing.ts';
+import { expectFlightDelayDirections } from './flightDelay.ts';
 import { JourneyContext, JourneyStep } from '../journeyRunner.ts';
 import { JourneyConfig } from './journeyConfig.ts';
 

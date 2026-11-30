@@ -1,15 +1,15 @@
 import { expect } from '@playwright/test';
-import caseStates from '../../enums/caseStates.ts';
-import yesNo from '../../enums/yesNo.ts';
-import * as ui from '../flows/events/ui/index.ts';
-import * as api from '../flows/events/api/index.ts';
+import caseStates from '../../../enums/caseStates.ts';
+import yesNo from '../../../enums/yesNo.ts';
+import * as ui from '../../flows/events/ui/index.ts';
+import * as api from '../../flows/events/api/index.ts';
 import {
   expectedRepliedMessage,
   expectedSentMessage,
   messageToSend,
   replyTo,
-} from '../flows/events/shared_api_ui/sendAndReplySpecs.ts';
-import { JourneyContext, JourneyStep } from './journeyRunner.ts';
+} from '../../flows/events/shared_api_ui/sendAndReplySpecs.ts';
+import { JourneyContext, JourneyStep } from '../journeyRunner.ts';
 
 // The steps for SEND_AND_REPLY=Yes, in group SEND_AND_REPLY: the hearing centre admin sends a district judge a message
 // with "Send and reply to messages", then the judge replies. Each is checked on the case's messages, and the claim stays

@@ -7,7 +7,7 @@ import { journeySettings } from './settings.ts';
 import { ClosingProblems } from './steps/closingSteps.ts';
 import { JourneyConfig } from './steps/journeyConfig.ts';
 
-// Turns the events in playwright-tests/events (see event.ts) into journey steps, and puts them in a journey's steps:
+// Turns the events in playwright-tests/eventFiles (see event.ts) into journey steps, and puts them in a journey's steps:
 // each after the step it names for the journey, or, for one that closes the claim, at the end. Each journey adds them
 // to its steps before anything else reads them, as it does with withNeeds.
 
@@ -22,7 +22,7 @@ function skipReasons(definition: EventDefinition<unknown>, c: JourneyConfig, on:
     ...(definition.onlyWhen ?? []).flatMap((name) => {
       const fact = (c.facts as unknown as Record<string, Fact | undefined>)[name];
       if (fact === undefined) {
-        throw new Error(`playwright-tests/events: ${definition.id} needs ${name}, which the ${c.caseType.toLowerCase()} journey has no fact for`);
+        throw new Error(`playwright-tests/eventFiles: ${definition.id} needs ${name}, which the ${c.caseType.toLowerCase()} journey has no fact for`);
       }
       return fact;
     }),
@@ -84,14 +84,14 @@ function inPlacingOrder(definitions: Array<EventDefinition<unknown>>, c: Journey
       return !waiting.some((other) => other !== definition && other.id === after);
     });
     if (ready === -1) {
-      throw new Error(`playwright-tests/events: ${waiting.map((definition) => definition.id).join(', ')} each come after another of them`);
+      throw new Error(`playwright-tests/eventFiles: ${waiting.map((definition) => definition.id).join(', ')} each come after another of them`);
     }
     ordered.push(...waiting.splice(ready, 1));
   }
   return ordered;
 }
 
-// The journey's steps with the events from playwright-tests/events that belong to it
+// The journey's steps with the events from playwright-tests/eventFiles that belong to it
 export function withEvents(c: JourneyConfig, ctx: JourneyContext, closingProblems: ClosingProblems, steps: JourneyStep[]): JourneyStep[] {
   const result = [...steps];
   for (const definition of inPlacingOrder(eventDefinitions.filter((candidate) => inJourney(candidate, c)), c)) {
@@ -104,7 +104,7 @@ export function withEvents(c: JourneyConfig, ctx: JourneyContext, closingProblem
     const anchorIndex = result.findIndex((candidate) => candidate.name === after);
     if (anchorIndex === -1) {
       const stepNames = result.filter((candidate) => !candidate.closesClaim).map((candidate) => candidate.name);
-      throw new Error(`playwright-tests/events: ${definition.id} comes after ${after}, which is not a step of the ${c.caseType.toLowerCase()} journey. `
+      throw new Error(`playwright-tests/eventFiles: ${definition.id} comes after ${after}, which is not a step of the ${c.caseType.toLowerCase()} journey. `
         + `Its steps are: ${stepNames.join(', ')}. yarn event:info ${definition.id} lists them too.`);
     }
     // After the named step and any events already put after it

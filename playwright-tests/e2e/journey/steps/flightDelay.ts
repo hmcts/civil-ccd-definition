@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test';
-import { OTHER_AIRLINE_NAME } from '../flows/createSpecifiedCase.ts';
-import { JourneyContext } from './journeyRunner.ts';
+import { OTHER_AIRLINE_NAME } from '../../flows/createSpecifiedCase.ts';
+import { JourneyContext } from '../journeyRunner.ts';
 
 // AIRLINE_CLAIM=Yes or OTHER (specified claims): a claim for a delayed or cancelled flight. Creating the claim saves it
 // as a flight delay claim with the airline's court, or no court for an airline not on the list (OTHER). On the small

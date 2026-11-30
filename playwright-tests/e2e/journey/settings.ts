@@ -22,8 +22,8 @@ import CaseProceedsInCaseman from '../../enums/caseProceedsInCaseman.ts';
 import { InterestFrom, InterestType, InterestUntil } from '../../enums/interest.ts';
 import { ReconsiderationDecision, RequestForReconsiderationBy } from '../../enums/reconsideration.ts';
 import { SetAsideJudgment } from '../../enums/judgmentsOnline.ts';
-import { GaDecision, generalApplicationTypes } from './generalApplicationSteps.ts';
-import { refundOutcomes } from './refundSteps.ts';
+import { GaDecision, generalApplicationTypes } from './steps/generalApplicationSteps.ts';
+import { refundOutcomes } from './steps/refundSteps.ts';
 import { eventDefinitions } from './eventFiles.ts';
 
 // Every setting a scenario can give the journeys, in one place: the values it takes, its default and what it does in
@@ -701,7 +701,7 @@ export const settings = {
   },
 } satisfies Record<string, Setting>;
 
-// The settings of the events in playwright-tests/events (see event.ts): each is turned on with <id>=Yes, and is for
+// The settings of the events in playwright-tests/eventFiles (see event.ts): each is turned on with <id>=Yes, and is for
 // the journeys the event belongs to, with its description as its notes
 const eventSettings: Record<string, Setting> = Object.fromEntries(eventDefinitions.map((definition) => {
   const journeys: Journey[] = definition.closesClaim !== undefined ? ['SPECIFIED', 'UNSPECIFIED'] : Object.keys(definition.after ?? {}) as Journey[];

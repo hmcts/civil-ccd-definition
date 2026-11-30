@@ -11,7 +11,7 @@ import { Scenario, scenarioApiUntil } from './unspecifiedScenarios.ts';
 // The list is only used when SCENARIOS=Yes. Without it a single journey is run from the env vars on the command
 // line, as the test:SPEC_* scripts in package.json do, and with no env vars at all that is the default 1v1 claim.
 // One scenario from the list can be run by its tag:
-//   SCENARIOS=Yes npx playwright test playwright-tests/e2e/journeys/SpecifiedSS.test.ts --headed --project chromium --grep @SPEC_1v1_FAST
+//   SCENARIOS=Yes npx playwright test playwright-tests/e2e/tests/SpecifiedSS.test.ts --headed --project chromium --grep @SPEC_1v1_FAST
 
 const SMOKE = '@spec-smoke';
 const PR = '@spec-pr';

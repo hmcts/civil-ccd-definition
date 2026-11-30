@@ -11,7 +11,7 @@ import claimTrack from '../../../enums/track.ts';
 import caseStates from '../../../enums/caseStates.ts';
 import PaymentMethod from '../../../enums/paymentMethod.ts';
 import { expectedLitigationFriendData, litigationFriendFor } from '../../flows/events/shared_api_ui/defendantLitigationFriendSpecs.ts';
-import { sendAndReplySteps } from '../sendAndReplySteps.ts';
+import { sendAndReplySteps } from '../steps/sendAndReplySteps.ts';
 import { WaTaskHelper } from '../../../helpers/WaTaskHelper.ts';
 import { CaseUserRegistry } from '../../../helpers/CaseUserRegistry.ts';
 import { JourneyContext, JourneyStep, JourneyStops, withNeeds } from '../journeyRunner.ts';
@@ -31,14 +31,14 @@ import { trialReadyCheck } from '../steps/trialReadyCheck.ts';
 import { createTrialBundle } from '../steps/createTrialBundle.ts';
 import { caseFlagSteps } from '../steps/caseFlagSteps.ts';
 import { manageContactInformationSteps } from '../steps/manageContactInformationSteps.ts';
-import { withNoticeOfChange } from '../noticeOfChangeSteps.ts';
+import { withNoticeOfChange } from '../steps/noticeOfChangeSteps.ts';
 import { withEvents } from '../eventSteps.ts';
-import { withGeneralApplication } from '../generalApplicationSteps.ts';
-import { withQueryManagement } from '../queryManagementSteps.ts';
-import { withRefund } from '../refundSteps.ts';
-import { addUnavailableDatesSteps } from '../addUnavailableDatesSteps.ts';
-import { notSuitableSdoSteps, withNotSuitableSdo } from '../notSuitableSdoSteps.ts';
-import { withDisputeResolutionHearing } from '../disputeResolutionHearing.ts';
+import { withGeneralApplication } from '../steps/generalApplicationSteps.ts';
+import { withQueryManagement } from '../steps/queryManagementSteps.ts';
+import { withRefund } from '../steps/refundSteps.ts';
+import { addUnavailableDatesSteps } from '../steps/addUnavailableDatesSteps.ts';
+import { notSuitableSdoSteps, withNotSuitableSdo } from '../steps/notSuitableSdoSteps.ts';
+import { withDisputeResolutionHearing } from '../steps/disputeResolutionHearing.ts';
 import NotSuitableSdo from '../../../enums/notSuitableSdo.ts';
 import { SessionUserKey } from '../../../helpers/SessionHelper.ts';
 import { unspecifiedConfig, UnspecifiedConfig } from './unspecifiedConfig.ts';
@@ -119,7 +119,7 @@ function journeySteps(c: UnspecifiedConfig, ctx: JourneyContext): JourneyStep[] 
   const closingProblems = closingProblemsFor(c, journeyEndState);
 
   // The facts each step needs are added to its skipIf straight away (withNeeds), as later code reads and copies them,
-  // and the events in playwright-tests/events are put in (withEvents)
+  // and the events in playwright-tests/eventFiles are put in (withEvents)
   const steps: JourneyStep[] = withEvents(c, ctx, closingProblems, withNeeds([
     {
       name: 'CREATE_CLAIM',

@@ -1,15 +1,15 @@
 import { expect } from '@playwright/test';
-import caseStates from '../../enums/caseStates.ts';
-import claimTypes from '../../enums/claim-types.ts';
-import yesNo from '../../enums/yesNo.ts';
-import * as ui from '../flows/events/ui/index.ts';
-import * as api from '../flows/events/api/index.ts';
+import caseStates from '../../../enums/caseStates.ts';
+import claimTypes from '../../../enums/claim-types.ts';
+import yesNo from '../../../enums/yesNo.ts';
+import * as ui from '../../flows/events/ui/index.ts';
+import * as api from '../../flows/events/api/index.ts';
 import {
   addUnavailableDatesSpecs,
   expectedUnavailableDatesData,
   unavailableDatesFor,
-} from '../flows/events/shared_api_ui/addUnavailableDatesSpecs.ts';
-import { JourneyContext, JourneyStep } from './journeyRunner.ts';
+} from '../../flows/events/shared_api_ui/addUnavailableDatesSpecs.ts';
+import { JourneyContext, JourneyStep } from '../journeyRunner.ts';
 
 // The steps for ADD_UNAVAILABLE_DATES=Yes, in group ADD_UNAVAILABLE_DATES: each solicitor on the claim adds a single
 // date and a date range their parties cannot attend a hearing, then the hearing centre admin adds some for a defendant
