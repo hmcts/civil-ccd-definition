@@ -15,7 +15,7 @@ if (env.BRANCH_NAME?.startsWith('PR-')) {
 }
 
 
-@Library("Infrastructure@2.14.0")
+@Library("Infrastructure@2.15.0")
 import uk.gov.hmcts.contino.GithubAPI
 
 def type = "nodejs"
@@ -230,6 +230,7 @@ def secrets = [
     secret('microservicekey-ccd-admin', 'ADMIN_S2S_KEY'),
     secret('microservicekey-ccd-definition', 'CCD_DEFINITION_STORE_S2S_SECRET'),
     secret('microservicekey-xui-webapp', 'XUI_S2S_SECRET'),
+    secret('microservicekey-camunda-bpm', 'S2S_SECRET_CAMUNDA_BPM')
   ],
   'ccd-${env}'  : [
     secret('ccd-api-gateway-oauth2-client-secret', 'CCD_API_GATEWAY_IDAM_CLIENT_SECRET'),
