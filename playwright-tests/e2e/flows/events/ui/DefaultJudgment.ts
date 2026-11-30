@@ -1,6 +1,5 @@
 import { expect, Page } from '@playwright/test';
 import { PageHelper } from '../../../../helpers/PageHelper';
-import { ButtonHelper } from '../../../../helpers/ButtonHelper.ts';
 
 // The claimant's solicitor requesting default judgment on an unspecified claim (event DEFAULT_JUDGEMENT, "Request
 // Default Judgment"), against every defendant, once the time for responding has passed with no response. It is only
@@ -12,11 +11,9 @@ import { ButtonHelper } from '../../../../helpers/ButtonHelper.ts';
 // Where the claim includes an other remedy (housing disrepair, or damages and an other remedy, with a declaration),
 // XUI also asks whether the claimant abandons it, which they do.
 export class DefaultJudgment {
-  private buttonHelper: ButtonHelper;
   private pageHelper: PageHelper;
 
   constructor(public page: Page) {
-    this.buttonHelper = new ButtonHelper(this.page);
     this.pageHelper = new PageHelper(this.page);
   }
 
@@ -62,8 +59,7 @@ export class DefaultJudgment {
 
     // Check your answers and submit
     await this.pageHelper.submitEvent();
-    await expect(this.page.locator('#confirmation-header')).toContainText('Judgment for damages to be decided');
-    await this.buttonHelper.closeAndReturnToCaseDetailsButton.click();
+    await this.pageHelper.closeConfirmationPage('Judgment for damages to be decided');
   }
 
   // Clerkenwell, where the claims are issued, or the first court if the list does not have it

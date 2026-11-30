@@ -1,6 +1,5 @@
 import { Page } from '@playwright/test';
 import { PageHelper } from '../../../../helpers/PageHelper';
-import { ButtonHelper } from '../../../../helpers/ButtonHelper.ts';
 
 // A solicitor confirming the case is ready for trial (event TRIAL_READINESS, "Confirm trial arrangements"). It is
 // offered on the fast track once the trial is listed, and must be done more than 3 weeks before the hearing.
@@ -9,11 +8,9 @@ import { ButtonHelper } from '../../../../helpers/ButtonHelper.ts';
 // are found by pattern. A solicitor acting for both defendants (1v2 same solicitor) gets a page for each, so the
 // page is answered for as long as it keeps coming back.
 export class ConfirmTrialArrangements {
-  private buttonHelper: ButtonHelper;
   private pageHelper: PageHelper;
 
   constructor(public page: Page) {
-    this.buttonHelper = new ButtonHelper(this.page);
     this.pageHelper = new PageHelper(this.page);
   }
 
@@ -42,7 +39,6 @@ export class ConfirmTrialArrangements {
 
     // Check your answers and submit
     await this.pageHelper.submitEvent();
-    await this.page.locator('#confirmation-header').waitFor({ state: 'visible' });
-    await this.buttonHelper.closeAndReturnToCaseDetailsButton.click();
+    await this.pageHelper.closeConfirmationPage();
   }
 }

@@ -49,7 +49,6 @@ export class AddUnavailableDates {
     // Check your answers
     await this.pageHelper.submitEvent();
 
-    await expect(this.page.locator('#confirmation-header')).toContainText('Availability updated');
-    await this.buttonHelper.closeAndReturnToCaseDetailsButton.click();
+    await this.pageHelper.closeConfirmationPage('Availability updated');
   }
 }

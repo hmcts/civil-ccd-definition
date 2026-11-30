@@ -1,16 +1,13 @@
 import { expect, Page } from '@playwright/test';
 import { PageHelper } from '../../../../helpers/PageHelper';
-import { ButtonHelper } from '../../../../helpers/ButtonHelper.ts';
 
 // Court staff managing a stayed case (event MANAGE_STAY, "Manage stay"), which is only offered in CASE_STAYED. They
 // either ask the parties for an update, which leaves the case stayed, or lift the stay, which takes the claim back to
 // the state it was stayed in.
 export class ManageStay {
-  private buttonHelper: ButtonHelper;
   private pageHelper: PageHelper;
 
   constructor(public page: Page) {
-    this.buttonHelper = new ButtonHelper(this.page);
     this.pageHelper = new PageHelper(this.page);
   }
 
@@ -44,7 +41,6 @@ export class ManageStay {
   // Check your answers and submit, then close the confirmation
   private async submitAndConfirm(confirmationHeading: string) {
     await this.pageHelper.submitEvent();
-    await expect(this.page.locator('#confirmation-header')).toContainText(confirmationHeading);
-    await this.buttonHelper.closeAndReturnToCaseDetailsButton.click();
+    await this.pageHelper.closeConfirmationPage(confirmationHeading);
   }
 }

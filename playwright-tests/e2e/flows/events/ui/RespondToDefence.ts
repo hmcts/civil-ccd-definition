@@ -1,6 +1,5 @@
 import { Page } from '@playwright/test';
 import { PageHelper } from '../../../../helpers/PageHelper';
-import { ButtonHelper } from '../../../../helpers/ButtonHelper.ts';
 import claimTypes from '../../../../enums/claim-types.ts';
 import YesNo from '../../../../enums/yesNo.ts';
 import FixedRecoveryCostsBands from '../../../../enums/fixedRecoveryCostsBands.ts';
@@ -19,11 +18,9 @@ import { claimantSolicitorCredentials } from '../../../../civilConfig.ts';
 // If nobody proceeds, civil-service sets applicantsProceedIntention to No and the response document and directions
 // questionnaire (DQ) pages are not shown, so the response goes straight to the statement of truth.
 export class RespondToDefence {
-  private buttonHelper: ButtonHelper;
   private pageHelper: PageHelper;
 
   constructor(public page: Page) {
-    this.buttonHelper = new ButtonHelper(this.page);
     this.pageHelper = new PageHelper(this.page);
   }
 
@@ -118,7 +115,6 @@ export class RespondToDefence {
 
     // Check your answers and submit
     await this.pageHelper.submitEvent();
-    await this.page.locator('#confirmation-header').waitFor({ state: 'visible' });
-    await this.buttonHelper.closeAndReturnToCaseDetailsButton.click();
+    await this.pageHelper.closeConfirmationPage();
   }
 }

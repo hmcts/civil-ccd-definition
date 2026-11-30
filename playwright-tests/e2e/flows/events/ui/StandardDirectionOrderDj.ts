@@ -2,7 +2,6 @@ import { expect, Page } from '@playwright/test';
 import moment from 'moment-business-days';
 import { PageHelper } from '../../../../helpers/PageHelper';
 import { workingDayAfter } from '../../../../helpers/WorkingDayHelper.ts';
-import { ButtonHelper } from '../../../../helpers/ButtonHelper.ts';
 import { envUrl } from '../../../../civilConfig.ts';
 
 // The judge's directions after default judgment on an unspecified claim (event STANDARD_DIRECTION_ORDER_DJ,
@@ -13,11 +12,9 @@ import { envUrl } from '../../../../civilConfig.ts';
 // the directions civil-service fills in. The order page's mid event callback generates the order, which is previewed
 // before it is issued, and civil-service moves the claim to CASE_PROGRESSION.
 export class StandardDirectionOrderDj {
-  private buttonHelper: ButtonHelper;
   private pageHelper: PageHelper;
 
   constructor(public page: Page) {
-    this.buttonHelper = new ButtonHelper(this.page);
     this.pageHelper = new PageHelper(this.page);
   }
 
@@ -51,7 +48,6 @@ export class StandardDirectionOrderDj {
 
     // Check your answers and submit
     await this.pageHelper.submitEvent();
-    await expect(this.page.locator('#confirmation-header')).toContainText('Your order has been issued');
-    await this.buttonHelper.closeAndReturnToCaseDetailsButton.click();
+    await this.pageHelper.closeConfirmationPage('Your order has been issued');
   }
 }

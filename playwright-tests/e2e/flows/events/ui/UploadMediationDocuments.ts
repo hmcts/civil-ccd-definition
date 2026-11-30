@@ -1,6 +1,5 @@
 import { expect, Page } from '@playwright/test';
 import { PageHelper } from '../../../../helpers/PageHelper';
-import { ButtonHelper } from '../../../../helpers/ButtonHelper.ts';
 import {
   documentDate, mediationPartyCode, referredDocumentType, statementName,
 } from '../shared_api_ui/uploadMediationDocumentsSpecs.ts';
@@ -11,11 +10,9 @@ const testDocument = './playwright-tests/documents/TEST_DOCUMENT_1.pdf';
 // a specified small claim once mediation is over: for every party they act for (see mediationPartyCode), a
 // non-attendance statement and a document referred to in it. Returns the party option chosen.
 export class UploadMediationDocuments {
-  private buttonHelper: ButtonHelper;
   private pageHelper: PageHelper;
 
   constructor(public page: Page) {
-    this.buttonHelper = new ButtonHelper(this.page);
     this.pageHelper = new PageHelper(this.page);
   }
 
@@ -56,8 +53,7 @@ export class UploadMediationDocuments {
 
     // Check your answers and submit
     await this.pageHelper.submitEvent();
-    await expect(this.page.locator('#confirmation-header')).toContainText('Documents uploaded');
-    await this.buttonHelper.closeAndReturnToCaseDetailsButton.click();
+    await this.pageHelper.closeConfirmationPage('Documents uploaded');
     return chosen;
   }
 

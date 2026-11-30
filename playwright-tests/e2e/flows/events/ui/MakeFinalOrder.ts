@@ -1,7 +1,6 @@
 import { expect, Page } from '@playwright/test';
 import moment from 'moment-business-days';
 import { PageHelper } from '../../../../helpers/PageHelper';
-import { ButtonHelper } from '../../../../helpers/ButtonHelper.ts';
 import FinalOrder from '../../../../enums/finalOrders.ts';
 
 const eventId = 'GENERATE_DIRECTIONS_ORDER';
@@ -20,11 +19,9 @@ const templateLabels: Partial<Record<FinalOrder, string>> = {
 // picks a template, downloads it (civil-service generates it for the download page) and uploads the completed order,
 // a Word document.
 export class MakeFinalOrder {
-  private buttonHelper: ButtonHelper;
   private pageHelper: PageHelper;
 
   constructor(public page: Page) {
-    this.buttonHelper = new ButtonHelper(this.page);
     this.pageHelper = new PageHelper(this.page);
   }
 
@@ -38,8 +35,7 @@ export class MakeFinalOrder {
 
     // Check your answers and submit
     await this.pageHelper.submitEvent();
-    await this.page.locator('#confirmation-header').waitFor({ state: 'visible' });
-    await this.buttonHelper.closeAndReturnToCaseDetailsButton.click();
+    await this.pageHelper.closeConfirmationPage();
   }
 
   private async makeSmallOrFastTrackOrder(order: FinalOrder) {

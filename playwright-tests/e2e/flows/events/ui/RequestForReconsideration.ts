@@ -1,6 +1,5 @@
 import { expect, Page } from '@playwright/test';
 import { PageHelper } from '../../../../helpers/PageHelper';
-import { ButtonHelper } from '../../../../helpers/ButtonHelper.ts';
 import { RequestForReconsiderationBy, reconsiderationReasonField } from '../../../../enums/reconsideration.ts';
 
 export const reconsiderationReason = 'The legal adviser did not take the evidence on the quantum of the claim into account.';
@@ -12,11 +11,9 @@ export const reconsiderationReason = 'The legal adviser did not take the evidenc
 // party's reason box. The claim stays in CASE_PROGRESSION, and work allocation gives a judge the "Decision on
 // Reconsideration Request" task (JudgeDecideOnReconsiderRequest).
 export class RequestForReconsideration {
-  private buttonHelper: ButtonHelper;
   private pageHelper: PageHelper;
 
   constructor(public page: Page) {
-    this.buttonHelper = new ButtonHelper(this.page);
     this.pageHelper = new PageHelper(this.page);
   }
 
@@ -29,7 +26,6 @@ export class RequestForReconsideration {
 
     // Check your answers and submit
     await this.pageHelper.submitEvent();
-    await expect(this.page.locator('#confirmation-header')).toContainText('Your request has been submitted');
-    await this.buttonHelper.closeAndReturnToCaseDetailsButton.click();
+    await this.pageHelper.closeConfirmationPage('Your request has been submitted');
   }
 }

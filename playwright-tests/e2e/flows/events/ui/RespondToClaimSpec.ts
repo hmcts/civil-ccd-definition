@@ -1,7 +1,6 @@
 import { expect, Page } from '@playwright/test';
 import moment from 'moment-business-days';
 import { PageHelper } from '../../../../helpers/PageHelper';
-import { ButtonHelper } from '../../../../helpers/ButtonHelper.ts';
 import Timeline from '../../../../enums/timeline.ts';
 import RespondentResponses from '../../../../enums/RespondentResponses.ts';
 import AdmissionPaymentRoute from '../../../../enums/admissionPaymentRoute.ts';
@@ -50,11 +49,9 @@ const partAdmittedAmount = '1000';
 const selfEmployedAnnualTurnover = '30000';
 
 export class RespondToClaimSpec {
-  private buttonHelper: ButtonHelper;
   private pageHelper: PageHelper;
 
   constructor(public page: Page) {
-    this.buttonHelper = new ButtonHelper(this.page);
     this.pageHelper = new PageHelper(this.page);
   }
 
@@ -260,8 +257,7 @@ export class RespondToClaimSpec {
     console.log(`${eventId} pages answered by Defendant ${defendantNumber}'s solicitor: ${pagesAnswered.join(', ')}`);
 
     await this.pageHelper.submitEvent();
-    await expect(this.page.locator('#confirmation-header')).toBeVisible();
-    await this.buttonHelper.closeAndReturnToCaseDetailsButton.click();
+    await this.pageHelper.closeConfirmationPage();
   }
 
   // Whether the defendant works: retired, or self-employed (the details follow on the self-employment page). suffix is ''

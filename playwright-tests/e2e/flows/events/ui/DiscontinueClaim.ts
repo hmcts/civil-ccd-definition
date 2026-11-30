@@ -1,7 +1,6 @@
-import { expect, Page } from '@playwright/test';
+import { Page } from '@playwright/test';
 import moment from 'moment-business-days';
 import { PageHelper } from '../../../../helpers/PageHelper';
-import { ButtonHelper } from '../../../../helpers/ButtonHelper.ts';
 import DiscontinueClaimType from '../../../../enums/discontinueClaim.ts';
 
 // The claimant's solicitor fully discontinuing the claim (event DISCONTINUE_CLAIM_CLAIMANT, "Discontinue this claim"),
@@ -12,11 +11,9 @@ import DiscontinueClaimType from '../../../../enums/discontinueClaim.ts';
 // Which pages XUI shows depends on the claim: who is discontinuing with two claimants, and whether it is against both
 // defendants with two represented defendants. So each page is answered as it comes, up to the type of discontinuance.
 export class DiscontinueClaim {
-  private buttonHelper: ButtonHelper;
   private pageHelper: PageHelper;
 
   constructor(public page: Page) {
-    this.buttonHelper = new ButtonHelper(this.page);
     this.pageHelper = new PageHelper(this.page);
   }
 
@@ -57,9 +54,8 @@ export class DiscontinueClaim {
 
     // Check your answers and submit
     await this.pageHelper.submitEvent();
-    await expect(this.page.locator('#confirmation-header')).toContainText(
+    await this.pageHelper.closeConfirmationPage(
       type === DiscontinueClaimType.NO_PERMISSION_NEEDED ? 'Your claim has been discontinued' : 'Your request is being reviewed',
     );
-    await this.buttonHelper.closeAndReturnToCaseDetailsButton.click();
   }
 }

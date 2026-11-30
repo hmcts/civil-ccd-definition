@@ -1,4 +1,4 @@
-import { expect, Page } from '@playwright/test';
+import { Page } from '@playwright/test';
 import { PageHelper } from '../../../../helpers/PageHelper';
 import { ButtonHelper } from '../../../../helpers/ButtonHelper.ts';
 import { MciChange, MciSpec, mciAddsEntry, mciKind, mciSavedField } from '../shared_api_ui/manageContactInformationSpecs.ts';
@@ -42,8 +42,7 @@ export class ManageContactInformation {
 
     // Check your answers
     await this.pageHelper.submitEvent();
-    await expect(this.page.locator('#confirmation-header')).toContainText('Contact information changed');
-    await this.buttonHelper.closeAndReturnToCaseDetailsButton.click();
+    await this.pageHelper.closeConfirmationPage('Contact information changed');
   }
 
   // The party's own details, e.g. #applicant1_partyEmail. The address is already entered, so its fields show.

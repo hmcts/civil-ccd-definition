@@ -1,7 +1,6 @@
 import moment from 'moment';
 import { expect, Page } from '@playwright/test';
 import { PageHelper } from '../../../../helpers/PageHelper';
-import { ButtonHelper } from '../../../../helpers/ButtonHelper.ts';
 import { SetAsideJudgment as SetAsideReason } from '../../../../enums/judgmentsOnline.ts';
 import { setAsideErrorText } from '../api/SetAsideJudgment.ts';
 
@@ -11,11 +10,9 @@ import { setAsideErrorText } from '../api/SetAsideJudgment.ts';
 // moves the judgment to the claim's historic judgments, so there is no longer a live judgment, and leaves the claim in
 // All_FINAL_ORDERS_ISSUED; work allocation gives the hearing centre admin a task to take the claim offline.
 export class SetAsideJudgment {
-  private buttonHelper: ButtonHelper;
   private pageHelper: PageHelper;
 
   constructor(public page: Page) {
-    this.buttonHelper = new ButtonHelper(this.page);
     this.pageHelper = new PageHelper(this.page);
   }
 
@@ -41,7 +38,6 @@ export class SetAsideJudgment {
 
     // Check your answers and submit
     await this.pageHelper.submitEvent();
-    await expect(this.page.locator('#confirmation-header')).toContainText('Judgment set aside');
-    await this.buttonHelper.closeAndReturnToCaseDetailsButton.click();
+    await this.pageHelper.closeConfirmationPage('Judgment set aside');
   }
 }

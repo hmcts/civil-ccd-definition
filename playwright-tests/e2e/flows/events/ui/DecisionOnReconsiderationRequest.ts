@@ -1,7 +1,6 @@
 import { expect, Page } from '@playwright/test';
 import { envUrl } from '../../../../civilConfig.ts';
 import { PageHelper } from '../../../../helpers/PageHelper';
-import { ButtonHelper } from '../../../../helpers/ButtonHelper.ts';
 import { ReconsiderationDecision, reconsiderationDecisionOption } from '../../../../enums/reconsideration.ts';
 
 export const upholdingReason = 'The order took all the information on the claim into account, so it stands.';
@@ -20,11 +19,9 @@ const confirmationText: Record<ReconsiderationDecision, string> = {
 // new Standard Direction Order (a new directions task) or a general order with "Make an order". The claim stays in
 // CASE_PROGRESSION.
 export class DecisionOnReconsiderationRequest {
-  private buttonHelper: ButtonHelper;
   private pageHelper: PageHelper;
 
   constructor(public page: Page) {
-    this.buttonHelper = new ButtonHelper(this.page);
     this.pageHelper = new PageHelper(this.page);
   }
 
@@ -47,8 +44,7 @@ export class DecisionOnReconsiderationRequest {
 
     // Check your answers and submit
     await this.pageHelper.submitEvent();
-    await expect(this.page.locator('#confirmation-header')).toContainText('Response has been submitted');
     await expect(this.page.locator('#confirmation-body')).toContainText(confirmationText[decision]);
-    await this.buttonHelper.closeAndReturnToCaseDetailsButton.click();
+    await this.pageHelper.closeConfirmationPage('Response has been submitted');
   }
 }

@@ -317,7 +317,20 @@ export class PageHelper {
       }
     }
 
-    // Retries Continue until the next page's element shows, as CCD can drop the first click
+    // Finishes an event on its confirmation page: checks the page's heading contains heading (or, without one, that
+    // the page shows), then goes back to the case with "Close and Return to case details"
+    async closeConfirmationPage(heading?: string) {
+      const header = this.page.locator('#confirmation-header');
+      if (heading === undefined) {
+        await expect(header).toBeVisible();
+      } else {
+        await expect(header).toContainText(heading);
+      }
+      await this.page.getByRole('button', { name: 'Close and Return to case details' }).click();
+    }
+
+    // Retries Continue until the next page's element shows, as CCD (or XUI, on screens it moves between itself, such
+    // as the query screens) can drop the first click. A getByRole locator only matches what is shown.
     async continueUntilVisible(nextPageLocator: Locator) {
       await expect(async () => {
         await this.page.getByRole('button', { name: 'Continue' }).click();
@@ -389,50 +402,4 @@ export class PageHelper {
       await this.page.locator(`#${fieldId}-month:visible`).fill((date.month() + 1).toString());
       await this.page.locator(`#${fieldId}-year:visible`).fill(date.year().toString());
     }
-
-    // // When running as API test the search reference box is not being populated.  Tried multiple options to no avail
-    // // So added 2nd parameter and use the url instead of search reference box for API tests
-    // async getCase(caseId: string, isE2e: boolean = true) {
-    //     if (isE2e) {
-    //         await this.page.fill('#exuiCaseReferenceSearch', caseId);
-    //         await this.page.getByRole( 'button', { name: 'Find' }).click();
-    //     } else {
-    //         await this.page.goto(envUrl + '/cases/case-details/IA/Asylum/' + caseId);
-    //     }
-    // }
-    //
-    // async waitForHearingBundleToBeGenerated() {
-    //     const maxRetries: number = 10;
-    //     let retry: number = 0;
-    //     while (await this.page.locator('#progress_caseOfficer_finalBundling_in_new').isVisible()) {
-    //         if (retry < maxRetries) {
-    //             retry++;
-    //             console.log('Refreshing webpage, try: ' + retry + ' of ' + maxRetries);
-    //             await this.page.reload();
-    //             const visibleElement = await this.page.locator('#next-step');
-    //             await visibleElement.waitFor({state: 'visible'});
-    //         } else {
-    //             break;
-    //         }
-    //     }
-    // }
-    //
-    // async areNotificationsTurnedOff() {
-    //     await new TabsHelper(this.page).selectTab('Overview');
-    //     return (!await this.page.locator(imageLocators.rehydrated.notifications.locator).isHidden());
-    // }
-    //
-    // async checkForAnyErrorsOnPage() {
-    //     await this.page.locator(this.callbackErrorLocator).waitFor({timeout:5000});
-    //     console.log(await this.page.locator(this.callbackErrorLocator).isVisible());
-    //     return (await this.page.locator(this.callbackErrorLocator).isVisible());
-    // }
-    //
-    // async checkForSingleErrorOnPage(errorMessage: string) {
-    //     await this.page.locator(this.callbackErrorLocator).waitFor({timeout:5000});
-    //     console.log(await this.page.locator(this.callbackErrorLocator).isVisible());
-    //     console.log(errorMessage + '>>>> ', await this.page.locator(this.errorsList).innerText());
-    //     return (await this.page.locator(this.errorsList).innerText() === errorMessage);
-    //
-    // }
 }

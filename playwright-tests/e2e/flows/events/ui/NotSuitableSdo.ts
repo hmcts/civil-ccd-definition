@@ -1,7 +1,6 @@
 import { expect, Page } from '@playwright/test';
 import { envUrl } from '../../../../civilConfig.ts';
 import { PageHelper } from '../../../../helpers/PageHelper';
-import { ButtonHelper } from '../../../../helpers/ButtonHelper.ts';
 import NotSuitableSdoReason from '../../../../enums/notSuitableSdo.ts';
 import { changeLocationReason, otherReason } from '../shared_api_ui/notSuitableSdoSpecs.ts';
 
@@ -12,11 +11,9 @@ import { changeLocationReason, otherReason } from '../shared_api_ui/notSuitableS
 // Sending the claim to another hearing centre (CHANGE_LOCATION) asks why; the hearing centre admin then transfers it.
 // Another reason (OTHER_REASONS) takes the claim offline.
 export class NotSuitableSdo {
-  private buttonHelper: ButtonHelper;
   private pageHelper: PageHelper;
 
   constructor(public page: Page) {
-    this.buttonHelper = new ButtonHelper(this.page);
     this.pageHelper = new PageHelper(this.page);
   }
 
@@ -34,9 +31,8 @@ export class NotSuitableSdo {
 
     // Check your answers and submit
     await this.pageHelper.submitEvent();
-    await expect(this.page.locator('#confirmation-header')).toContainText(
+    await this.pageHelper.closeConfirmationPage(
       reason === NotSuitableSdoReason.CHANGE_LOCATION ? 'Your request was successful' : 'Your request was accepted',
     );
-    await this.buttonHelper.closeAndReturnToCaseDetailsButton.click();
   }
 }

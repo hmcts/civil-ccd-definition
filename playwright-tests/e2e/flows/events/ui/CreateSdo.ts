@@ -1,7 +1,6 @@
 import moment from 'moment-business-days';
 import { Page } from '@playwright/test';
 import { PageHelper } from '../../../../helpers/PageHelper';
-import { ButtonHelper } from '../../../../helpers/ButtonHelper.ts';
 import { envUrl } from '../../../../civilConfig.ts';
 import trackType from '../../../../enums/track.ts';
 
@@ -17,11 +16,9 @@ import trackType from '../../../../enums/track.ts';
 // For a flight delay claim the judge also chooses "Flight Delay" among the small claims directions, which adds the
 // related claims and legal arguments directions to the small claims page, filled in by civil-service.
 export class CreateSdo {
-  private buttonHelper: ButtonHelper;
   private pageHelper: PageHelper;
 
   constructor(public page: Page) {
-    this.buttonHelper = new ButtonHelper(this.page);
     this.pageHelper = new PageHelper(this.page);
   }
 
@@ -89,7 +86,6 @@ export class CreateSdo {
 
     // Check your answers and submit
     await this.pageHelper.submitEvent();
-    await this.page.locator('#confirmation-header').waitFor({ state: 'visible' });
-    await this.buttonHelper.closeAndReturnToCaseDetailsButton.click();
+    await this.pageHelper.closeConfirmationPage();
   }
 }

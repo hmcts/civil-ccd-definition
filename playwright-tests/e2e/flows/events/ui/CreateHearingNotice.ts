@@ -2,7 +2,6 @@ import { Page } from '@playwright/test';
 import moment from 'moment-business-days';
 import { PageHelper } from '../../../../helpers/PageHelper';
 import { workingDaysAfter } from '../../../../helpers/WorkingDayHelper.ts';
-import { ButtonHelper } from '../../../../helpers/ButtonHelper.ts';
 import { courts } from '../../../../fixtures/courts.ts';
 import trackType from '../../../../enums/track.ts';
 
@@ -11,11 +10,9 @@ import trackType from '../../../../enums/track.ts';
 // A first listing makes civil-service work out the hearing fee and its due date and move the case to HEARING_READINESS.
 // The fast, intermediate and multi tracks share the trial notice, and a small claim has its own small claims hearing.
 export class CreateHearingNotice {
-  private buttonHelper: ButtonHelper;
   private pageHelper: PageHelper;
 
   constructor(public page: Page) {
-    this.buttonHelper = new ButtonHelper(this.page);
     this.pageHelper = new PageHelper(this.page);
   }
 
@@ -52,7 +49,6 @@ export class CreateHearingNotice {
 
     // Check your answers and submit
     await this.pageHelper.submitEvent();
-    await this.page.locator('#confirmation-header').waitFor({ state: 'visible' });
-    await this.buttonHelper.closeAndReturnToCaseDetailsButton.click();
+    await this.pageHelper.closeConfirmationPage();
   }
 }

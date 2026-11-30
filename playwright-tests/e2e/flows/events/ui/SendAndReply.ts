@@ -1,17 +1,14 @@
 import { expect, Page } from '@playwright/test';
 import { PageHelper } from '../../../../helpers/PageHelper';
-import { ButtonHelper } from '../../../../helpers/ButtonHelper.ts';
 import { MessageReply, MessageToSend } from '../shared_api_ui/sendAndReplySpecs.ts';
 
 // Court staff and judges sending each other messages about a case (event SEND_AND_REPLY, "Send and reply to messages").
 // The messages are only seen by court staff and judges, on the case's Messages tab. The event leaves the case in its
 // state. Sending a message to a judge creates a "Review message" task for judges, which replying completes.
 export class SendAndReply {
-  private buttonHelper: ButtonHelper;
   private pageHelper: PageHelper;
 
   constructor(public page: Page) {
-    this.buttonHelper = new ButtonHelper(this.page);
     this.pageHelper = new PageHelper(this.page);
   }
 
@@ -64,7 +61,6 @@ export class SendAndReply {
   // Check your answers and submit, then close the confirmation
   private async submitAndConfirm(confirmationHeading: string) {
     await this.pageHelper.submitEvent();
-    await expect(this.page.locator('#confirmation-header')).toContainText(confirmationHeading);
-    await this.buttonHelper.closeAndReturnToCaseDetailsButton.click();
+    await this.pageHelper.closeConfirmationPage(confirmationHeading);
   }
 }

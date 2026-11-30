@@ -69,10 +69,7 @@ export class RaiseQuery {
   // Clicks Continue until the next screen's heading shows. XUI moves between the screens itself, so a click it drops is
   // simply made again.
   private async continueTo(heading: string) {
-    await expect(async () => {
-      await this.page.getByRole('button', { name: 'Continue' }).click();
-      await expect(this.page.getByRole('heading', { name: heading })).toBeVisible({ timeout: 5000 });
-    }).toPass({ intervals: [1000, 2000], timeout: 30000 });
+    await this.pageHelper.continueUntilVisible(this.page.getByRole('heading', { name: heading }));
   }
 
   // Submits the query and checks XUI confirms it was sent

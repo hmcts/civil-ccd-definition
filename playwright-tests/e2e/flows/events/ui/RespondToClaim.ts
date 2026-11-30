@@ -1,6 +1,5 @@
 import { Page } from '@playwright/test';
 import { PageHelper } from '../../../../helpers/PageHelper';
-import { ButtonHelper } from '../../../../helpers/ButtonHelper.ts';
 import claimTypes from '../../../../enums/claim-types.ts';
 import RespondentResponses from '../../../../enums/RespondentResponses.ts';
 import YesNo from '../../../../enums/yesNo.ts';
@@ -16,14 +15,12 @@ import {
 } from '../../../../civilConfig.ts';
 
 export class RespondToClaim {
-  private buttonHelper: ButtonHelper;
   private pageHelper: PageHelper;
 
   // private whatDocumentsServed: string = 'Test description of documents served - LiP defendant:';
   // private whoClaimWasServedTo: string = 'Test description of who the claim was served to - LiP defendant:';
   // private whereDocumentsServed: string = 'Test description of where the documents were served - LiP defendant:';
   constructor(public page: Page) {
-    this.buttonHelper = new ButtonHelper(this.page);
     this.pageHelper = new PageHelper(this.page);
   }
 
@@ -145,7 +142,6 @@ export class RespondToClaim {
 
     // Check your answers and submit
     await this.pageHelper.submitEvent();
-    await this.page.locator('#confirmation-header').waitFor({ state: 'visible' });
-    await this.buttonHelper.closeAndReturnToCaseDetailsButton.click();
+    await this.pageHelper.closeConfirmationPage();
   }
 }

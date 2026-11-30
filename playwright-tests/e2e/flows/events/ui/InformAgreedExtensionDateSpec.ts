@@ -1,6 +1,5 @@
-import { expect, Page } from '@playwright/test';
+import { Page } from '@playwright/test';
 import { PageHelper } from '../../../../helpers/PageHelper';
-import { ButtonHelper } from '../../../../helpers/ButtonHelper.ts';
 
 // A defendant's solicitor telling the court the date the parties have agreed to extend the time for responding to a
 // specified claim to (event INFORM_AGREED_EXTENSION_DATE_SPEC, "Inform agreed extension date"). It is offered while the
@@ -9,11 +8,9 @@ import { ButtonHelper } from '../../../../helpers/ButtonHelper.ts';
 // which civil-service only accepts if it is a working day after the current deadline and no more than 28 days after it.
 // The event has one page and no check your answers page.
 export class InformAgreedExtensionDateSpec {
-  private buttonHelper: ButtonHelper;
   private pageHelper: PageHelper;
 
   constructor(public page: Page) {
-    this.buttonHelper = new ButtonHelper(this.page);
     this.pageHelper = new PageHelper(this.page);
   }
 
@@ -30,7 +27,6 @@ export class InformAgreedExtensionDateSpec {
     await this.page.locator(`${field}-year`).blur();
     await this.pageHelper.submitEvent();
 
-    await expect(this.page.locator('#confirmation-header')).toContainText('Extension deadline submitted');
-    await this.buttonHelper.closeAndReturnToCaseDetailsButton.click();
+    await this.pageHelper.closeConfirmationPage('Extension deadline submitted');
   }
 }

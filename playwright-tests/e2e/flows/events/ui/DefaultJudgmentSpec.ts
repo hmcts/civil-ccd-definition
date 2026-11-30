@@ -1,6 +1,5 @@
 import { expect, Page } from '@playwright/test';
 import { PageHelper } from '../../../../helpers/PageHelper';
-import { ButtonHelper } from '../../../../helpers/ButtonHelper.ts';
 
 // The claimant's solicitor requesting default judgment on a specified claim (event DEFAULT_JUDGEMENT_SPEC, "Request
 // Default Judgment"), against every defendant, once the time for responding has passed with no response. It is only
@@ -14,11 +13,9 @@ import { ButtonHelper } from '../../../../helpers/ButtonHelper.ts';
 // Which fixed costs page XUI shows, and whether it shows the amounts owed before the payment type, depends on the
 // claim, so those pages are answered as they come.
 export class DefaultJudgmentSpec {
-  private buttonHelper: ButtonHelper;
   private pageHelper: PageHelper;
 
   constructor(public page: Page) {
-    this.buttonHelper = new ButtonHelper(this.page);
     this.pageHelper = new PageHelper(this.page);
   }
 
@@ -67,7 +64,8 @@ export class DefaultJudgmentSpec {
 
     // Check your answers and submit
     await this.pageHelper.submitEvent();
+    // The heading depends on whether civil-service grants the judgment straight away
     await expect(this.page.locator('#confirmation-header')).toContainText(/Default Judgment Granted|Default judgment requested/i);
-    await this.buttonHelper.closeAndReturnToCaseDetailsButton.click();
+    await this.pageHelper.closeConfirmationPage();
   }
 }

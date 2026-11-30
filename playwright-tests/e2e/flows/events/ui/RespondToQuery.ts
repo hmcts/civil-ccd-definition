@@ -23,10 +23,7 @@ export class RespondToQuery {
 
     await expect(this.page.getByText(question)).toBeVisible();
     await this.page.locator('textarea#body').fill(response);
-    await expect(async () => {
-      await this.page.getByRole('button', { name: 'Continue' }).click();
-      await expect(this.page.getByRole('heading', { name: 'Review query response details' })).toBeVisible({ timeout: 5000 });
-    }).toPass({ intervals: [1000, 2000], timeout: 30000 });
+    await this.pageHelper.continueUntilVisible(this.page.getByRole('heading', { name: 'Review query response details' }));
 
     await this.pageHelper.submitEvent('Submit');
     await expect(this.page.getByRole('heading', { name: 'Query response submitted' })).toBeVisible();

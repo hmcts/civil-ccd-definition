@@ -1,7 +1,6 @@
 import { expect, Page } from '@playwright/test';
 import moment from 'moment-business-days';
 import { PageHelper } from '../../../../helpers/PageHelper';
-import { ButtonHelper } from '../../../../helpers/ButtonHelper.ts';
 import yesNo from '../../../../enums/yesNo.ts';
 import claimTypes from '../../../../enums/claim-types.ts';
 import ClaimantSuggestedPayment from '../../../../enums/claimantSuggestedPayment.ts';
@@ -32,11 +31,9 @@ export interface ClaimantSpecResponse {
 }
 
 export class RespondToDefenceSpec {
-  private buttonHelper: ButtonHelper;
   private pageHelper: PageHelper;
 
   constructor(public page: Page) {
-    this.buttonHelper = new ButtonHelper(this.page);
     this.pageHelper = new PageHelper(this.page);
   }
 
@@ -177,8 +174,7 @@ export class RespondToDefenceSpec {
     console.log(`${eventId} pages answered by the claimant's solicitor: ${pagesAnswered.join(', ')}`);
 
     await this.pageHelper.submitEvent();
-    await expect(this.page.locator('#confirmation-header')).toBeVisible();
-    await this.buttonHelper.closeAndReturnToCaseDetailsButton.click();
+    await this.pageHelper.closeConfirmationPage();
   }
 
   // The claim is not subject to the fixed recoverable costs regime, if the question is showing

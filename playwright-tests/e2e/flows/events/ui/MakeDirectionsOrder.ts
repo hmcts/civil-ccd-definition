@@ -1,6 +1,5 @@
 import { expect, Page } from '@playwright/test';
 import { PageHelper } from '../../../../helpers/PageHelper';
-import { ButtonHelper } from '../../../../helpers/ButtonHelper.ts';
 
 const eventId = 'GENERATE_DIRECTIONS_ORDER';
 
@@ -12,11 +11,9 @@ const eventId = 'GENERATE_DIRECTIONS_ORDER';
 // (civil-service generates it for the download page) and uploads the completed order, a Word document. As in the other
 // event classes, each page XUI opens is looked up by its ID and answered by its handler, until check your answers.
 export class MakeDirectionsOrder {
-  private buttonHelper: ButtonHelper;
   private pageHelper: PageHelper;
 
   constructor(public page: Page) {
-    this.buttonHelper = new ButtonHelper(this.page);
     this.pageHelper = new PageHelper(this.page);
   }
 
@@ -46,8 +43,7 @@ export class MakeDirectionsOrder {
     console.log(`${eventId} pages answered by the judge: ${pagesAnswered.join(', ')}`);
 
     await this.pageHelper.submitEvent();
-    await expect(this.page.locator('#confirmation-header')).toBeVisible();
-    await this.buttonHelper.closeAndReturnToCaseDetailsButton.click();
+    await this.pageHelper.closeConfirmationPage();
   }
 
   // The ID of the event page XUI is on, e.g. TrackAllocation, or submit for check your answers. The page is waited for

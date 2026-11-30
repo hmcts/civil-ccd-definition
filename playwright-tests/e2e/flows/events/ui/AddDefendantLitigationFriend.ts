@@ -1,4 +1,4 @@
-import { expect, Page } from '@playwright/test';
+import { Page } from '@playwright/test';
 import { PageHelper } from '../../../../helpers/PageHelper';
 import { ButtonHelper } from '../../../../helpers/ButtonHelper.ts';
 import {
@@ -49,7 +49,6 @@ export class AddDefendantLitigationFriend {
     // Check your answers
     await this.pageHelper.submitEvent();
 
-    await expect(this.page.locator('#confirmation-header')).toContainText('You have added litigation friend details');
-    await this.buttonHelper.closeAndReturnToCaseDetailsButton.click();
+    await this.pageHelper.closeConfirmationPage('You have added litigation friend details');
   }
 }
