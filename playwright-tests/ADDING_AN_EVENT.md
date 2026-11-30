@@ -6,13 +6,13 @@ Every path in this guide is relative to the repository root. Commands are run fr
 
 ## 1. What you write
 
-An event needs at most three files, and a line in a scenario:
+An event needs at most three files, and a line in a scenario. This is for an optional event done once, by one user, at one point in the journey, turned on with Yes or No. If the event is done by each party or solicitor, takes a setting that isn't Yes or No, or changes the rest of the journey, read section 10 first: it is written as a step in the journeys instead of an event file.
 
 | File | Where | What it does | Needed |
 | --- | --- | --- | --- |
 | UI class | `playwright-tests/e2e/flows/events/ui/<Event>.ts` | Picks the event from Next step in XUI, fills in its pages and submits it. | Yes |
 | API class | `playwright-tests/e2e/flows/events/api/<Event>.ts` | Submits the same event with the same answers through the CCD API, with no browser. | No, but recommended |
-| Event file | `playwright-tests/eventFiles/<event>.ts` | Says who does the event, when in the journey, which classes to call and what to check. | Yes |
+| Event file | `playwright-tests/eventFiles/<event>.ts` | Says who does the event, when in the journey, which classes to call and what to check. | Yes, for an optional event done once (otherwise see section 10) |
 | Scenario | `playwright-tests/scenarios/<journey>Scenarios.ts` | Turns the event on in a named scenario, so the pipeline runs it. | To run it in the pipeline |
 
 You don't edit anything else. The journeys find the event file themselves, and from it they work out:

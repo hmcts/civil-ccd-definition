@@ -17,6 +17,15 @@ const root = path.resolve(__dirname, '..');
 // Roles that don't use XUI's Next step: citizens (the citizen service), the system update user and the RPA robot
 const nonXuiRoles = /^(citizen|CITIZEN-|caseworker-civil-systemupdate$|caseworker-civil-rparobot$|\[CREATOR\]$)/;
 
+// Events a user role could do, but which in practice only civil-service does, so the journeys have no step for them,
+// with why
+const systemEvents: Record<string, string> = {
+  TAKE_CASE_OFFLINE: 'civil-service takes the case offline itself (take_case_offline.bpmn and its scheduler). Next step '
+    + 'only offers it to the hearing centre admin when Defendant 2\'s solicitor gave "None" as their reference, and the '
+    + '"Take Case Offline" work allocation tasks open Case proceeds in Caseman (CASE_PROCEEDS_IN_CASEMAN), which the '
+    + 'journeys do.',
+};
+
 function tsFiles(folder: string): string[] {
   return readdirSync(folder, { withFileTypes: true }).flatMap((entry) => {
     const entryPath = path.join(folder, entry.name);
@@ -74,7 +83,7 @@ function states(text: string | undefined): string {
 function listUncovered(events: CcdEvent[]) {
   const done = covered();
   const uncovered = events
-    .filter((event) => !isCovered(event, done) && !hiddenFromXui(event))
+    .filter((event) => !isCovered(event, done) && !hiddenFromXui(event) && systemEvents[event.ID] === undefined)
     .map((event) => ({ event, roles: eventRoles(event.ID).filter((role) => !nonXuiRoles.test(role)) }))
     .filter(({ roles }) => roles.length > 0)
     .sort((a, b) => a.event.Name.localeCompare(b.event.Name));
@@ -86,6 +95,7 @@ function listUncovered(events: CcdEvent[]) {
       console.log(`  ${''.padEnd(40)} only when: ${event.EventEnablingCondition}`);
     }
   }
+  console.log(`\nLeft out as system events (civil-service does them, see systemEvents in event-info.ts): ${Object.keys(systemEvents).join(', ')}`);
 }
 
 function printField(field: EventPageField, indent: string) {
@@ -108,7 +118,9 @@ function describe(event: CcdEvent) {
   if (event.Description) {
     console.log(`  ${event.Description}`);
   }
-  if (done.eventFiles.has(event.ID)) {
+  if (systemEvents[event.ID] !== undefined) {
+    console.log(`  SYSTEM EVENT, so the journeys have no step for it: ${systemEvents[event.ID]}`);
+  } else if (done.eventFiles.has(event.ID)) {
     console.log('  Already wired in by an event file in playwright-tests/eventFiles.');
   } else if (isCovered(event, done)) {
     console.log('  The journeys already do it (a class or step in e2e/flows or e2e/journey).');
