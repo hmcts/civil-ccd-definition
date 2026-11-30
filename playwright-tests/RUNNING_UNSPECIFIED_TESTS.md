@@ -115,7 +115,7 @@ ENV=aat API_UNTIL=JUDICIAL_REFERRAL STOP_AT_STATE=JUDICIAL_REFERRAL DISCONTINUE_
 
 An invalid combination of settings fails the run before the first test, with every problem listed: for example more than one of SETTLE_CLAIM, DISCONTINUE_CLAIM, CASE_PROCEEDS_IN_CASEMAN and DISMISS_CASE, settling or discontinuing as the claimant's solicitor against two defendants where one is a LIP, or closing the claim where the journey ends in a state the event is not offered in (such as DISCONTINUE_CLAIM on a journey that runs to All_FINAL_ORDERS_ISSUED without STOP_AT_STATE).
 
-To see the steps a scenario or your settings run, in order, with the reason for each one left out, use yarn list:steps. It runs nothing and needs no environment. Add --running to show only the steps that run:
+To see the steps a scenario or your settings run, in order, with the reason for each one left out, use yarn list:steps. It runs nothing and needs no environment. Add --running to show only the steps that run. [playwright-tests/scripts/list-steps.md](scripts/list-steps.md) explains its output:
 
 ```bash
 yarn list:steps UNSPEC_1v1_FAST

@@ -5,6 +5,7 @@ import {
 
 // Turns the Markdown the playwright-tests guides use into a Word document: headings (#, ##, ###), paragraphs, bullet
 // and numbered lists with one nested level, "- [ ]" checklist items, tables, fenced code blocks, **bold** and `code`.
+// A link ([text](path)) is written as its text, as the paths it points to are files in the repository.
 // Every run is Arial, apart from code, which is Courier New. Lines that are HTML comments (<!-- ... -->) are left out.
 // The page is A4 with 1 inch margins. generate-guides.ts uses it for the guides' .docx versions.
 
@@ -14,7 +15,8 @@ const SIZE = 22; // 11pt
 const TABLE_WIDTH = 9026; // A4 width less 1 inch margins, in DXA
 
 // Inline **bold** and `code` as runs, each with its font set, as some viewers ignore the document's default font
-function runs(text: string, { bold = false, size = SIZE } = {}): TextRun[] {
+function runs(markdown: string, { bold = false, size = SIZE } = {}): TextRun[] {
+  const text = markdown.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
   const out: TextRun[] = [];
   const pattern = /(\*\*[^*]+\*\*|`[^`]+`)/g;
   let last = 0;

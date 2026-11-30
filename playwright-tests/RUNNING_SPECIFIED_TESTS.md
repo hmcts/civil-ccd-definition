@@ -18,7 +18,7 @@ ENV=preview PREVIEW_SERVICE=ccd PR_NUMBER=8265 npx playwright test playwright-te
 
 ## 2. Steps
 
-To see the steps a scenario or your settings run, in order, with the reason for each one left out, use yarn list:steps. It runs nothing and needs no environment. Add --running to show only the steps that run:
+To see the steps a scenario or your settings run, in order, with the reason for each one left out, use yarn list:steps. It runs nothing and needs no environment. Add --running to show only the steps that run. [playwright-tests/scripts/list-steps.md](scripts/list-steps.md) explains its output:
 
 ```bash
 yarn list:steps SPEC_1v1_FAST
