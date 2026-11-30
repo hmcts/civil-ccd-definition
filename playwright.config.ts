@@ -351,6 +351,10 @@ function getReporter(): any {
     ? [['junit', { outputFile: process.env.PLAYWRIGHT_JUNIT_OUTPUT_FILE }]]
     : [];
 
+  // 'line' prints each failure (test, error, location) to the Jenkins console, so a failed build
+  // can be diagnosed from its console log or the failed-build archive without opening Allure.
+  const consoleReporter = ['line'];
+
   // A pipeline run of the playwright-tests journeys (playwright-tests/scripts/pipeline/run-journeys.sh): an Allure
   // report of its own, so it does not mix with the playwright-e2e one when both run in a build, a JSON report the
   // script reads the failed scenarios from, and each test's result in the build log
@@ -364,14 +368,15 @@ function getReporter(): any {
   }
   if (process.env.CI && process.env.PLAYWRIGHT_FUNCTIONAL) {
     return [
+      consoleReporter,
       allurePlaywright('playwright-allure-functional-results'),
       failedAndNotExecutedTestFilesReporter,
       ...junitReporter,
     ];
   } else if (process.env.CI && process.env.PLAYWRIGHT_SMOKE) {
-    return [allurePlaywright('playwright-allure-functional-results'), ...junitReporter];
+    return [consoleReporter, allurePlaywright('playwright-allure-functional-results'), ...junitReporter];
   } else if (process.env.CI) {
-    return [allurePlaywright('playwright-allure-bootstrap-results'), ...junitReporter];
+    return [consoleReporter, allurePlaywright('playwright-allure-bootstrap-results'), ...junitReporter];
   }
   return 'list';
 }
