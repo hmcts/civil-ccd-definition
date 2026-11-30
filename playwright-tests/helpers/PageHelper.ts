@@ -27,10 +27,6 @@ const eventOpenAttempts = 3;
 
 // The body XUI returns, with HTTP 403, when it no longer has the user's session
 const xuiSessionEndedBody = '{"message":"Internal Server Error"}';
-// import {imageLocators} from "../fixtures/imageLocators";
-// import {TabsHelper} from "./TabsHelper";
-// import {WaitUtils} from "../e2e/utils/wait.utils";
-// import {envUrl} from "../iacConfig";
 
 export class PageHelper {
 
