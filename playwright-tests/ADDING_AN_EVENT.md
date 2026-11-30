@@ -6,7 +6,7 @@ Every path in this guide is relative to the repository root. Commands are run fr
 
 ## 1. What you write
 
-An event needs at most three files, and a line in a scenario. This is for an optional event done once, by one user, at one point in the journey, turned on with Yes or No. If the event is done by each party or solicitor, takes a setting that isn't Yes or No, or changes the rest of the journey, read section 10 first: it is written as a step in the journeys instead of an event file.
+Every event needs a UI class, and ideally an API class. An optional event done once by one user, such as adding a case note, also needs an event file and a line in a scenario. For any other event, see section 10.
 
 | File | Where | What it does | Needed |
 | --- | --- | --- | --- |
