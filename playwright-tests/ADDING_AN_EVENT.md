@@ -457,7 +457,7 @@ If the event moves the claim to a state the framework hasn't seen before, add it
 
 ## 7. Run it
 
-Check where the step lands first. `yarn list:steps` shows the journey's steps in order without running anything, with the reason for each one left out:
+Check where the step lands first. `yarn list:steps` shows the journey's steps in order without running anything, with the reason for each one left out ([playwright-tests/scripts/list-steps.md](scripts/list-steps.md) explains its output):
 
 ```bash
 CHANGE_SOLICITOR_EMAIL=Yes yarn list:steps SPECIFIED
