@@ -105,12 +105,19 @@ export class TestingEndPointHelper {
   };
 
   // The oldest incident on a Camunda process instance, null if it has none, or undefined if Camunda cannot be asked
-  // (on AAT its address is only reachable on the VPN). A step that fails in a called process also raises an incident
-  // on the process that called it, so the business process's own instance is enough.
+  // (on AAT its address is only reachable on the VPN). The business process's processInstanceId is the Start Business
+  // Process instance that the event's process calls first, which has usually finished by the time a later step fails, so
+  // the incidents are read from the process at the top of the call chain. A step that fails in a called process also
+  // raises an incident on the process that called it, so that process sees every failure.
   private async camundaIncident(processInstanceId: string): Promise<{ activityId: string; incidentMessage: string; incidentType: string; configuration: string } | null | undefined> {
     const camunda = await request.newContext();
     try {
-      const response = await camunda.get(`${workAllocation.camundaUrl}/incident?processInstanceId=${processInstanceId}&sortBy=incidentTimestamp&sortOrder=asc`, { timeout: 10000 });
+      const instance = await camunda.get(`${workAllocation.camundaUrl}/history/process-instance/${processInstanceId}`, { timeout: 10000 });
+      if (!instance.ok()) {
+        return undefined;
+      }
+      const rootProcessInstanceId = (await instance.json()).rootProcessInstanceId ?? processInstanceId;
+      const response = await camunda.get(`${workAllocation.camundaUrl}/incident?processInstanceId=${rootProcessInstanceId}&sortBy=incidentTimestamp&sortOrder=asc`, { timeout: 10000 });
       if (!response.ok()) {
         return undefined;
       }

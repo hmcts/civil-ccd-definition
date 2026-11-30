@@ -79,12 +79,12 @@ export const newDefendantSolicitorCredentials = {
   orgId: process.env.ENVIRONMENT === Environment.DEMO ? 'DOSS3I2' : 'N5AFUXG',
 }
 
-// Region 1 (London) judge, which covers the Clerkenwell court the claims are issued at. Judges see cases through their
+// Region 1 (London) judge at Central London, which covers the Clerkenwell court the claims are issued at. Judges see cases through their
 // region's role assignment, so they are not assigned to the case. An environment whose judges differ (such as demo) sets
 // JUDGE_USERNAME and JUDGE_PASSWORD.
 export const judgeCredentials = {
   name: 'Judge',
-  username: process.env.JUDGE_USERNAME || 'DJ.Amy.Powell@ejudiciary.net',
+  username: process.env.JUDGE_USERNAME || 'judge_reg1@hmcts.net',
   password: process.env.JUDGE_PASSWORD || process.env.JUDGE_DEFAULT_PASSWORD,
 }
 

@@ -593,6 +593,6 @@ Defaults apply when a parameter is not set. Every on/off parameter takes Yes or 
 | `KEEP_CASE_ASSIGNMENTS` | Yes, No | No | Keep the solicitors assigned to the case after the run. |
 | `SCENARIOS` | Yes | None | Run the named scenarios in scenarios/unspecifiedScenarios.ts. Pick one with --grep @<name>. |
 | `WORKERS` | A number | 1 | Scenarios run at the same time. Keep it low: PR previews have fewer resources and AAT was overloaded by 7 at once. |
-| `JUDGE_USERNAME` | A judge's email address | DJ.Amy.Powell@ejudiciary.net | The judge who does the judge's events. |
+| `JUDGE_USERNAME` | A judge's email address | judge_reg1@hmcts.net | The judge who does the judge's events. |
 | `PREFLIGHT` | false | Runs | false skips the preflight checks. |
 | `AAC_API_URL` | A URL | Worked out for the environment | The case assignment service, which the API version of NOTICE_OF_CHANGE uses. |

@@ -61,6 +61,9 @@ export function createSdo(c: JourneyConfig, ctx: JourneyContext): JourneyStep {
       if (ctx.useApi()) {
         await new api.CreateSdo().submit(ctx.caseId, user, c.sdoTrack, noiseInducedHearingLoss(c), disputeResolutionHearing, flightDelay);
       }
+      // The order's business process carries on after the claim reaches CASE_PROGRESSION (it notifies the parties), and
+      // the claim takes no other event until it finishes, so a failure there is reported here rather than by the next step
+      await ctx.testingEndpointHelper.waitForCamundaProcessToFinish(ctx.caseId, 'CREATE_SDO');
       if (flightDelay) {
         await expectFlightDelayDirections(ctx);
       }
