@@ -488,7 +488,7 @@ To run a set yourself:
 ENV=aat SCENARIOS=Yes WORKERS=4 npx playwright test --project unspec-nightly --project spec-nightly
 ```
 
-yarn check:scenarios checks every named scenario's settings without running anything (the checks a journey makes before its first step), so run it after changing a scenario.
+yarn check:scenarios checks every named scenario's settings without running anything (the checks a journey makes before its first step), so run it after changing a scenario. Give it a set (smoke, pr, master or nightly), for example yarn check:scenarios master, to check and list only that set's scenarios.
 
 The default judgment scenarios are UNSPEC_1v1_FAST_DEFAULT_JUDGMENT and UNSPEC_1v2DS_FAST_DEFAULT_JUDGMENT, which run in the nightly set:
 
