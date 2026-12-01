@@ -24,7 +24,7 @@ const liftBreathingSpaceDetails = [
 
 let caseId;
 
-Feature('Enter into BS Standard and then Exit  - 1v1 - UnSpec').tag('@civil-ccd-nightly @ui-breathing-space');
+Feature('Enter into BS Standard and then Exit  - 1v1 - UnSpec').tag('@ui-breathing-space');
 
 Scenario('01 1v1 UnSpec with state as Awaiting Claimant Intention', async ({api}) => {
   caseId = await api.createClaimWithRepresentedRespondent(config.applicantSolicitorUser, mpScenario);
