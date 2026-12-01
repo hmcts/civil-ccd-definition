@@ -140,12 +140,18 @@ function queryStepsFor(c: QueryClaim, ctx: JourneyContext, party: QueryParty, an
   };
 
   // Checks the message is the case's latest query and work allocation has given CTSC a task to answer it. Only where
-  // the test can see Camunda's tasks (CAMUNDA_URL is set, or a preview).
+  // the test can see Camunda's tasks (CAMUNDA_URL is set, or a preview). Where the environment has no work allocation
+  // (a civil-ccd preview built without the enableWA label) Camunda creates no task, so none is expected, as for a
+  // general application's decision. Where it has work allocation, a missing task fails the step.
   const checkAwaitingResponse = async (caseData: Record<string, any>, message: QueryMessage) => {
     expect(caseData.qmLatestQuery?.queryId, `The case's latest query (qmLatestQuery) is not ${label}'s message`).toBe(message.id);
-    if (workAllocation.hasCamunda) {
-      const created = await WaTaskHelper.createdTaskType(ctx.caseId, [queryTask]);
-      expect(created, `Work allocation did not give CTSC a ${queryTask} task for ${label}'s query`).toBe(queryTask);
+    if (!workAllocation.hasCamunda) {
+      return;
+    }
+    const created = await WaTaskHelper.createdTaskType(ctx.caseId, [queryTask]);
+    if (created === undefined) {
+      expect(await WaTaskHelper.isWorkAllocationDeployed(), `Work allocation did not give CTSC a ${queryTask} task for ${label}'s query`).toBeFalsy();
+      console.log(`WA: this environment has no work allocation, so CTSC has no task for ${label}'s query`);
     }
   };
 
