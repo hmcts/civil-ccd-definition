@@ -274,7 +274,7 @@ const scenarios: Scenario[] = [
   { name: 'SPEC_1v1_SMALL_MEDIATION_SUCCESSFUL', tags: [NIGHTLY], env: { ...company1v1, TRACK: 'SMALL_CLAIM', MEDIATION_SUCCESSFUL: 'Yes' } },
   // A litigant in person defends a small claim through the citizen service (its API), the claimant's solicitor takes it
   // to mediation (CARM) and mediation is unsuccessful, which takes it to JUDICIAL_REFERRAL
-  { name: 'SPEC_1v1_LIP_SMALL_MEDIATION', tags: [NIGHTLY], env: { CLAIM_TYPE: '1v1LIP', CLAIMANT_TYPE: 'COMPANY', DEFENDANT_TYPE: 'INDIVIDUAL', TRACK: 'SMALL_CLAIM' } },
+  { name: 'SPEC_1v1_LIP_SMALL_MEDIATION', tags: [MASTER, NIGHTLY], env: { CLAIM_TYPE: '1v1LIP', CLAIMANT_TYPE: 'COMPANY', DEFENDANT_TYPE: 'INDIVIDUAL', TRACK: 'SMALL_CLAIM' } },
 
   // The legal adviser's small claims order lists a dispute resolution hearing
   {
