@@ -255,8 +255,8 @@ ccd:
 camunda-bpm:
   enabled: true
   java:
-    devcpuRequests: 50m
-    devcpuLimits: 1000m
+    devcpuRequests: 500m
+    devcpuLimits: 2500m
     devmemoryRequests: 512Mi
     devmemoryLimits: 1024Mi
     disableKeyVaults: true
@@ -363,7 +363,7 @@ ccd-message-publisher:
   java:
     ingressHost: ccd-message-publisher-${SERVICE_FQDN}
     releaseNameOverride: ${SERVICE_NAME}-ccd-message-publisher
-    devcpuRequests: 50m
+    devcpuRequests: 250m
     devcpuLimits: 1000m
     devmemoryRequests: 512Mi
     devmemoryLimits: 1024Mi
