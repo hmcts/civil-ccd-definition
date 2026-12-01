@@ -25,7 +25,7 @@ const liftBreathingSpaceDetails = [
   'test reason'
 ];
 
-Feature('1v2 Spec enter into BS and then exit').tag('@civil-service-nightly @api-breathing-space');
+Feature('1v2 Spec enter into BS and then exit').tag('@api-breathing-space');
 
 Scenario('1v2 spec full defence and enter into BS twice and then exit', async ({I, api_spec}) => {
   await api_spec.createClaimWithRepresentedRespondent(config.applicantSolicitorUser, 'ONE_V_TWO');
