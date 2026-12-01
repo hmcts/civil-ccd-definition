@@ -11,6 +11,7 @@ import yesNo from '../../../enums/yesNo.ts';
 import claimTypes from '../../../enums/claim-types.ts';
 import caseStates from '../../../enums/caseStates.ts';
 import PaymentMethod from '../../../enums/paymentMethod.ts';
+import RespondentResponses from '../../../enums/RespondentResponses.ts';
 import { CaseUserRegistry } from '../../../helpers/CaseUserRegistry.ts';
 import { SessionUserKey } from '../../../helpers/SessionHelper.ts';
 import { workingDayAfter } from '../../../helpers/WorkingDayHelper.ts';
@@ -255,6 +256,28 @@ function journeySteps(c: SpecifiedConfig, ctx: JourneyContext): JourneyStep[] {
     // Each defendant's solicitor responds: a full defence, a full or part admission, or a counterclaim
     ...respondToClaimSteps(),
 
+    // A 1v1LIP small claim's defendant, a litigant in person, defends all of it through the citizen service instead,
+    // which is done through civil-service's citizen API, as civil-citizen-ui tests its own screens (see
+    // DefendantResponseCui). The step's user only opens the case beforehand.
+    {
+      name: 'DEFENDANT_RESPONSE_CUI',
+      title: 'Defendant 1 (a litigant in person) responds to the claim through the citizen service.',
+      user: 'claimantSolicitor',
+      skipIf: [
+        [holds(c.facts.everyDefendantRepresented), 'Skipping as every defendant has a solicitor, who responds in XUI'],
+        ...c.facts.defendantsRespond,
+      ],
+      invalidIf: () => [[
+        holds(c.facts.defendantsRespond) && !holds(c.facts.everyDefendantRepresented) && c.respondent1Response !== RespondentResponses.FULL_DEFENCE,
+        `A 1v1LIP defendant can only enter a full defence (RESPONDENT1_RESPONSE=FULL_DEFENCE), not ${c.respondent1Response}`,
+      ]],
+      run: async () => {
+        await new api.DefendantResponseCui().submit(ctx.caseId);
+        await ctx.testingEndpointHelper.waitForCamundaProcessToFinish(ctx.caseId, 'DEFENDANT_RESPONSE_CUI');
+        await ctx.assertCaseState(c.stateAfterAllResponses);
+      },
+    },
+
     // The claimant's solicitor responds to the defence or the admission: proceeding with the claim or not, or accepting
     // or rejecting what a defendant admits and when they will pay (CLAIMANT_PROCEED, CLAIMANT_ACCEPTS_AMOUNT,
     // CLAIMANT_ACCEPTS_PLAN, CLAIMANT_SUGGESTED_PAYMENT)
@@ -262,7 +285,7 @@ function journeySteps(c: SpecifiedConfig, ctx: JourneyContext): JourneyStep[] {
       name: 'RESPOND_TO_DEFENCE',
       title: 'Claimant Solicitor responds to defence.',
       user: 'claimantSolicitor',
-      needs: [c.facts.everyDefendantRepresented],
+      needs: [c.facts.defendantsRespond],
       skipIf: [
         [!c.claimantResponds, 'Skipping as the claim went offline once the defendants responded'],
       ],
@@ -651,11 +674,11 @@ function journeySteps(c: SpecifiedConfig, ctx: JourneyContext): JourneyStep[] {
       user: solicitor.user,
       invalidIf: index > 0 ? undefined : () => [
         [
-          !holds(c.facts.reachesMediation),
-          `UPLOAD_MEDIATION_DOCUMENTS=Yes needs the claimant's response to take the small claim to mediation, with every defendant represented: ${c.facts.reachesMediation.filter(([skipped]) => skipped).map(([, reason]) => reason).join('; ')}`,
+          !holds([...c.facts.everyDefendantRepresented, ...c.facts.reachesMediation]),
+          `UPLOAD_MEDIATION_DOCUMENTS=Yes needs the claimant's response to take the small claim to mediation, with every defendant represented: ${[...c.facts.everyDefendantRepresented, ...c.facts.reachesMediation].filter(([skipped]) => skipped).map(([, reason]) => reason).join('; ')}`,
         ],
       ],
-      needs: [c.facts.reachesMediation],
+      needs: [c.facts.everyDefendantRepresented, c.facts.reachesMediation],
       skipIf: [
         [c.mediationSuccessful === yesNo.YES, 'Skipping as mediation was successful (MEDIATION_SUCCESSFUL=Yes)'],
         ['defendant2' in solicitor && c.claimType !== claimTypes.ONE_VS_TWO_DIFF_SOL, 'Skipping as Defendant 2 has no separate solicitor'],

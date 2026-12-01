@@ -1,6 +1,7 @@
 import caseStates from '../../enums/caseStates.ts';
 import claimTypes from '../../enums/claim-types.ts';
 import yesNo from '../../enums/yesNo.ts';
+import claimTrack from '../../enums/track.ts';
 import { ClaimShape } from '../flows/createClaimShape.ts';
 
 // Facts about a journey's claim that steps depend on, worked out once from its settings, with the same names in both
@@ -73,6 +74,9 @@ const representedClaimTypes = [claimTypes.ONE_VS_ONE, claimTypes.TWO_VS_ONE, cla
 
 // A specified claim's facts, and those only a specified claim has
 export interface SpecifiedClaimFacts extends ClaimFacts {
+  // Every defendant responds in the journey: through their solicitor in XUI, or, for a 1v1LIP small claim, as a
+  // litigant in person through the citizen service's API (DEFENDANT_RESPONSE_CUI)
+  defendantsRespond: Fact;
   // The claimant's response takes a small claim to mediation
   reachesMediation: Fact;
   // Mediation did not settle the claim, which stays the case (CASE_STAYED), so there is no order or anything after it
@@ -81,6 +85,7 @@ export interface SpecifiedClaimFacts extends ClaimFacts {
 
 export function specifiedFacts(c: ClaimSettings & {
   claimType: claimTypes;
+  track: claimTrack;
   claimantResponds: boolean;
   claimantOutcome: { state: caseStates };
   mediationSuccessful: yesNo;
@@ -88,6 +93,10 @@ export function specifiedFacts(c: ClaimSettings & {
   const everyDefendantRepresented: Fact = [[
     !representedClaimTypes.includes(c.claimType),
     'Skipping as a defendant is a litigant in person, who responds through the citizen service',
+  ]];
+  const defendantsRespond: Fact = [[
+    !representedClaimTypes.includes(c.claimType) && !(c.claimType === claimTypes.ONE_VS_ONE_LIP && c.track === claimTrack.SMALL),
+    'Skipping as a defendant is a litigant in person, whose response through the citizen service is only covered for a 1v1LIP small claim',
   ]];
   const notSettledInMediation: Fact = [[
     c.mediationSuccessful === yesNo.YES && c.claimantOutcome.state === caseStates.IN_MEDIATION,
@@ -99,6 +108,7 @@ export function specifiedFacts(c: ClaimSettings & {
     defendant1HasSolicitor: [[c.claimShape.defendants[0].solicitor === 'none', 'Skipping as first defendant is a LiP']],
     notOfflineAtNotify: [],
     everyDefendantRepresented,
+    defendantsRespond,
     reachesJudicialReferral: [
       ...everyDefendantRepresented,
       [responseTakesClaimTo([caseStates.JUDICIAL_REFERRAL]), 'Skipping as the claimant\'s response did not take the claim to JUDICIAL_REFERRAL'],
@@ -109,7 +119,7 @@ export function specifiedFacts(c: ClaimSettings & {
       [c.claimantOutcome.state === caseStates.PROCEEDS_IN_HERITAGE_SYSTEM, 'Skipping as the claimant\'s response took the claim offline'],
     ],
     reachesMediation: [
-      ...everyDefendantRepresented,
+      ...defendantsRespond,
       [responseTakesClaimTo([caseStates.IN_MEDIATION]), 'Skipping as the claimant\'s response did not take the claim to mediation'],
     ],
     notSettledInMediation,

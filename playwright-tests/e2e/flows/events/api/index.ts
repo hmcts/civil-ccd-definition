@@ -19,6 +19,7 @@ export { CreateSdo } from './CreateSdo.ts';
 export { DecisionOnReconsiderationRequest } from './DecisionOnReconsiderationRequest.ts';
 export { DefaultJudgment } from './DefaultJudgment.ts';
 export { DefaultJudgmentSpec } from './DefaultJudgmentSpec.ts';
+export { DefendantResponseCui } from './DefendantResponseCui.ts';
 export { DiscontinueClaim } from './DiscontinueClaim.ts';
 export { DismissCase } from './DismissCase.ts';
 export { GeneralApplication } from './GeneralApplication.ts';

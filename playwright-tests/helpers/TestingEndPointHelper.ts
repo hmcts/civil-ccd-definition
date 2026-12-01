@@ -752,6 +752,25 @@ export class TestingEndPointHelper {
     console.log('Assignment successful. Continuing test...');
   }
 
+  // Gives a citizen (credentials with username and password) the case as Defendant 1 (the DEFENDANT case role), as
+  // signing in to the citizen service with the claim's access code would
+  async assignCitizenDefendantToCase(caseId: string, citizen: { username: string; password: string }) {
+    await this.getTokens(citizen);
+    const apiRequestContext: APIRequestContext = await request.newContext();
+    try {
+      const response = await apiRequestContext.post(`${this.testingSupportUrl}/assign-case/${caseId}/DEFENDANT`, {
+        headers: this.getHeaders(),
+      });
+      if (!response.ok()) {
+        const body = await response.text().catch(() => '<unable to read response body>');
+        throw new Error(`Could not give the citizen defendant case ${caseId}\nPOST ${response.url()}\nStatus: ${response.status()}\nBody: ${body}`);
+      }
+      console.log(`Citizen defendant assigned to case ${caseId}`);
+    } finally {
+      await apiRequestContext.dispose();
+    }
+  }
+
   // How many times an event has been saved on a case (a claim unless another case type is given), from CCD's event
   // history. It is read with the user's own API token, which does not depend on their XUI session, so it works after
   // that session has ended.
