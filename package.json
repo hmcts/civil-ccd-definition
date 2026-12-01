@@ -89,6 +89,8 @@
     "test:playwright:setup:civil-service:ci": "./bin/run-commands-series.sh -c \"yarn test:playwright:setup:data:ci\" \"yarn test:playwright:setup:exui-users-data:ci\" \"yarn test:playwright:setup:cui-users:ci\" \"yarn test:playwright:setup:cui-users-data:ci\"",
     "test:playwright:civil-service-master-pr-smoke:ci": "PLAYWRIGHT_JUNIT_OUTPUT_FILE=test-results/smoke/results.xml PLAYWRIGHT_SMOKE=true npx playwright test --project civil-service-master-pr-smoke --no-deps",
     "test:playwright:civil-service-pr:ci": "PLAYWRIGHT_FUNCTIONAL=true npx playwright test --project civil-service-pr --no-deps",
+    "test:playwright:civil-service-and-civil-ccd-master-pr-smoke:ci": "PLAYWRIGHT_JUNIT_OUTPUT_FILE=test-results/smoke/results.xml PLAYWRIGHT_SMOKE=true npx playwright test --project civil-service-master-pr-smoke --project civil-ccd-master-pr-smoke --no-deps",
+    "test:playwright:civil-service-and-civil-ccd-pr:ci": "PLAYWRIGHT_FUNCTIONAL=true npx playwright test --project civil-service-pr --project civil-ccd-pr --no-deps",
     "test:playwright:civil-service-master:ci": "PLAYWRIGHT_FUNCTIONAL=true npx playwright test --project civil-service-master --no-deps",
     "test:playwright:civil-service-nightly-smoke:ci": "PLAYWRIGHT_SMOKE=true npx playwright test --project civil-service-nightly-smoke --no-deps",
     "test:playwright:civil-service-nightly:ci": "PLAYWRIGHT_FUNCTIONAL=true npx playwright test --project civil-service-nightly --no-deps",
