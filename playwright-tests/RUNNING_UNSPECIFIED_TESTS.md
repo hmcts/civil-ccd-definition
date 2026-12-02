@@ -283,10 +283,9 @@ NOTICE_OF_CHANGE lists the parties: CLAIMANT_1, DEFENDANT_1, DEFENDANT_2. Who ta
 | Party | New solicitor |
 | --- | --- |
 | A defendant who is a LIP | The solicitor the claim would have given them: Defendant 1 gets the Respondent1 Solicitor (Organisation 2), Defendant 2 the Respondent2 Solicitor (Organisation 3). The journey then carries on as the represented claim type, so that solicitor acknowledges and responds: 1v1LIP carries on as 1v1, 2v1LIP as 2v1, and the 1v2 claims with a LIP as 1v2DS once both defendants are represented. |
-| A represented defendant | The New Defendant Solicitor, civil.damages.claims+organisation.2.solicitor.1@gmail.com (organisation N5AFUXG). |
-| The claimant (both claimants in a 2v1 claim, as they share a solicitor) | The New Claimant Solicitor, civil.damages.claims+organisation.1.solicitor.1@gmail.com (organisation 0FA7S8S). |
+| A represented party: the claimant (both claimants in a 2v1 claim, as they share a solicitor) or a defendant | The Respondent2 Solicitor, hmcts.civil+organisation.3.solicitor.1@gmail.com (Organisation 3), the only test organisation that can have no other part in the claim. So only one represented party can change solicitor in a claim (in a 1v2SS claim, both defendants together), and not in a claim where Organisation 3 already acts for Defendant 2. |
 
-After a change of solicitor, the party's later steps run as the new solicitor, and the test title says so, for example "Claimant Solicitor uploads evidence (as New Claimant Solicitor)."
+After a change of solicitor, the party's later steps run as the new solicitor, and the test title says so, for example "Claimant Solicitor uploads evidence (as Respondent2 Solicitor)."
 
 The notices of change are given after NOTIFY_CLAIM_DETAILS, or after the step NOTICE_OF_CHANGE_AFTER names, in the order listed. Each one checks that:
 
@@ -300,10 +299,10 @@ A defendant who is a LIP gets a solicitor straight after the claim details are s
 ENV=aat CLAIM_TYPE=1v1LIP NOTICE_OF_CHANGE=DEFENDANT_1 STOP_AFTER_TEST=RESPOND_TO_DEFENCE npx playwright test playwright-tests/e2e/tests/UnspecifiedSS.test.ts --project chromium
 ```
 
-Both parties change solicitor once the claimant has responded. The new solicitors then upload the evidence, pay the hearing fee and confirm the trial arrangements:
+The defendant changes solicitor once the claimant has responded. The new solicitor then uploads the defendant's evidence and confirms the trial arrangements:
 
 ```bash
-ENV=aat NOTICE_OF_CHANGE=CLAIMANT_1,DEFENDANT_1 NOTICE_OF_CHANGE_AFTER=RESPOND_TO_DEFENCE npx playwright test playwright-tests/e2e/tests/UnspecifiedSS.test.ts --project chromium
+ENV=aat NOTICE_OF_CHANGE=DEFENDANT_1 NOTICE_OF_CHANGE_AFTER=RESPOND_TO_DEFENCE npx playwright test playwright-tests/e2e/tests/UnspecifiedSS.test.ts --project chromium
 ```
 
 With API_UNTIL, the notice of change goes through the case assignment service's API instead of the XUI pages, as long as the claim has not yet reached the API_UNTIL state. The service's address is worked out for each environment: on a preview it follows the XUI address (manage-case-assignment-civil-citizen-ui-pr-<n>...). AAC_API_URL overrides it.
@@ -315,7 +314,8 @@ These settings fail the run before the first test:
 - a LIP with NOTICE_OF_CHANGE_AFTER set to anything other than NOTIFY_CLAIM_DETAILS
 - NOTICE_OF_CHANGE_AFTER set to a step before NOTIFY_CLAIM_DETAILS, or to a step that closes the claim
 - only one defendant in a 1v2SS claim, which would give the defendants a solicitor each
-- both defendants in a 1v2DS claim, which would give both the same new solicitor
+- a represented party in a claim where Organisation 3 already acts for Defendant 2 (1v2DS, 1v2LIPLR)
+- more than one party moving to Organisation 3 (other than both defendants in a 1v2SS claim), such as the claimant and a represented defendant together
 
 A notice of change is not possible while the claim is in PENDING_CASE_ISSUED, CASE_DISMISSED or PROCEEDS_IN_HERITAGE_SYSTEM.
 

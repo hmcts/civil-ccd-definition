@@ -63,22 +63,6 @@ export const respondent2SolicitorCredentials = {
   orgId: process.env.ENVIRONMENT === 'demo' ? 'LCVTI1I' : 'H2156A0'
 }
 
-// The solicitors who take over a represented party with a notice of change (NOTICE_OF_CHANGE), each from an
-// organisation that has no other part in the claims: the claimant's new solicitor, and a defendant's new solicitor
-export const newClaimantSolicitorCredentials = {
-  name: 'New Claimant Solicitor',
-  username: 'civil.damages.claims+organisation.1.solicitor.1@gmail.com',
-  password: defaultPassword,
-  orgId: process.env.ENVIRONMENT === Environment.DEMO ? 'OZO586V' : '0FA7S8S',
-}
-
-export const newDefendantSolicitorCredentials = {
-  name: 'New Defendant Solicitor',
-  username: 'civil.damages.claims+organisation.2.solicitor.1@gmail.com',
-  password: defaultPassword,
-  orgId: process.env.ENVIRONMENT === Environment.DEMO ? 'DOSS3I2' : 'N5AFUXG',
-}
-
 // Region 1 (London) judge at Central London, which covers the Clerkenwell court the claims are issued at. Judges see cases through their
 // region's role assignment, so they are not assigned to the case. An environment whose judges differ (such as demo) sets
 // JUDGE_USERNAME and JUDGE_PASSWORD.

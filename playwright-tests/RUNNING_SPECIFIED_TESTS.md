@@ -287,7 +287,7 @@ ENV=aat CLAIM_TYPE=1v2DS DEFENDANT_TYPE=COMPANY API_UNTIL=JUDICIAL_REFERRAL MANA
 A solicitor takes over a party from the "Notice of change" link on the case list, as in the unspecified journey (see section 7 of RUNNING_UNSPECIFIED_TESTS.md for the pages, the checks and the API version). NOTICE_OF_CHANGE lists the parties (CLAIMANT_1, DEFENDANT_1, DEFENDANT_2):
 
 - A defendant who is a LIP gets the solicitor the claim would have given them: Defendant 1 gets the Respondent1 Solicitor (Organisation 2) and Defendant 2 the Respondent2 Solicitor (Organisation 3). The journey then carries on as the represented claim type, so the solicitor responds through XUI instead of the defendant responding through the citizen service: a 1v1LIP claim carries on as 1v1.
-- A represented party moves to a solicitor of another organisation: the claimant to the New Claimant Solicitor (organisation 0FA7S8S), a defendant to the New Defendant Solicitor (organisation N5AFUXG). That party's later steps run as the new solicitor, and the test title says so.
+- A represented party (the claimant or a defendant) moves to the Respondent2 Solicitor (Organisation 3), the only test organisation that can have no other part in the claim. So only one represented party can change solicitor in a claim (in a 1v2SS claim, both defendants together), and not in a claim where Organisation 3 already acts for Defendant 2. That party's later steps run as the new solicitor, and the test title says so.
 
 A specified claim is not notified, so the earliest the notices of change can come is once the defendants' solicitors are assigned (ASSIGN_DEFENDANT_SOLICITORS). That is where they go by default, and the only place a LIP can be given a solicitor, so the solicitor can respond. NOTICE_OF_CHANGE_AFTER moves them later, for example to RESPOND_TO_DEFENCE.
 
@@ -297,10 +297,10 @@ A LIP defendant gets a solicitor once the claim is issued, and the solicitor res
 ENV=aat CLAIM_TYPE=1v1LIP NOTICE_OF_CHANGE=DEFENDANT_1 STOP_AFTER_TEST=RESPOND_TO_DEFENCE npx playwright test playwright-tests/e2e/tests/SpecifiedSS.test.ts --project chromium
 ```
 
-Both parties change solicitor once the claimant has responded:
+The claimant changes solicitor once they have responded:
 
 ```bash
-ENV=aat NOTICE_OF_CHANGE=CLAIMANT_1,DEFENDANT_1 NOTICE_OF_CHANGE_AFTER=RESPOND_TO_DEFENCE npx playwright test playwright-tests/e2e/tests/SpecifiedSS.test.ts --project chromium
+ENV=aat NOTICE_OF_CHANGE=CLAIMANT_1 NOTICE_OF_CHANGE_AFTER=RESPOND_TO_DEFENCE npx playwright test playwright-tests/e2e/tests/SpecifiedSS.test.ts --project chromium
 ```
 
 The same settings fail the run before the first test as in the unspecified journey, with ASSIGN_DEFENDANT_SOLICITORS in place of NOTIFY_CLAIM_DETAILS.

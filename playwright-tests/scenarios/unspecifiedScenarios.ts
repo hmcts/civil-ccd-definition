@@ -303,8 +303,8 @@ const scenarios: Scenario[] = [
     tags: [NIGHTLY],
     env: { CLAIM_TYPE: '1v1LIP', CLAIMANT_TYPE: 'INDIVIDUAL', DEFENDANT_TYPE: 'INDIVIDUAL', ...roadAccident, NOTICE_OF_CHANGE: 'DEFENDANT_1' },
   },
-  // Both parties change solicitor once the claimant has responded: solicitors of two other organisations give notices
-  // of change, and the new solicitors upload the evidence, pay the hearing fee and confirm the trial arrangements
+  // The defendant changes solicitor once the claimant has responded: the Respondent2 Solicitor (Organisation 3) gives a
+  // notice of change, then uploads the defendant's evidence and confirms the trial arrangements
   {
     name: 'UNSPEC_1v1_FAST_NOTICE_OF_CHANGE',
     tags: [NIGHTLY],
@@ -313,7 +313,7 @@ const scenarios: Scenario[] = [
       CLAIMANT_TYPE: 'INDIVIDUAL',
       DEFENDANT_TYPE: 'INDIVIDUAL',
       ...roadAccident,
-      NOTICE_OF_CHANGE: 'CLAIMANT_1,DEFENDANT_1',
+      NOTICE_OF_CHANGE: 'DEFENDANT_1',
       NOTICE_OF_CHANGE_AFTER: 'RESPOND_TO_DEFENCE',
     },
   },

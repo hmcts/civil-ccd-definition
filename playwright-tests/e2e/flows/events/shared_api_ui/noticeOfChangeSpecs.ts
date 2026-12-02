@@ -57,21 +57,22 @@ export function nocParties(c: NocClaim): string[] {
 //  - a defendant who is a litigant in person gets the solicitor the claim would have given them had they been
 //    represented: Defendant 1 the Respondent1 Solicitor (Organisation 2), Defendant 2 the Respondent2 Solicitor
 //    (Organisation 3). The journey then carries on as that represented claim type (see nocClaimTypeAfter).
-//  - a represented party moves to a solicitor of an organisation with no other part in the claim: the claimant to the
-//    New Claimant Solicitor, a defendant to the New Defendant Solicitor
+//  - a represented party moves to the Respondent2 Solicitor (Organisation 3), the only test organisation that can have
+//    no other part in the claim. So only one represented party can change solicitor in a claim (both defendants
+//    together in a 1v2SS claim), and only when Organisation 3 is not already in it (see nocProblem).
 export function nocSpecs(c: NocClaim): NocSpec[] {
   return nocParties(c)
     .filter((party): party is NocParty => allParties.includes(party as NocParty))
     .map((party) => {
       if (party === 'CLAIMANT_1') {
-        return { party, litigantInPerson: false, newSolicitor: 'newClaimantSolicitor' };
+        return { party, litigantInPerson: false, newSolicitor: 'respondent2Solicitor' };
       }
       const defendantNumber = party === 'DEFENDANT_1' ? 1 : 2;
       const litigantInPerson = c.claimShape.defendants[defendantNumber - 1]?.solicitor === 'none';
       if (litigantInPerson) {
         return { party, litigantInPerson, newSolicitor: defendantNumber === 1 ? 'respondent1Solicitor' : 'respondent2Solicitor' };
       }
-      return { party, litigantInPerson, newSolicitor: 'newDefendantSolicitor' };
+      return { party, litigantInPerson, newSolicitor: 'respondent2Solicitor' };
     });
 }
 
@@ -132,14 +133,22 @@ export function nocProblem(c: NocClaim): string | undefined {
   if (specs.some((spec) => spec.litigantInPerson) && c.noticeOfChangeAfter !== c.noticeOfChangeFirstStep) {
     problems.push(`a litigant in person (${specs.filter((spec) => spec.litigantInPerson).map((spec) => spec.party).join(', ')}) can only be given a solicitor after ${c.noticeOfChangeFirstStep}, so the solicitor can respond to the claim (NOTICE_OF_CHANGE_AFTER is ${c.noticeOfChangeAfter})`);
   }
-  // Both defendants' new solicitor is the same one, so changing who represents only some of them would turn a claim
-  // with one solicitor for both into one with a solicitor each, or the other way round
-  const representedDefendantsChanged = specs.filter((spec) => spec.party !== 'CLAIMANT_1' && !spec.litigantInPerson).length;
+  // A represented party moves to Organisation 3 (the Respondent2 Solicitor), which must have no other part in the claim
+  const represented = specs.filter((spec) => !spec.litigantInPerson);
+  if (represented.length > 0 && defendants[1]?.solicitor === 'own') {
+    problems.push(`${represented.map((spec) => spec.party).join(', ')}: a represented party moves to the Respondent2 Solicitor (Organisation 3), who already acts for Defendant 2 in a ${c.claimType} claim`);
+  }
+  // In a 1v2SS claim the defendants share a solicitor, so they move to Organisation 3 together. Otherwise only one party
+  // can move there, or Organisation 3 would act for both sides, or turn a claim with a solicitor each into one with one
+  // solicitor for both.
+  const toOrganisation3 = specs.filter((spec) => spec.newSolicitor === 'respondent2Solicitor').map((spec) => spec.party);
+  const representedDefendantsChanged = represented.filter((spec) => spec.party !== 'CLAIMANT_1').length;
   if (c.claimType === claimTypes.ONE_VS_TWO_SAME_SOL && representedDefendantsChanged === 1) {
     problems.push('in a 1v2SS claim the defendants share a solicitor, so give DEFENDANT_1 and DEFENDANT_2 together');
   }
-  if (c.claimType !== claimTypes.ONE_VS_TWO_SAME_SOL && representedDefendantsChanged === 2) {
-    problems.push(`in a ${c.claimType} claim each defendant has their own solicitor, and both would move to the New Defendant Solicitor, so give only one of them`);
+  const sameSolicitorPair = c.claimType === claimTypes.ONE_VS_TWO_SAME_SOL && toOrganisation3.length === 2 && !toOrganisation3.includes('CLAIMANT_1');
+  if (toOrganisation3.length > 1 && !sameSolicitorPair) {
+    problems.push(`${toOrganisation3.join(', ')} would each move to the Respondent2 Solicitor (Organisation 3), so give only one of them`);
   }
   return problems.length ? `Invalid NOTICE_OF_CHANGE value: ${c.noticeOfChangeSetting}. ${problems.join('; ')}` : undefined;
 }

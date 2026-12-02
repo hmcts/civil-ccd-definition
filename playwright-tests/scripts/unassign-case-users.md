@@ -7,8 +7,6 @@
 | Claimant Solicitor | hmcts.civil+organisation.1.solicitor.1@gmail.com |
 | Respondent1 Solicitor | hmcts.civil+organisation.2.solicitor.1@gmail.com |
 | Respondent2 Solicitor | hmcts.civil+organisation.3.solicitor.1@gmail.com |
-| New Claimant Solicitor | civil.damages.claims+organisation.1.solicitor.1@gmail.com |
-| New Defendant Solicitor | civil.damages.claims+organisation.2.solicitor.1@gmail.com |
 
 Use it to tidy up a case kept with KEEP_CASE_ASSIGNMENTS=Yes once you have finished with it, or one left assigned by a run that was stopped before its teardown. It has been tried on AAT and previews. Demo and ITHC name their services the same way as AAT, so it should work there too, but it has not been tried. Run every command from the repository root.
 

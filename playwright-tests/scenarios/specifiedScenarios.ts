@@ -64,7 +64,8 @@ const scenarios: Scenario[] = [
   // The defendant, a litigant in person, instructs a solicitor once the claim is issued: the Respondent1 Solicitor gives
   // a notice of change and responds as in a 1v1 claim, which runs to the final order
   { name: 'SPEC_1v1_LIP_FAST_NOTICE_OF_CHANGE', tags: [NIGHTLY], env: { CLAIM_TYPE: '1v1LIP', CLAIMANT_TYPE: 'COMPANY', DEFENDANT_TYPE: 'INDIVIDUAL', NOTICE_OF_CHANGE: 'DEFENDANT_1' } },
-  // Both parties change solicitor once the claimant has responded, and the new solicitors run the rest of the claim
+  // The claimant changes solicitor once they have responded: the Respondent2 Solicitor (Organisation 3) gives a notice
+  // of change and runs the rest of the claimant's side of the claim
   {
     name: 'SPEC_1v1_FAST_NOTICE_OF_CHANGE',
     tags: [NIGHTLY],
@@ -72,7 +73,7 @@ const scenarios: Scenario[] = [
       CLAIM_TYPE: '1v1',
       CLAIMANT_TYPE: 'COMPANY',
       DEFENDANT_TYPE: 'INDIVIDUAL',
-      NOTICE_OF_CHANGE: 'CLAIMANT_1,DEFENDANT_1',
+      NOTICE_OF_CHANGE: 'CLAIMANT_1',
       NOTICE_OF_CHANGE_AFTER: 'RESPOND_TO_DEFENCE',
     },
   },
