@@ -1803,7 +1803,10 @@ module.exports = {
     await waitForFinishedBusinessProcess(caseId, user);
   },
 
-  defaultJudgmentXuiPayImmediately: async (user) => {
+  defaultJudgmentXuiPayImmediately: async (user, bufferEligible = false) => {
+    const judgmentBufferEnabled = bufferEligible &&
+      await checkToggleEnabled('judgment-buffer');
+
     await apiRequest.setupTokens(user);
     let state;
     eventName = 'DEFAULT_JUDGEMENT_SPEC';
@@ -1812,7 +1815,9 @@ module.exports = {
     assertContainsPopulatedFields(returnedCaseData);
     await validateEventPagesDefaultJudgments(data.CLAIM_DEFAULT_JUDGEMENT_SPEC);
 
-    if (isJOLive) {
+    if (judgmentBufferEnabled) {
+      state = 'JUDGMENT_REQUESTED';
+    } else if (isJOLive) {
       state = 'All_FINAL_ORDERS_ISSUED';
     } else {
       state = 'PROCEEDS_IN_HERITAGE_SYSTEM';
@@ -1823,6 +1828,69 @@ module.exports = {
       body: ''
     }, true);
     await waitForFinishedBusinessProcess(caseId, user);
+
+    if (judgmentBufferEnabled) {
+      await module.exports.completeDefaultJudgmentBuffer(user);
+    }
+  },
+
+  completeDefaultJudgmentBuffer: async (user) => {
+    await apiRequest.setupTokens(user);
+
+    const pending = await apiRequest.fetchCaseDetails(config.adminUser, caseId);
+    assert.equal(pending.state, 'JUDGMENT_REQUESTED');
+    assert.equal(pending.case_data.activeJudgment?.state, 'PENDING_ISSUE');
+
+    // Expire the buffer for the current test case.
+    const target = new Date(Date.now() - 144 * 60 * 60 * 1000);
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Europe/London',
+      year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', second: '2-digit',
+      hour12: false
+    }).formatToParts(target).reduce((acc, part) => {
+      acc[part.type] = part.value;
+      return acc;
+    }, {});
+
+    const hour = parts.hour === '24' ? '00' : parts.hour;
+    const backdated = `${parts.year}-${parts.month}-${parts.day}T${hour}:${parts.minute}:${parts.second}`;
+
+    await testingSupport.updateCaseData(caseId, {
+      joDJCreatedDate: backdated
+    });
+
+    console.log(`Judgment Buffer backdated for case ${caseId}: ${backdated}`);
+
+    await apiRequest.triggerScheduler(user, 'JudgementBuffer');
+
+    for (let attempt = 1; attempt <= 96; attempt++) {
+      const response = await apiRequest.fetchCaseDetails(config.adminUser, caseId);
+      const cd = response.case_data || {};
+      const judgment = cd.activeJudgment;
+      const bpStatus = cd.businessProcess?.status;
+
+      console.log(`Buffer attempt ${attempt}/96: case=${caseId}, state=${response.state}, judgment=${judgment?.state}, bp=${bpStatus}`);
+
+      if (response.state === 'All_FINAL_ORDERS_ISSUED' &&
+          judgment?.state === 'ISSUED' &&
+          bpStatus === 'FINISHED') {
+        assert.equal(cd.joIsLiveJudgmentExists, 'Yes');
+        console.log(`Judgment granted successfully for case ${caseId}`);
+        return;
+      }
+
+      if (attempt % 6 === 0 && attempt < 96 &&
+          response.state === 'JUDGMENT_REQUESTED') {
+        await apiRequest.triggerScheduler(user, 'JudgementBuffer');
+      }
+
+      if (attempt < 96) {
+        await new Promise(resolve => setTimeout(resolve, 5000));
+      }
+    }
+
+    assert.fail(`Judgment Buffer did not complete for case ${caseId}`);
   },
 
   markJudgmentPaid: async (user) => {
@@ -1844,12 +1912,19 @@ module.exports = {
     await waitForFinishedBusinessProcess(caseId, user);
   },
 
-  defaultJudgmentCui: async (user) => {
+  defaultJudgmentCui: async (user, bufferEligible = false) => {
+    const judgmentBufferEnabled = bufferEligible &&
+      await checkToggleEnabled('judgment-buffer');
+
     eventName = 'DEFAULT_JUDGEMENT_SPEC';
     let payload = data.CLAIM_DEFAULT_JUDGEMENT_SPEC_CUI;
     await apiRequest.setupTokens(user);
     await apiRequest.startEventForCitizen(eventName, caseId, payload);
     await waitForFinishedBusinessProcess(caseId, user);
+
+    if (judgmentBufferEnabled) {
+      await module.exports.completeDefaultJudgmentBuffer(config.applicantSolicitorUser);
+    }
   },
 
   performCitizenDefendantResponse: async (user, caseId) => {
