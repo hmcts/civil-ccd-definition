@@ -1,13 +1,17 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { CcdEvent, EventPageField, eventPages, eventRoles, hiddenFromXui, userEvents } from './ccdDefinition.ts';
+import caseStates from '../enums/caseStates.ts';
+import { CcdEvent, EventPage, EventPageField, eventPages, eventRoles, hiddenFromXui, userEvents } from './ccdDefinition.ts';
 
 // What you need to know to add an event, from the CCD definition and the journeys, so you can copy an existing UI
 // class, API class and event file (playwright-tests/eventFiles) and change them:
 //   yarn event:info <EVENT_ID>   the event's Next step name, who can do it, the states it is offered in and moves the
 //                                claim to, its pages and fields, and each journey's steps to choose "after" from
 //   yarn event:info              the Next step events with no UI class yet
-// It only reads; it changes nothing.
+//   yarn event:info <EVENT_ID> --skeleton
+//                                also writes starting files for the event: its UI class, API class and event file,
+//                                with the Next step name, pages and field elements filled in (see writeSkeleton)
+// Without --skeleton it only reads; it changes nothing.
 
 // The journeys are built to list their steps, which needs an environment; any will do
 process.env.ENV = process.env.ENV ?? 'aat';
@@ -189,9 +193,229 @@ function describe(event: CcdEvent) {
   }
 }
 
-const eventId = process.argv[2];
+// --skeleton: starting files for a new event, written from what describe() prints, so you don't have to copy an existing
+// event's files and clear them out. They compile and run, but do nothing useful until the TODOs are done:
+//  - the UI class opens the event from Next step, then has each page's fields as comments, with their elements
+//  - the API class lists each page, with its fields as comments and its "Shown when" as a when to write
+//  - the event file has a guess at the user, and the state the event moves the claim to where the definition says. Its
+//    "after" is empty, so no journey has the event until you choose the step it follows.
+// It never overwrites a file.
+
+// The journeys' user for each role, as section 2 of ADDING_AN_EVENT.md maps them, in the order to prefer them
+const roleUsers: Array<[RegExp, string]> = [
+  [/^(caseworker-civil-solicitor|\[APPLICANTSOLICITORONE\]|APP-SOL-)/, 'claimantSolicitor'],
+  [/^(\[RESPONDENTSOLICITORONE\]|RES-SOL-)/, 'respondent1Solicitor'],
+  [/^caseworker-civil-admin$/, 'hearingCentreAdmin'],
+  [/^judge-profile$/, 'judge'],
+  [/^legal-adviser$/, 'legalAdviser'],
+  [/^cui-admin-profile$/, 'ctscAdmin'],
+];
+
+function guessUser(event: CcdEvent): string | undefined {
+  const roles = eventRoles(event.ID);
+  return roleUsers.find(([pattern]) => roles.some((role) => pattern.test(role)))?.[1];
+}
+
+// CHANGE_SOLICITOR_EMAIL becomes ChangeSolicitorEmail (the classes) or changeSolicitorEmail (the event file)
+function pascalCase(id: string): string {
+  return id.toLowerCase().split('_').filter(Boolean).map((word) => word[0].toUpperCase() + word.slice(1)).join('');
+}
+
+// A string as a single-quoted TypeScript string
+function quoted(text: string): string {
+  return `'${text.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
+}
+
+// Text on one line, short enough for a comment
+function oneLine(text: string | undefined, max = 100): string {
+  const flat = (text ?? '').replace(/\s+/g, ' ').trim();
+  return flat.length > max ? `${flat.slice(0, max - 3)}...` : flat;
+}
+
+// Text as comment lines no wider than 120 characters, each starting "<indent>// <lead>"
+function comment(text: string, indent = '', lead = ''): string {
+  const lines: string[] = [];
+  let line = '';
+  for (const word of text.replace(/\s+/g, ' ').trim().split(' ')) {
+    if (line && indent.length + 3 + lead.length + line.length + 1 + word.length > 120) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = line ? `${line} ${word}` : word;
+    }
+  }
+  lines.push(line);
+  return lines.map((text) => `${indent}// ${lead}${text}`).join('\n');
+}
+
+// A field as comment lines: its ID, type and label, the element to use in XUI, and its allowed values. A complex
+// field's parts follow it, indented by depth.
+function fieldComments(field: EventPageField, indent: string, depth = 0): string[] {
+  const nest = '  '.repeat(depth);
+  const context = field.displayContext ? `, ${field.displayContext.toLowerCase()}` : '';
+  const shown = field.showCondition ? ` [shown when ${field.showCondition}]` : '';
+  const lines = [comment(`${field.id} (${field.type}${context})${field.label ? `: ${oneLine(field.label)}` : ''}${shown}`, indent, nest)];
+  if (field.element) {
+    lines.push(`${indent}// ${nest}    ${field.element}`);
+  }
+  if (field.values) {
+    lines.push(comment(`values: ${field.values.join(', ')}`, indent, `${nest}    `));
+  }
+  (field.parts ?? []).forEach((part) => lines.push(...fieldComments(part, indent, depth + 1)));
+  return lines;
+}
+
+function pageHeading(page: EventPage, index: number): string {
+  return `Page ${index + 1}: ${page.id}${page.label ? ` - ${oneLine(page.label, 60)}` : ''}`;
+}
+
+function uiSkeleton(event: CcdEvent, className: string, pages: EventPage[]): string {
+  const body: string[] = [];
+  pages.forEach((page, index) => {
+    if (index > 0) {
+      body.push('    await this.pageHelper.continueToNextPage();', '');
+    }
+    body.push(`    // ${pageHeading(page, index)}`);
+    if (page.showCondition) {
+      body.push(comment(`Shown when: ${page.showCondition}`, '    '));
+    }
+    body.push('    // TODO: fill in the fields the user answers, for example', '    //   await this.page.locator(\'#<element>\').fill(<answer>);');
+    page.fields.forEach((field) => body.push(...fieldComments(field, '    ')));
+    body.push('');
+  });
+  const confirmation = event.CallBackURLSubmittedEvent
+    ? ['    // TODO: the confirmation page\'s heading, from trying the event by hand or civil-service\'s submitted callback', '    await this.pageHelper.closeConfirmationPage();']
+    : ['    // No submitted callback, so no confirmation page: XUI goes straight back to the case. TODO: wait for something on', '    // the case page that shows the event is done.'];
+  return `import { Page } from '@playwright/test';
+import { PageHelper } from '../../../../helpers/PageHelper';
+
+${comment(`${event.ID} ("${oneLine(event.Name)}") in XUI. Written by yarn event:info ${event.ID} --skeleton.`)}
+// TODO: say what the event does and what you found trying it by hand: which pages this user sees, what civil-service
+// checks and what the confirmation page says (section 2 of ADDING_AN_EVENT.md).
+export class ${className} {
+  private pageHelper: PageHelper;
+
+  constructor(public page: Page) {
+    this.pageHelper = new PageHelper(this.page);
+  }
+
+  // TODO: take the answers as parameters
+  async submit() {
+    await this.pageHelper.selectNextStep(${quoted(event.Name)});
+
+${body.join('\n')}
+    ${event.ShowSummary === 'Y' ? '// Then the check your answers page' : '// No check your answers page: the last page submits'}
+    await this.pageHelper.submitEvent();
+
+${confirmation.join('\n')}
+  }
+}
+`;
+}
+
+function apiSkeleton(event: CcdEvent, className: string, pages: EventPage[]): string {
+  const entries = pages.map((page, index) => {
+    const lines = [`      // ${pageHeading(page, index)}`];
+    if (page.showCondition) {
+      lines.push(comment(`Shown when: ${page.showCondition}`, '      '), '      // TODO: add when: (data) => ..., so the page is only answered where the user would see it');
+    }
+    lines.push('      {', `        page: ${quoted(page.id)},`, '        answers: {', '          // TODO: the answers, as CCD saves them');
+    page.fields.forEach((field) => lines.push(...fieldComments(field, '          ')));
+    lines.push('        },', '      },');
+    return lines.join('\n');
+  });
+  return `import { CcdApiHelper } from '../../../../helpers/CcdApiHelper.ts';
+import { sessionUsers, SessionUserKey } from '../../../../helpers/SessionHelper.ts';
+
+${comment(`${event.ID} ("${oneLine(event.Name)}") through the CCD API, with the same answers as the UI class. Written by yarn event:info ${event.ID} --skeleton. TODO: say what it does.`)}
+export class ${className} {
+  private ccdApiHelper = new CcdApiHelper();
+
+  // TODO: take the same answers as the UI class
+  async submit(caseId: string, user: SessionUserKey) {
+    await this.ccdApiHelper.submitEventThroughPages(sessionUsers[user].credentials, ${quoted(event.ID)}, caseId, [
+${entries.join('\n')}
+    ]);
+    console.log(\`${event.ID} submitted through the API on case \${caseId}\`);
+  }
+}
+`;
+}
+
+function eventFileSkeleton(event: CcdEvent, className: string): string {
+  const user = guessUser(event);
+  const roles = eventRoles(event.ID).join(', ') || 'none found';
+  const postState = event.PostConditionState?.trim();
+  const knownState = postState !== undefined && postState !== '*' && postState in caseStates;
+  const expectLines = [
+    '  expect: {',
+    knownState
+      ? `    state: caseStates.${postState},`
+      : postState !== undefined && postState !== '*'
+        ? `    // TODO: the claim moves to ${postState}, which enums/caseStates.ts doesn't have yet (section 6)`
+        : '    // The claim stays in its state',
+    '    // TODO: businessProcess: the business process civil-service starts for the event, if it does',
+    '  },',
+  ];
+  return `${knownState ? "import caseStates from '../enums/caseStates.ts';\n" : ''}import { event } from '../e2e/journey/event.ts';
+import { ${className} } from '../e2e/flows/events/ui/${className}.ts';
+import { ${className} as ${className}Api } from '../e2e/flows/events/api/${className}.ts';
+
+${comment(`${event.ID} ("${oneLine(event.Name)}"). Written by yarn event:info ${event.ID} --skeleton.`)}
+// TODO: say when in the journey it happens, and why there.
+export default event({
+  id: ${quoted(event.ID)},
+  title: 'TODO: <user> <does what>.',
+  description: 'TODO: Optional step: <what it does, as the RUNNING guides say>. Has an API version.',
+${comment(`Roles that can do it: ${roles}`, '  ')}
+  user: ${quoted(user ?? 'claimantSolicitor')},${user === undefined ? ' // TODO: no role matched a journey user, so check who can do it' : ''}
+${comment(`TODO: the step it comes after in each journey it belongs to, from the steps yarn event:info ${event.ID} lists, for example { SPECIFIED: 'ASSIGN_DEFENDANT_SOLICITORS', UNSPECIFIED: 'NOTIFY_CLAIM_DETAILS' }. Until then no journey has it.`, '  ')}
+  after: {},
+  ui: ({ page }) => new ${className}(page).submit(),
+  api: ({ caseId, user }) => new ${className}Api().submit(caseId, user),
+${expectLines.join('\n')}
+  // TODO: check: what the event saved, from caseData (section 5.5)
+});
+`;
+}
+
+function writeSkeleton(event: CcdEvent) {
+  const done = covered();
+  if (hiddenFromXui(event)) {
+    console.error(`\nNo skeleton written: ${event.ID} is hidden from Next step in XUI, so it can't be added as an event file.`);
+    process.exit(1);
+  }
+  if (systemEvents[event.ID] !== undefined || isCovered(event, done)) {
+    console.error(`\nNo skeleton written: the journeys already have ${event.ID}, or leave it out as a system event (see above).`);
+    process.exit(1);
+  }
+  const className = pascalCase(event.ID);
+  const pages = eventPages(event.ID);
+  const files: Array<[string, string]> = [
+    [`e2e/flows/events/ui/${className}.ts`, uiSkeleton(event, className, pages)],
+    [`e2e/flows/events/api/${className}.ts`, apiSkeleton(event, className, pages)],
+    [`eventFiles/${className[0].toLowerCase()}${className.slice(1)}.ts`, eventFileSkeleton(event, className)],
+  ];
+  const existing = files.filter(([file]) => existsSync(path.join(root, file)));
+  if (existing.length > 0) {
+    console.error(`\nNo skeleton written: ${existing.map(([file]) => `playwright-tests/${file}`).join(', ')} already exists.`);
+    process.exit(1);
+  }
+  files.forEach(([file, content]) => writeFileSync(path.join(root, file), content));
+  console.log('\nSkeleton written:');
+  files.forEach(([file]) => console.log(`  playwright-tests/${file}`));
+  console.log('Do the TODOs in each (sections 3 to 5 of ADDING_AN_EVENT.md), then add it to a scenario and run it (sections 7 and 8).');
+}
+
+const args = process.argv.slice(2);
+const eventId = args.find((arg) => !arg.startsWith('--'));
+const skeleton = args.includes('--skeleton');
 const events = userEvents();
 if (eventId === undefined) {
+  if (skeleton) {
+    console.error('--skeleton needs an event ID: yarn event:info <EVENT_ID> --skeleton');
+    process.exit(1);
+  }
   listUncovered(events);
 } else {
   const event = events.find((candidate) => candidate.ID === eventId.toUpperCase());
@@ -201,4 +425,7 @@ if (eventId === undefined) {
     process.exit(1);
   }
   describe(event);
+  if (skeleton) {
+    writeSkeleton(event);
+  }
 }

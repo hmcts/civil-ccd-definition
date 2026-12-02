@@ -24,7 +24,7 @@ You don't edit anything else. The journeys find the event file themselves, and f
 - **running it**: the API class until `API_UNTIL`, the UI class otherwise (signing in again if the session ends part way), then waiting for civil-service's business process and checking the claim's state
 - **the guides**: `yarn guides:generate` adds its setting to the RUNNING guides' tables
 
-The easiest way to write all three files is to copy a similar existing one and change it. Sections 3 to 5 say which to copy.
+The quickest start is `yarn event:info <EVENT_ID> --skeleton` (section 2.1), which writes all three files with the event's pages and fields filled in for you to finish. Or copy a similar existing one and change it: sections 3 to 5 say which to copy.
 
 The rules that hold the framework together:
 
@@ -127,9 +127,34 @@ Then:
 
 Write what you find in a comment at the top of the UI class. The next person to change it will need it.
 
+### 2.1 Start from a skeleton
+
+Add `--skeleton` to write starting files for the event, from what `yarn event:info` prints:
+
+```bash
+yarn event:info ENTER_BREATHING_SPACE_SPEC --skeleton
+```
+
+```
+Skeleton written:
+  playwright-tests/e2e/flows/events/ui/EnterBreathingSpaceSpec.ts
+  playwright-tests/e2e/flows/events/api/EnterBreathingSpaceSpec.ts
+  playwright-tests/eventFiles/enterBreathingSpaceSpec.ts
+```
+
+| File | What it has | What's left (marked TODO) |
+| --- | --- | --- |
+| UI class | Opens the event from Next step by its name, then each page in turn, with its fields as comments: ID, type, label, element and allowed values. `continueToNextPage()` between pages, `submitEvent()` and `closeConfirmationPage()` at the end (or a note that there's no confirmation page). | Parameters for the answers, the lines that fill in each field, the confirmation heading, and a comment on what the event does. |
+| API class | `submitEventThroughPages` with every page in order, each page's fields as comments, and its "Shown when" where it has one. It takes the user, so it works for whoever does the event. | The answers for each page, and a `when` for each page with a "Shown when". |
+| Event file | The event ID, a guess at the user from the roles (listed above it), the UI and API classes wired in, and the state the event moves the claim to where the definition says one. | `title`, `description`, `after`, any `onlyWhen`, the `businessProcess` and a `check`. |
+
+The files compile, and `after` starts empty, so no journey has the event until you choose the step it follows: a half-finished skeleton can't break anyone else's run. It never overwrites a file, and won't write one for an event the journeys already have or that XUI hides.
+
+The skeleton only does the typing. Everything else in this section still applies: try the event by hand and read civil-service's handler, then finish each file as sections 3 to 5 describe.
+
 ## 3. Write the UI class
 
-Copy a UI class for an event shaped like yours and change it:
+Finish the skeleton's UI class (section 2.1), or copy a UI class for an event shaped like yours and change it. To compare, or to copy from:
 
 | Your event | Copy |
 | --- | --- |
@@ -338,7 +363,7 @@ When an event's answers are more than a couple of values, put them in `playwrigh
 
 ## 5. Write the event file
 
-Copy an event file from `playwright-tests/eventFiles` and change it. `CHANGE_SOLICITOR_EMAIL`'s, copied from `amendPartyDetails.ts`:
+Finish the skeleton's event file (section 2.1), or copy one from `playwright-tests/eventFiles` and change it. `CHANGE_SOLICITOR_EMAIL`'s, copied from `amendPartyDetails.ts`:
 
 ```typescript
 import { expect } from '@playwright/test';
@@ -569,9 +594,9 @@ Steps the two journeys share are written once, in `playwright-tests/e2e/journey/
 
 - [ ] `yarn event:info <EVENT_ID>` checked: the event is in XUI, who does it, its states, pages and fields
 - [ ] Event tried by hand in XUI on AAT (a brand new event: on your PR's preview), and civil-service's handler read for its checks and confirmation
-- [ ] UI class in `flows/events/ui`, copied from a similar one, with a comment describing the event's pages
+- [ ] UI class in `flows/events/ui`, from the skeleton or copied from a similar one, with a comment describing the event's pages and no TODOs left
 - [ ] API class in `flows/events/api`, answering the same pages the same way
-- [ ] Event file in `playwright-tests/eventFiles`, with `after` (or `closesClaim`), the facts it needs in `onlyWhen`, `expect` and a `check` of what it saves
+- [ ] Event file in `playwright-tests/eventFiles`, with no TODOs left, with `after` (or `closesClaim`), the facts it needs in `onlyWhen`, `expect` and a `check` of what it saves
 - [ ] New case states added to `enums/caseStates.ts`
 - [ ] UI and API versions both passed on AAT (a brand new event: on your PR's preview, with `civilServicePr:<number>` where it needs a civil-service PR), in each journey and claim type the event applies to
 - [ ] Setting added to a scenario with the right pipeline tag (a brand new event: not in a master or nightly scenario until it is on AAT)
