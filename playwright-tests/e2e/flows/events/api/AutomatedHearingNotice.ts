@@ -1,3 +1,4 @@
+import { claimantSolicitorCredentials, respondent1SolicitorCredentials } from '../../../../civilConfig.ts';
 import trackType from '../../../../enums/track.ts';
 import { TestingEndPointHelper } from '../../../../helpers/TestingEndPointHelper.ts';
 import { WireMockHelper, WireMockStub } from '../../../../helpers/WireMockHelper.ts';
@@ -103,8 +104,8 @@ export class AutomatedHearingNotice {
     const parties = [
       party('claimant-1', 'CLAI', 'Claimant', 'One'),
       party('defendant-1', 'DEFE', 'Defendant', 'One'),
-      organisation('Q1KOKP2', 'Civil - Organisation 1'),
-      organisation('79ZRSOU', 'Civil - Organisation 2'),
+      organisation(claimantSolicitorCredentials.orgId, 'Civil - Organisation 1'),
+      organisation(respondent1SolicitorCredentials.orgId, 'Civil - Organisation 2'),
     ];
     return {
       requestDetails: { status: 'LISTED', timestamp: now, versionNumber: 1, hearingRequestID: hearingId },

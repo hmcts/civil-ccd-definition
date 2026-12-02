@@ -36,13 +36,25 @@ export const createCaseTest = (caseType) => {
 }
 
 
+// Civil - Organisation 1's ID in each environment. PRD makes up an organisation's ID when it is created, so each
+// environment has its own: AAT and previews (which use AAT's PRD) Q1KOKP2, demo B04IXE4, ITHC LJ29X4D.
+function claimantOrganisationId(): string {
+  if (process.env.ENVIRONMENT === Environment.DEMO) {
+    return 'B04IXE4';
+  }
+  if (process.env.ENVIRONMENT === Environment.ITHC) {
+    return 'LJ29X4D';
+  }
+  return 'Q1KOKP2';
+}
+
 export const claimantSolicitorCredentials = {
   name: 'Claimant Solicitor',
   username: 'hmcts.civil+organisation.1.solicitor.1@gmail.com',
   password: defaultPassword,
  // key: UserKey.CLAIMANT_SOLICITOR,
  // role: UserRole.CASEWORKER,
-  orgId: process.env.ENVIRONMENT === Environment.DEMO ? 'B04IXE4' : 'Q1KOKP2',
+  orgId: claimantOrganisationId(),
 }
 
 export const respondent1SolicitorCredentials = {
