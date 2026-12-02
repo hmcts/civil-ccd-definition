@@ -11,6 +11,8 @@ const {waitForFinishedBusinessProcess, checkOtherRemedyEnabled} = require('../ap
 const {assignCaseRoleToUser, addUserCaseMapping, unAssignAllUsers} = require('./caseRoleAssignmentHelper');
 const {retry} = require('./retryHelper');
 const apiRequest = require('./apiRequest.js');
+const {verifyPart36DocumentUploaded, uploadPart36DocumentAsCaseworker,
+  verifyPart36DocumentUploadedByCaseworker, verifyPart36DocumentViewableBy} = require('./part36Helper.js');
 const claimData = require('../fixtures/events/createClaimSpec.js');
 const expectedEvents = require('../fixtures/ccd/expectedEventsLRSpec.js');
 const nonProdExpectedEvents = require('../fixtures/ccd/nonProdExpectedEventsLRSpec.js');
@@ -1350,25 +1352,44 @@ module.exports = {
 
   },
 
-  evidenceUploadApplicant: async (user, mpScenario='') => {
+  evidenceUploadApplicant: async (user, mpScenario='', uploadPart36 = false) => {
     await apiRequest.setupTokens(user);
     eventName = 'EVIDENCE_UPLOAD_APPLICANT';
     caseData = await apiRequest.startEvent(eventName, caseId);
+    const withPart36 = (eventData) => uploadPart36 ? evidenceUploadApplicant.addPart36RejectionUpload(eventData) : eventData;
 
     console.log('caseData.caseProgAllocatedTrack ..', caseData.caseProgAllocatedTrack );
 
     if(caseData.caseProgAllocatedTrack === 'SMALL_CLAIM') {
       console.log('evidence upload small claim applicant for case id ' + caseId);
       let ApplicantEvidenceSmallClaimData = data.EVIDENCE_UPLOAD_APPLICANT_SMALL(mpScenario);
-      await validateEventPagesFlightDelay(ApplicantEvidenceSmallClaimData);
+      await validateEventPagesFlightDelay(withPart36(ApplicantEvidenceSmallClaimData));
     }
     if(caseData.caseProgAllocatedTrack === 'FAST_CLAIM' || caseData.caseProgAllocatedTrack === 'MULTI_CLAIM' || caseData.caseProgAllocatedTrack === 'INTERMEDIATE_CLAIM') {
       console.log('evidence upload applicant fast track for case id ' + caseId);
       let ApplicantEvidenceFastClaimData = data.EVIDENCE_UPLOAD_APPLICANT_FAST(mpScenario, caseData.caseProgAllocatedTrack);
-      await validateEventPagesMinti(ApplicantEvidenceFastClaimData);
+      await validateEventPagesMinti(withPart36(ApplicantEvidenceFastClaimData));
     }
     await assertSubmittedEvent('CASE_PROGRESSION', null, false);
     await waitForFinishedBusinessProcess(caseId);
+  },
+
+  verifyPart36DocumentUploaded: async (user) => {
+    await apiRequest.setupTokens(user);
+    await verifyPart36DocumentUploaded(user, caseId);
+  },
+
+  uploadPart36DocumentAsCaseworker: async (caseworkerUser) => {
+    await uploadPart36DocumentAsCaseworker(caseworkerUser, caseId);
+  },
+
+  verifyPart36DocumentUploadedByCaseworker: async (caseworkerUser) => {
+    await verifyPart36DocumentUploadedByCaseworker(caseworkerUser, caseId);
+  },
+
+  // uploadedBy: 'LR' or 'CASEWORKER'
+  verifyPart36DocumentViewableBy: async (user, uploadedBy = 'LR') => {
+    await verifyPart36DocumentViewableBy(user, caseId, uploadedBy);
   },
 
   evidenceUploadRespondent: async (user, multipartyScenario) => {
