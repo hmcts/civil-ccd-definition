@@ -27,7 +27,7 @@ def civilServiceBpmnRef = "master"
 // master on master, the branch of the same name on demo, perftest and ithc, and on a PR the civilServicePr:N
 // PR or master.
 def civilServiceDefinitionsRef = "master"
-def dmnBranch = "master"
+def dmnBranch = "DTSCCI-7037"
 def waStandaloneBranch = "master"
 def wiremockMappingsBranch = "master"
 def yarnBuilder = new uk.gov.hmcts.contino.YarnBuilder(this)
