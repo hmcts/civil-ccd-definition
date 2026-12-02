@@ -226,8 +226,8 @@ function quoted(text: string): string {
   return `'${text.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
 }
 
-// Text on one line, short enough for a comment
-function oneLine(text: string | undefined, max = 100): string {
+// Text on one line, shortened to max characters if given
+function oneLine(text: string | undefined, max = Infinity): string {
   const flat = (text ?? '').replace(/\s+/g, ' ').trim();
   return flat.length > max ? `${flat.slice(0, max - 3)}...` : flat;
 }
@@ -249,8 +249,11 @@ function comment(text: string, indent = '', lead = ''): string {
 }
 
 // A field as comment lines: its ID, type and label, the element to use in XUI, and its allowed values. A complex
-// field's parts follow it, indented by depth.
+// field's parts follow it, indented by depth. Labels are left out, as they are only text on the page.
 function fieldComments(field: EventPageField, indent: string, depth = 0): string[] {
+  if (field.type === 'Label') {
+    return [];
+  }
   const nest = '  '.repeat(depth);
   const context = field.displayContext ? `, ${field.displayContext.toLowerCase()}` : '';
   const shown = field.showCondition ? ` [shown when ${field.showCondition}]` : '';
@@ -370,7 +373,8 @@ export default event({
 ${comment(`Roles that can do it: ${roles}`, '  ')}
   user: ${quoted(user ?? 'claimantSolicitor')},${user === undefined ? ' // TODO: no role matched a journey user, so check who can do it' : ''}
 ${comment(`TODO: the step it comes after in each journey it belongs to, from the steps yarn event:info ${event.ID} lists, for example { SPECIFIED: 'ASSIGN_DEFENDANT_SOLICITORS', UNSPECIFIED: 'NOTIFY_CLAIM_DETAILS' }. Until then no journey has it.`, '  ')}
-  after: {},
+  after: {},${event.EventEnablingCondition ? `
+${comment(`TODO: Next step only offers the event when ${event.EventEnablingCondition}. Put it where that holds, and add the facts the claim needs to onlyWhen (section 5.2), so it is skipped where XUI wouldn't offer it.`, '  ')}` : ''}
   ui: ({ page }) => new ${className}(page).submit(),
   api: ({ caseId, user }) => new ${className}Api().submit(caseId, user),
 ${expectLines.join('\n')}

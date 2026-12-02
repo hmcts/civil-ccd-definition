@@ -144,9 +144,9 @@ Skeleton written:
 
 | File | What it has | What's left (marked TODO) |
 | --- | --- | --- |
-| UI class | Opens the event from Next step by its name, then each page in turn, with its fields as comments: ID, type, label, element and allowed values. `continueToNextPage()` between pages, `submitEvent()` and `closeConfirmationPage()` at the end (or a note that there's no confirmation page). | Parameters for the answers, the lines that fill in each field, the confirmation heading, and a comment on what the event does. |
+| UI class | Opens the event from Next step by its name, then each page in turn, with its fields as comments: ID, type, label, element and allowed values (labels that are only text on the page are left out). `continueToNextPage()` between pages, `submitEvent()` and `closeConfirmationPage()` at the end (or a note that there's no confirmation page). | Parameters for the answers, the lines that fill in each field, the confirmation heading, and a comment on what the event does. |
 | API class | `submitEventThroughPages` with every page in order, each page's fields as comments, and its "Shown when" where it has one. It takes the user, so it works for whoever does the event. | The answers for each page, and a `when` for each page with a "Shown when". |
-| Event file | The event ID, a guess at the user from the roles (listed above it), the UI and API classes wired in, and the state the event moves the claim to where the definition says one. | `title`, `description`, `after`, any `onlyWhen`, the `businessProcess` and a `check`. |
+| Event file | The event ID, a guess at the user from the roles (listed above it), the UI and API classes wired in, the state the event moves the claim to where the definition says one, and the condition Next step offers it on, where it has one. | `title`, `description`, `after`, any `onlyWhen` (for that condition), the `businessProcess` and a `check`. |
 
 The files compile, and `after` starts empty, so no journey has the event until you choose the step it follows: a half-finished skeleton can't break anyone else's run. It never overwrites a file, and won't write one for an event the journeys already have or that XUI hides.
 
