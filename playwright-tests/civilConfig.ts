@@ -48,6 +48,30 @@ function claimantOrganisationId(): string {
   return 'Q1KOKP2';
 }
 
+// Civil - Organisation 2's ID in each environment, Defendant 1's solicitor's organisation: AAT and previews 79ZRSOU,
+// demo DAWY9LJ, ITHC N40ZBO3 (named "Civil - Organisation 2" to match AAT, but with ITHC's own ID).
+function defendant1OrganisationId(): string {
+  if (process.env.ENVIRONMENT === Environment.DEMO) {
+    return 'DAWY9LJ';
+  }
+  if (process.env.ENVIRONMENT === Environment.ITHC) {
+    return 'N40ZBO3';
+  }
+  return '79ZRSOU';
+}
+
+// Civil - Organisation 3's ID in each environment, Defendant 2's solicitor's organisation: AAT and previews H2156A0,
+// demo LCVTI1I, ITHC KYHE0MJ (named "Civil - Organisation 3" to match AAT, but with ITHC's own ID).
+function defendant2OrganisationId(): string {
+  if (process.env.ENVIRONMENT === Environment.DEMO) {
+    return 'LCVTI1I';
+  }
+  if (process.env.ENVIRONMENT === Environment.ITHC) {
+    return 'KYHE0MJ';
+  }
+  return 'H2156A0';
+}
+
 export const claimantSolicitorCredentials = {
   name: 'Claimant Solicitor',
   username: 'hmcts.civil+organisation.1.solicitor.1@gmail.com',
@@ -63,7 +87,7 @@ export const respondent1SolicitorCredentials = {
   password: defaultPassword,
   // key: UserKey.CLAIMANT_SOLICITOR,
   // role: UserRole.CASEWORKER,
-  orgId: process.env.ENVIRONMENT === 'demo' ? 'DAWY9LJ' : '79ZRSOU'
+  orgId: defendant1OrganisationId()
 }
 
 export const respondent2SolicitorCredentials = {
@@ -72,7 +96,7 @@ export const respondent2SolicitorCredentials = {
   password: defaultPassword,
   // key: UserKey.CLAIMANT_SOLICITOR,
   // role: UserRole.CASEWORKER,
-  orgId: process.env.ENVIRONMENT === 'demo' ? 'LCVTI1I' : 'H2156A0'
+  orgId: defendant2OrganisationId()
 }
 
 // Region 1 (London) judge at Central London, which covers the Clerkenwell court the claims are issued at. Judges see cases through their
