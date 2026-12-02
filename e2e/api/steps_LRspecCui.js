@@ -47,10 +47,10 @@ const judgmentOnline1v1Spec = require('../fixtures/events/judgmentOnline1v1Spec'
 
 let caseId, eventName;
 let caseData = {};
-let bufferAmountSnapshot = {};
+let bufferRequestSnapshot = {};
 let lastGrantProcessInstanceId = null; // grant camunda process instance, captured during verifyJudgmentBufferIssued polling
 
-// Expected activeJudgment.orderedAmount (pence) the buffer freezes at DJ request; mirrors InterestCalculator.
+// Expected activeJudgment.orderedAmount (pence) calculated at judgment grant; mirrors InterestCalculator.
 // Deterministic only when the interest "to" date is fixed (UNTIL_CLAIM_SUBMIT_DATE).
 const daysBetween = (fromDate, toDate) => {
   const p = (s) => String(s).slice(0, 10).split('-').map(Number); // dates may arrive as full ISO timestamps
@@ -144,6 +144,47 @@ const eventData = {
       REQUEST_JUDGEMENT: data.REQUEST_JUDGEMENT('REQUEST_JUDGEMENT'),
     }
   }
+};
+
+// Notification audit records are stored in pod-local ring buffers.
+// Collect records across requests because AAT has multiple replicas.
+const pollNotificationAudit = async (
+  user, legacyRef, hasExpectedNotifications
+) => {
+  const collected = new Map();
+  const maxAttempts = 20;
+
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    const entries = await apiRequest.fetchSentNotifications(user, legacyRef);
+
+    for (const entry of entries) {
+      const key = JSON.stringify([
+        entry.notificationId,
+        entry.reference,
+        entry.templateId,
+        entry.recipientEmail
+      ]);
+      collected.set(key, entry);
+    }
+
+    const notifications = [...collected.values()];
+
+    console.log(
+      `Notification audit attempt ${attempt}/${maxAttempts}: ` +
+      `legacyRef=${legacyRef}, returned=${entries.length}, ` +
+      `collected=${notifications.length}`
+    );
+
+    if (hasExpectedNotifications(notifications)) {
+      return notifications;
+    }
+
+    if (attempt < maxAttempts) {
+      await new Promise(resolve => setTimeout(resolve, 1000));
+    }
+  }
+
+  return [...collected.values()];
 };
 
 module.exports = {
@@ -362,7 +403,7 @@ module.exports = {
     console.log(`Judgment marked paid via API: paidDate=${today}, case ${caseId}`);
   },
 
-  // Backdate activeJudgment.issueDate (read-modify-PUT the whole object so the other frozen fields survive) so that
+  // Backdate activeJudgment.issueDate (read-modify-PUT the whole object so the other judgment fields survive) so that
   // a payment recorded today is more than a month after issue -> SATISFIED rather than CANCELLED.
   amendJudgmentIssueDate: async (daysAgo) => {
     const cd = (await apiRequest.fetchCaseDetails(config.adminUser, caseId)).case_data;
@@ -837,33 +878,28 @@ module.exports = {
       assert.ok(aj.instalmentDetails.paymentFrequency, 'expected instalmentDetails.paymentFrequency');
     }
 
-    // Amount fields + calculation check
-    assert.ok(aj.orderedAmount, 'expected orderedAmount populated');
-    assert.ok(aj.claimFeeAmount, 'expected claimFeeAmount populated');
-    assert.ok(aj.costs, 'expected costs populated');
-    assert.ok(aj.totalAmount, 'expected totalAmount populated');
-    const expectedTotal = parseInt(aj.orderedAmount) + parseInt(aj.claimFeeAmount) + parseInt(aj.costs);
-    assert.equal(parseInt(aj.totalAmount), expectedTotal,
-      `totalAmount calc: expected ${aj.orderedAmount}+${aj.claimFeeAmount}+${aj.costs}=${expectedTotal}, got ${aj.totalAmount}`);
+    // DTSCCI-3923: financial amounts are calculated
+    // when judgment is granted, not while pending issue.
+    for (const field of ['orderedAmount', 'claimFeeAmount', 'costs', 'totalAmount']) {
+      assert.isTrue(aj[field] === null || aj[field] === undefined,
+        `expected ${field} absent during PENDING_ISSUE, got ${aj[field]}`);
+    }
+
+    assert.isTrue(cd.totalInterest === null || cd.totalInterest === undefined,
+      'expected totalInterest absent during PENDING_ISSUE');
+
+    assert.isTrue(cd.joRepaymentSummaryObject === null || cd.joRepaymentSummaryObject === undefined,
+      'expected repayment summary absent during PENDING_ISSUE');
 
     assert.isTrue(cd.joIsLiveJudgmentExists === null || cd.joIsLiveJudgmentExists === undefined || cd.joIsLiveJudgmentExists === 'No',
       `expected joIsLiveJudgmentExists NOT yet 'Yes' at PENDING_ISSUE, got ${cd.joIsLiveJudgmentExists}`);
     assert.ok(cd.joDJCreatedDate, 'expected joDJCreatedDate populated (DJ request timestamp)');
     assert.isTrue(typeof cd.joDJCreatedDate === 'string' && cd.joDJCreatedDate.startsWith(aj.requestDate),
       `expected joDJCreatedDate (${cd.joDJCreatedDate}) to start with requestDate (${aj.requestDate})`);
-    console.log(`Request-time interest/breakdown captured: totalInterest=${cd.totalInterest}, joRepaymentSummaryObject=${JSON.stringify(cd.joRepaymentSummaryObject)}`);
 
-    bufferAmountSnapshot = {
+    bufferRequestSnapshot = {
       caseId,
-      orderedAmount: aj.orderedAmount,
-      claimFeeAmount: aj.claimFeeAmount,
-      costs: aj.costs,
-      totalAmount: aj.totalAmount,
-      totalInterest: cd.totalInterest,
-      joRepaymentSummaryObject: cd.joRepaymentSummaryObject,
       requestDate: aj.requestDate,
-      joDJCreatedDate: cd.joDJCreatedDate,
-      paymentPlanType: aj.paymentPlan.type,
     };
 
     console.log(`PENDING_ISSUE verified: state=${aj.state}, joIsLiveJudgmentExists=${cd.joIsLiveJudgmentExists}, type=${aj.type}, requestDate=${aj.requestDate}, paymentPlan=${aj.paymentPlan.type}, ordered=${aj.orderedAmount}, claimFee=${aj.claimFeeAmount}, costs=${aj.costs}, total=${aj.totalAmount}, totalInterest=${cd.totalInterest}, joDJCreatedDate=${cd.joDJCreatedDate}`);
@@ -886,13 +922,22 @@ module.exports = {
   verifyDefendantResponseNotificationsSent: async (
     ccdCaseId,
     user = config.applicantSolicitorUser,
-    expectedApplicantTemplateId = '51fd3ba4-63ca-4ab7-b11a-0ceb8775de9f',
-    expectedRespondentTemplateId = 'e763e30d-ac6d-4d95-8dc9-1ed71dd1aa1b'
+    expectedApplicantTemplateId = '514aac50-2068-4d75-80c1-e3b8860626ef',
+    expectedRespondentTemplateId = 'ebe8b25c-1cc1-408b-830d-d3d0f15a7200'
   ) => {
     const response = await apiRequest.fetchCaseDetails(config.adminUser, ccdCaseId);
     const legacyRef = response.case_data ? response.case_data.legacyCaseReference : null;
     assert.ok(legacyRef, `Expected legacyCaseReference for ccdCaseId=${ccdCaseId}`);
-    const entries = await apiRequest.fetchSentNotifications(user, legacyRef);
+    const entries = await pollNotificationAudit(
+      user,
+      legacyRef,
+      notifications =>
+        notifications.some(e => e.reference &&
+          e.reference.includes('defendant-response-applicant-notification')) &&
+        notifications.some(e => e.reference &&
+          e.reference.includes('defendant-lip-response-respondent-notification'))
+    );
+
     console.log(`Notification audit for legacyRef=${legacyRef}: ${entries.length} entries`);
     entries.forEach(e => console.log(`  template=${e.templateId} recipient=${e.recipientEmail} ref=${e.reference}`));
 
@@ -1005,10 +1050,10 @@ module.exports = {
           assert.ok(aj.instalmentDetails.amount, 'expected instalmentDetails.amount preserved');
           assert.ok(aj.instalmentDetails.paymentFrequency, 'expected instalmentDetails.paymentFrequency preserved');
         }
-        assert.ok(aj.orderedAmount, 'expected orderedAmount preserved');
-        assert.ok(aj.claimFeeAmount, 'expected claimFeeAmount preserved');
-        assert.ok(aj.costs, 'expected costs preserved');
-        assert.ok(aj.totalAmount, 'expected totalAmount preserved');
+        assert.match(String(aj.orderedAmount), /^\d+$/, 'expected orderedAmount populated at grant in pence');
+        assert.match(String(aj.claimFeeAmount), /^\d+$/, 'expected claimFeeAmount populated at grant in pence');
+        assert.match(String(aj.costs), /^\d+$/, 'expected costs populated at grant in pence');
+        assert.match(String(aj.totalAmount), /^\d+$/, 'expected totalAmount populated at grant in pence');
         const expectedTotal = parseInt(aj.orderedAmount) + parseInt(aj.claimFeeAmount) + parseInt(aj.costs);
         assert.equal(parseInt(aj.totalAmount), expectedTotal,
           `totalAmount calc: expected ${aj.orderedAmount}+${aj.claimFeeAmount}+${aj.costs}=${expectedTotal}, got ${aj.totalAmount}`);
@@ -1016,26 +1061,13 @@ module.exports = {
         // Case-level fields
         assert.ok(cdSnapshot.joDJCreatedDate, 'expected joDJCreatedDate preserved');
 
-        // Freeze check only: the stored activeJudgment amounts are unchanged request->grant. The order
-        // document's request-date interest cap itself is unit-tested in civil-service, not here.
-        assert.equal(bufferAmountSnapshot.caseId, caseId,
-          `Buffer snapshot missing or for a different case (snapshot=${bufferAmountSnapshot.caseId}, current=${caseId}) - capture verifyBufferStateInitialFields on this case before issuing`);
-        {
-          assert.equal(aj.orderedAmount, bufferAmountSnapshot.orderedAmount,
-            `Buffer freeze: orderedAmount changed during buffer (was ${bufferAmountSnapshot.orderedAmount}, now ${aj.orderedAmount})`);
-          assert.equal(aj.claimFeeAmount, bufferAmountSnapshot.claimFeeAmount,
-            `Buffer freeze: claimFeeAmount changed during buffer (was ${bufferAmountSnapshot.claimFeeAmount}, now ${aj.claimFeeAmount})`);
-          assert.equal(aj.costs, bufferAmountSnapshot.costs,
-            `Buffer freeze: costs changed during buffer (was ${bufferAmountSnapshot.costs}, now ${aj.costs})`);
-          assert.equal(aj.totalAmount, bufferAmountSnapshot.totalAmount,
-            `Buffer freeze: totalAmount changed during buffer (was ${bufferAmountSnapshot.totalAmount}, now ${aj.totalAmount})`);
-          assert.equal(String(cdSnapshot.totalInterest), String(bufferAmountSnapshot.totalInterest),
-            `Buffer freeze: totalInterest accrued during buffer (was ${bufferAmountSnapshot.totalInterest}, now ${cdSnapshot.totalInterest})`);
-          assert.equal(aj.requestDate, bufferAmountSnapshot.requestDate,
-            `requestDate changed during buffer (was ${bufferAmountSnapshot.requestDate}, now ${aj.requestDate})`);
-          assert.equal(JSON.stringify(cdSnapshot.joRepaymentSummaryObject), JSON.stringify(bufferAmountSnapshot.joRepaymentSummaryObject),
-            'Buffer freeze: joRepaymentSummaryObject (interest breakdown) changed during the buffer');
-        }
+        // DTSCCI-3923: amounts are calculated at grant time.
+        // Preserve the original request date across the buffer.
+        assert.equal(bufferRequestSnapshot.caseId, caseId,
+          'Expected pending judgment snapshot for the current case');
+
+        assert.equal(aj.requestDate, bufferRequestSnapshot.requestDate,
+          `requestDate changed during buffer (was ${bufferRequestSnapshot.requestDate}, now ${aj.requestDate})`);
 
         console.log(`ISSUED verified: state=${aj.state}, issueDate=${aj.issueDate}, joIsLiveJudgmentExists=${cdSnapshot.joIsLiveJudgmentExists}, rtlState=${aj.rtlState}, isRegisterWithRTL=${aj.isRegisterWithRTL}, requestDate=${aj.requestDate}, type=${aj.type}, paymentPlan=${aj.paymentPlan.type}, ordered=${aj.orderedAmount}, claimFee=${aj.claimFeeAmount}, costs=${aj.costs}, total=${aj.totalAmount}, totalInterest=${cdSnapshot.totalInterest}, camundaEvent=${last.bp && last.bp.camundaEvent}`);
         return aj;
@@ -1095,7 +1127,13 @@ module.exports = {
     const cd = (await apiRequest.fetchCaseDetails(config.adminUser, ccdCaseId)).case_data;
     const legacyRef = cd && cd.legacyCaseReference;
     assert.ok(legacyRef, `expected legacyCaseReference for ccdCaseId=${ccdCaseId}`);
-    const entries = await apiRequest.fetchSentNotifications(user, legacyRef);
+    const entries = await pollNotificationAudit(
+      user,
+      legacyRef,
+      notifications => notifications.some(e =>
+        e.reference && /dj|default.?judg|judgment/i.test(e.reference))
+    );
+
     entries.forEach(e => console.log(`  notif audit: ref=${e.reference} template=${e.templateId} recipient=${e.recipientEmail}`));
     const djNotifs = entries.filter(e => e.reference && /dj|default.?judg|judgment/i.test(e.reference));
     assert.isAtLeast(djNotifs.length, 1,
