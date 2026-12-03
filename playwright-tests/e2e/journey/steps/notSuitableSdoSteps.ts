@@ -89,10 +89,18 @@ export function withNotSuitableSdo(steps: JourneyStep[], notSuitableSdo: NotSuit
     }
   }
   if (notSuitable) {
-    notSuitable.invalidIf = () => notSuitableSdo === undefined ? [] : [[
-      !sdoReached,
-      `NOT_SUITABLE_SDO=${notSuitableSdo} needs the claim to reach the Standard Direction Order (CREATE_SDO), on the fast or small claims track: ${sdoSkipIf.filter(([skipped]) => skipped).map(([, reason]) => reason).join('; ')}`,
-    ]];
+    notSuitable.invalidIf = () => notSuitableSdo === undefined ? [] : [
+      [
+        !sdoReached,
+        `NOT_SUITABLE_SDO=${notSuitableSdo} needs the claim to reach the Standard Direction Order (CREATE_SDO), on the fast or small claims track: ${sdoSkipIf.filter(([skipped]) => skipped).map(([, reason]) => reason).join('; ')}`,
+      ],
+      // Only a judge can use "Not suitable for SDO": CCD gives legal advisers read access to NotSuitable_SDO only,
+      // and their directions task has no "Not Suitable for SDO" link
+      [
+        notSuitable.user === 'legalAdviser',
+        `NOT_SUITABLE_SDO=${notSuitableSdo} needs a judge to make the Standard Direction Order, but on this claim a legal adviser makes it (a specified small claim), and legal advisers cannot use "Not suitable for SDO"`,
+      ],
+    ];
   }
   if (notSuitableSdo === NotSuitableSdo.OTHER_REASONS) {
     const offline: [boolean, string] = [true, 'Skipping as the claim went offline when the judge decided it was not suitable for a Standard Direction Order (NOT_SUITABLE_SDO=OTHER_REASONS)'];
