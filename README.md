@@ -10,6 +10,8 @@ Civil CCD Definition and E2E tests
 - [Adding Git Conventions](#adding-git-conventions)
 - [UI Test Documentation](#ui-test-documentation)
 - [API Test Documentation](#api-test-documentation)
+- [Playwright UI Test Documentation](#playwright-ui-test-documentation)
+- [Playwright API Test Documentation](#playwright-api-test-documentation)
 - [UI Functional Test Group Documentation](#ui-test-documentation)
 - [API Functional Test Group Documentation](#api-test-documentation)
 
@@ -519,6 +521,40 @@ Updating README tables:
 | 2v1 unspec full defence | 1. api.createClaimWithRepresentedRespondent<br/>2. api.addCaseNote<br/>3. api.amendClaimDocuments<br/>4. api.notifyClaim<br/>5. api.notifyClaimDetails<br/>6. api.amendPartyDetails<br/>7. api.acknowledgeClaim<br/>8. api.informAgreedExtension<br/>9. api.defendantResponse<br/>10. api.claimantResponse | @civil-service-nightly<br/><br/>@api-unspec-full-defence | civil-service: nightly | pr_ft_api-unspec-full-defence | 2v1 unspec full defence api journey | e2e -> tests -> api_tests -> unspec-full-defence -> api_2v1_test.js | no | yes |
 
 <!-- API_TESTS_TABLE_END -->
+
+</details>
+
+## Playwright Test Documentation
+
+Playwright tests live in `playwright-e2e/tests`. These tables are maintained by hand: the CodeceptJS generator scripts above do not read Playwright tests and do not change this section. A `pr_ft_pw_<group>` label on a PR runs every Playwright test tagged `@<group>`.
+
+### Playwright UI Test Documentation
+<details>
+<summary>Show Playwright UI Tests</summary>
+
+| Test Name | Steps | Tags | Pipelines | Functional Test Groups | Feature Name | File Path | Skipped | Independent Scenario |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1v1 unspec - settle claim - after notify claim | 1. ClaimantSolicitorApiSteps.CreateClaim<br/>2. ClaimantSolicitorApiSteps.MakePaymentForClaimIssue<br/>3. ClaimantSolicitorApiSteps.NotifyClaim<br/>4. ClaimantSolicitorSteps.Login<br/>5. ClaimantSolicitorSteps.SettleClaimUnspec | @civil-ccd-nightly<br/><br/>@ui-settle-claim | civil-ccd-definition: nightly | pr_ft_pw_ui-settle-claim | 1v1 unspec settle claim after notify claim | playwright-e2e -> tests -> ui-tests -> settle-claim -> 1v1_unspec_settle_claim_after_notify_claim.test.ts | no | yes |
+| 1v1 unspec - settle claim - confirm paid in full - after notify claim details | 1. ClaimantSolicitorApiSteps.CreateClaim<br/>2. ClaimantSolicitorApiSteps.MakePaymentForClaimIssue<br/>3. ClaimantSolicitorApiSteps.NotifyClaim<br/>4. CaseRoleAssignmentApiSteps.AssignCaseRoleToDS1<br/>5. ClaimantSolicitorApiSteps.NotifyClaimDetails<br/>6. ClaimantSolicitorSteps.Login<br/>7. ClaimantSolicitorSteps.SettleClaimMarkPaidInFull | @civil-ccd-nightly<br/><br/>@ui-settle-claim | civil-ccd-definition: nightly | pr_ft_pw_ui-settle-claim | 1v1 unspec settle claim confirm paid in full after notify claim details | playwright-e2e -> tests -> ui-tests -> settle-claim -> 1v1_unspec_settle_claim_after_notify_claim_details.test.ts | no | yes |
+| 1v1 spec - cancel unissued claim | 1. ClaimantSolicitorSpecApiSteps.CreateClaim<br/>2. ClaimantSolicitorSpecSteps.Login<br/>3. ClaimantSolicitorSpecSteps.CancelUnissuedClaim | @civil-ccd-pr<br/><br/>@ui-cancel-unissued-claim | civil-ccd-definition: PR | pr_ft_pw_ui-cancel-unissued-claim | 1v1 spec cancel unissued claim | playwright-e2e -> tests -> ui-tests -> cancel-unissued-claim -> 1v1_spec_cancel_unissued_claim.test.ts | no | yes |
+| 1v1 unspec - cancel unissued claim | 1. ClaimantSolicitorApiSteps.CreateClaim<br/>2. ClaimantSolicitorSteps.Login<br/>3. ClaimantSolicitorSteps.CancelUnissuedClaim | @civil-ccd-pr<br/><br/>@ui-cancel-unissued-claim | civil-ccd-definition: PR | pr_ft_pw_ui-cancel-unissued-claim | 1v1 unspec cancel unissued claim | playwright-e2e -> tests -> ui-tests -> cancel-unissued-claim -> 1v1_unspec_cancel_unissued_claim.test.ts | no | yes |
+| 1v1 LR v LiP spec - cancel unissued claim | 1. ClaimantSolicitorSpecApiSteps.CreateClaim (1v1 LiP)<br/>2. ClaimantSolicitorSpecSteps.Login<br/>3. ClaimantSolicitorSpecSteps.CancelUnissuedClaim | @civil-ccd-pr<br/><br/>@ui-cancel-unissued-claim | civil-ccd-definition: PR | pr_ft_pw_ui-cancel-unissued-claim | 1v1 LR v LiP spec cancel unissued claim | playwright-e2e -> tests -> ui-tests -> cancel-unissued-claim -> 1vLIP_spec_cancel_unissued_claim.test.ts | no | yes |
+| 1v1 LR v LiP unspec - cancel unissued claim | 1. ClaimantSolicitorApiSteps.CreateClaim (1v1 LiP)<br/>2. ClaimantSolicitorSteps.Login<br/>3. ClaimantSolicitorSteps.CancelUnissuedClaim | @civil-ccd-pr<br/><br/>@ui-cancel-unissued-claim | civil-ccd-definition: PR | pr_ft_pw_ui-cancel-unissued-claim | 1v1 LR v LiP unspec cancel unissued claim | playwright-e2e -> tests -> ui-tests -> cancel-unissued-claim -> 1vLIP_unspec_cancel_unissued_claim.test.ts | no | yes |
+
+</details>
+
+### Playwright API Test Documentation
+<details>
+<summary>Show Playwright API Tests</summary>
+
+| Test Name | Steps | Tags | Pipelines | Functional Test Groups | Feature Name | File Path | Skipped | Independent Scenario |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1v1 unspec settle claim after notify claim | 1. ClaimantSolicitorApiSteps.CreateClaim<br/>2. ClaimantSolicitorApiSteps.MakePaymentForClaimIssue<br/>3. CaseworkerApiSteps.AddCaseNote<br/>4. ClaimantSolicitorApiSteps.AmendClaimDocuments<br/>5. ClaimantSolicitorApiSteps.NotifyClaim<br/>6. ClaimantSolicitorApiSteps.SettleClaimUnspec | @civil-service-nightly<br/><br/>@api-settle-claim | civil-service: nightly | pr_ft_pw_api-settle-claim | 1v1 unspec settle claim after notify claim api journey | playwright-e2e -> tests -> api-tests -> settle-claim -> api_1v1_unspec_settle_claim_notify_claim.test.ts | no | yes |
+| 1v1 unspec settle claim after notify claim details | 1. ClaimantSolicitorApiSteps.CreateClaim<br/>2. ClaimantSolicitorApiSteps.MakePaymentForClaimIssue<br/>3. CaseworkerApiSteps.AddCaseNote<br/>4. ClaimantSolicitorApiSteps.AmendClaimDocuments<br/>5. ClaimantSolicitorApiSteps.NotifyClaim<br/>6. CaseRoleAssignmentApiSteps.AssignCaseRoleToDS1<br/>7. ClaimantSolicitorApiSteps.NotifyClaimDetails<br/>8. ClaimantSolicitorApiSteps.SettleClaimMarkPaidInFull | @civil-service-nightly<br/><br/>@api-settle-claim | civil-service: nightly | pr_ft_pw_api-settle-claim | 1v1 unspec settle claim after notify claim details api journey | playwright-e2e -> tests -> api-tests -> settle-claim -> api_1v1_unspec_settle_claim_notify_claim_details.test.ts | no | yes |
+| 1v1 cancel unissued claim spec | 1. ClaimantSolicitorSpecApiSteps.CreateClaim<br/>2. ClaimantSolicitorSpecApiSteps.CancelUnissuedClaim | @civil-service-pr<br/><br/>@api-cancel-unissued-claim | civil-service: PR | pr_ft_pw_api-cancel-unissued-claim | 1v1 spec cancel unissued claim api journey | playwright-e2e -> tests -> api-tests -> cancel-unissued-claim -> api_1v1_spec_cancel_unissued_claim.test.ts | no | yes |
+| 1v1 cancel unissued claim unspec | 1. ClaimantSolicitorApiSteps.CreateClaim<br/>2. ClaimantSolicitorApiSteps.CancelUnissuedClaim | @civil-service-pr<br/><br/>@api-cancel-unissued-claim | civil-service: PR | pr_ft_pw_api-cancel-unissued-claim | 1v1 unspec cancel unissued claim api journey | playwright-e2e -> tests -> api-tests -> cancel-unissued-claim -> api_1v1_unspec_cancel_unissued_claim.test.ts | no | yes |
+| 1v1 LR v LiP cancel unissued claim spec | 1. ClaimantSolicitorSpecApiSteps.CreateClaim (1v1 LiP)<br/>2. ClaimantSolicitorSpecApiSteps.CancelUnissuedClaim | @civil-service-pr<br/><br/>@api-cancel-unissued-claim | civil-service: PR | pr_ft_pw_api-cancel-unissued-claim | 1v1 spec LR v LiP cancel unissued claim api journey | playwright-e2e -> tests -> api-tests -> cancel-unissued-claim -> api_1v1_spec_LRvLiP_cancel_unissued_claim.test.ts | no | yes |
+| 1v1 LR v LiP cancel unissued claim unspec | 1. ClaimantSolicitorApiSteps.CreateClaim (1v1 LiP)<br/>2. ClaimantSolicitorApiSteps.CancelUnissuedClaim | @civil-service-pr<br/><br/>@api-cancel-unissued-claim | civil-service: PR | pr_ft_pw_api-cancel-unissued-claim | 1v1 unspec LR v LiP cancel unissued claim api journey | playwright-e2e -> tests -> api-tests -> cancel-unissued-claim -> api_1v1_unspec_LRvLiP_cancel_unissued_claim.test.ts | no | yes |
 
 </details>
 
