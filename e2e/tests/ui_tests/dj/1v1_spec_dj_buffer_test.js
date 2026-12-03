@@ -4,7 +4,7 @@ const {checkToggleEnabled} = require('../../../api/testingSupport');
 const {assert} = require('chai');
 
 // 1v1 spec default judgment with the judgment buffer (LR claimant vs LiP defendant). Covers the buffer state
-// machine, the activeJudgment fields, the request->grant interest freeze and the scheduler exclusions. RPA and
+// machine, the activeJudgment fields, the grant-time financial calculations and the scheduler exclusions. RPA and
 // CJES are asserted at the process/data layer (suppressed during the buffer, the grant process runs at issue);
 // their external SendGrid email / CJES POST delivery is covered by the civil-service unit tests.
 
