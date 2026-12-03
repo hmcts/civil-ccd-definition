@@ -35,7 +35,7 @@ dataProvider.exclusions.forEach((value, environment) => {
     it('persists the optional record on the same event that initiates the WA task', () => {
       const mappings = config('CaseEventToFields').filter(row => row.CaseFieldID === field);
       expect(mappings).to.have.length(1);
-      expect(mappings[0]).to.include({ CaseEventID: 'INVALID_HEARING_NOTICE', DisplayContext: 'OPTIONAL' });
+      expect(mappings[0]).to.include({ CaseEventID: 'INVALID_HEARING_NOTICE', DisplayContext: 'OPTIONAL', PageID: 'FeatureToggleWA' });
       expect(config('CaseEvent').find(row => row.ID === 'INVALID_HEARING_NOTICE').Publish).to.equal('Y');
     });
   });
