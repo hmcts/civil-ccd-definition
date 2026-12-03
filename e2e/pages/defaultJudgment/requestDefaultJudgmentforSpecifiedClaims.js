@@ -6,7 +6,7 @@ module.exports = {
     defendantDefaultJudgmentOptions: {
       id: '#defendantDetailsSpec',
       options: {
-        defendantname: '#defendantDetailsSpec > fieldset > div',
+        defendantname: '#defendantDetailsSpec input[type="radio"]',
         both: '#defendantDetailsSpec > fieldset > div:nth-of-type(3)'
       }
     },
@@ -52,9 +52,11 @@ module.exports = {
 
   async againstWhichDefendant(scenario){
     if(scenario==='ONE_V_ONE'){
-      await within(this.fields.defendantDefaultJudgmentOptions.id, () => {
-        I.click(this.fields.defendantDefaultJudgmentOptions.options.defendantname);
-      });
+      const defendantOption = this.fields.defendantDefaultJudgmentOptions.options.defendantname;
+      await I.waitForElement(defendantOption, 30);
+      await I.seeNumberOfElements(defendantOption, 1);
+      await I.checkOption(defendantOption);
+      await I.seeCheckboxIsChecked(defendantOption);
     }else if (scenario==='ONE_V_TWO'){
       await within(this.fields.defendantDefaultJudgmentOptions.id, () => {
         I.click(this.fields.defendantDefaultJudgmentOptions.options.both);

@@ -29,7 +29,7 @@ const liftBreathingSpaceDetails = [
   'test reason'
 ];
 
-Feature('1v2 UnSpec enter into BS and then exit').tag('@civil-service-nightly @api-breathing-space');
+Feature('1v2 UnSpec enter into BS and then exit').tag('@api-breathing-space');
 
 Scenario('1v2 unSpec full defence and enter into BS twice and then exit', async ({api}) => {
   await api.createClaimWithRepresentedRespondent(config.applicantSolicitorUser, mpScenario, claimAmount);
