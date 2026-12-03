@@ -3,7 +3,7 @@ const {addUserCaseMapping, unAssignAllUsers} = require('../../../api/caseRoleAss
 const mpScenario = 'ONE_V_ONE';
 let caseNumber;
 
-Feature('Settle this Claim - after notify claim - 1v1 - unspec').tag('@ui-settle-claim');
+Feature('Settle this Claim - after notify claim - 1v1 - unspec').tag('@ui-settle-claim @civil-ccd-pr');
 
 Scenario('01 Prepare 1v1 unspec claim up to notify claim', async ({api, LRspec}) => {
   caseNumber = await api.createClaimWithRepresentedRespondent(config.applicantSolicitorUser, mpScenario);
