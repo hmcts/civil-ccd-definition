@@ -116,12 +116,13 @@ export const hearingCentreAdminCredentials = {
   password: defaultPassword,
 }
 
-// A region 1 (London) legal adviser (a tribunal legal caseworker), who makes the small claims Standard Direction Order:
+// A legal adviser (a tribunal legal caseworker) based at Central London County Court (20262), the court the test claims
+// use. Its roles have no region, so it sees cases in every region. It makes the small claims Standard Direction Order:
 // work allocation gives a small claim's directions task to a legal adviser (LegalAdvisorSmallClaimsTrackDirections).
 // An environment whose legal advisers differ sets LEGAL_ADVISER_USERNAME and LEGAL_ADVISER_PASSWORD.
 export const legalAdviserCredentials = {
   name: 'Legal Adviser',
-  username: process.env.LEGAL_ADVISER_USERNAME || 'tribunal_legal_caseworker_reg4@justice.gov.uk',
+  username: process.env.LEGAL_ADVISER_USERNAME || 'tribunal_legal_caseworker_reg1@justice.gov.uk',
   password: process.env.LEGAL_ADVISER_PASSWORD || defaultPassword,
 }
 
