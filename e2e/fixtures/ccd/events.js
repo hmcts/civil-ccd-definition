@@ -233,6 +233,12 @@ module.exports = {
     description: 'Settle this claim',
     order: 13,
   },
+  SETTLE_CLAIM_UNSPEC: {
+    id: 'SETTLE_CLAIM_UNSPEC',
+    name: 'Settle this claim',
+    description: 'Settle this claim',
+    order: 12,
+  },
   SETTLE_CLAIM: {
     id: 'SETTLE_CLAIM',
     name: 'Settle this claim',

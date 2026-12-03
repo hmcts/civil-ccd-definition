@@ -897,6 +897,23 @@ module.exports = function () {
       ]);
       await this.takeScreenshot();
     },
+    async requestForSettleUnspecClaimForUI() {
+      eventName = events.SETTLE_CLAIM_UNSPEC.name;
+      await this.triggerStepsWithScreenshot([
+        () => caseViewPage.startEvent(events.SETTLE_CLAIM_UNSPEC, caseId),
+        () => this.waitForText('Confirm settle this claim'),
+        () => this.click('Yes'),
+        () => this.click('Continue'),
+        () => this.waitForText('Check your answers'),
+        () => this.click('Submit'),
+        () => this.waitForText('This claim has been marked as settled'),
+        () => this.waitForText('Close and Return to case details'),
+        () => this.click('Close and Return to case details'),
+        () => this.waitForText('Sign out'),
+        () => this.click('Sign out'),
+      ]);
+      await this.takeScreenshot();
+    },
     async requestForSettleThisClaimForUI2v1() {
       eventName = events.SETTLE_CLAIM_MARK_PAID_FULL.name;
       await this.triggerStepsWithScreenshot([
