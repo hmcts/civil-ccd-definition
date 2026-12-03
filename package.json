@@ -36,6 +36,7 @@
     "test:functional": "./playwright-e2e/scripts/civil-master-pr/civil-ccd/playwright-run-civil-ccd-master-pr-tests.sh",
     "test:ui-case-offline": "MOCHAWESOME_REPORTFILENAME=ui-case-offline npx codeceptjs run-workers --suites 2 --grep @ui-case-offline --reporter mocha-multi --verbose",
     "test:ui-noc": "MOCHAWESOME_REPORTFILENAME=ui-noc npx codeceptjs run-workers --suites 2 --grep @ui-noc --reporter mocha-multi --verbose",
+    "test:ui-part36": "MOCHAWESOME_REPORTFILENAME=ui-part36 npx codeceptjs run-workers --suites 2 --grep @ui-part36 --reporter mocha-multi --verbose",
     "test:ui-ga-add-info": "MOCHAWESOME_REPORTFILENAME=ui-ga-add-info npx codeceptjs run-workers --suites 2 --grep @ui-ga-add-info --reporter mocha-multi --verbose",
     "test:ui-ga-collections": "MOCHAWESOME_REPORTFILENAME=ui-ga-collections npx codeceptjs run-workers --suites 2 --grep @ui-ga-collections --reporter mocha-multi --verbose",
     "test:ui-ga-consent-order": "MOCHAWESOME_REPORTFILENAME=ui-ga-consent-order npx codeceptjs run-workers --suites 2 --grep @ui-ga-consent-order --reporter mocha-multi --verbose",
