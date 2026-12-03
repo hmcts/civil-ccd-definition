@@ -3,12 +3,11 @@ const {createAccount} = require('../../../api/idamHelper');
 const {checkToggleEnabled} = require('../../../api/testingSupport');
 
 // Pure-API interest-value coverage for DTSCCI-3923: the claim and DJ request are driven through the CCD API and
-// the request-time interest in activeJudgment.orderedAmount is asserted to the penny.
+// the grant-time interest in activeJudgment.orderedAmount is asserted to the penny.
 let judgmentBufferEnabled;
 
-// Non-scheduler scenarios (interest value at request + the eligibility rejection) carry @ui-judgment-buffer so
-// they run in the PR preview (no Elasticsearch needed). The full-flow scenarios (API-15..22) need the scheduler
-// to grant via Elasticsearch, so they run in nightly (AAT) only via the Feature-level @civil-ccd-nightly tag.
+// API-12..22 require the scheduler and Elasticsearch, so run in AAT nightly.
+// API-EXT retains Preview coverage without requiring the scheduler.
 Feature('DJ interest value - pure API (DTSCCI-3923)').tag('@civil-ccd-nightly @api-judgment-interest');
 
 BeforeSuite(async () => {
@@ -26,8 +25,13 @@ const interestValueScenario = (label, opts, claimPounds, ratePct, fromDate, expe
     await api_spec_cui.requestDefaultJudgmentSpecViaApi(config.applicantSolicitorUser);
     await api_spec_cui.verifyCaseState('JUDGMENT_REQUESTED');
     await api_spec_cui.verifyBufferStateInitialFields();
+
+    // DTSCCI-3923: financial amounts are calculated at grant.
+    await api_spec_cui.amendJoDJCreatedDate(144);
+    await api_spec_cui.runScheduler('JudgementBuffer');
+    await api_spec_cui.verifyJudgmentBufferIssued();
     await api_spec_cui.verifyJudgmentInterestValue(claimPounds, ratePct, fromDate, expectZero);
-  }).retry(1).tag('@ui-judgment-buffer @api-judgment-interest');
+  }).retry(1).tag('@api-judgment-interest');
 
 interestValueScenario(
   'API-12 8% same-rate to fixed submit date - exact orderedAmount 159339p',
@@ -44,9 +48,8 @@ interestValueScenario(
   {withInterest: true, sameRateInterestType: 'SAME_RATE_INTEREST_8_PC', interestClaimFrom: 'FROM_A_SPECIFIC_DATE', interestFromSpecificDate: '2024-10-10', interestClaimUntil: 'UNTIL_CLAIM_SUBMIT_DATE'},
   1500, 8, '2024-10-10', true);
 
-// Full flow to All Final Orders Issued (pure-API request + scheduler grant): interest frozen request->grant,
-// with issueDate set at grant rather than at request.
-Scenario('API-15 8% interest - full flow to All_FINAL_ORDERS_ISSUED: interest frozen request->grant, issueDate=grant day', async ({api_spec_cui}) => {
+// Full flow to All Final Orders Issued: financial amounts and issueDate are set at grant.
+Scenario('API-15 8% interest - full flow to All_FINAL_ORDERS_ISSUED: amounts calculated at grant, issueDate=grant day', async ({api_spec_cui}) => {
   if (!judgmentBufferEnabled) return;
   const interest = {withInterest: true, sameRateInterestType: 'SAME_RATE_INTEREST_8_PC', interestClaimFrom: 'FROM_A_SPECIFIC_DATE', interestFromSpecificDate: '2024-01-01', interestClaimUntil: 'UNTIL_CLAIM_SUBMIT_DATE'};
   await api_spec_cui.createSpecifiedClaimWithUnrepresentedRespondent(config.applicantSolicitorUser, 'ONE_V_ONE', undefined, false, interest);
@@ -55,12 +58,11 @@ Scenario('API-15 8% interest - full flow to All_FINAL_ORDERS_ISSUED: interest fr
   await api_spec_cui.requestDefaultJudgmentSpecViaApi(config.applicantSolicitorUser);
   await api_spec_cui.verifyCaseState('JUDGMENT_REQUESTED');
   await api_spec_cui.verifyBufferStateInitialFields();
-  await api_spec_cui.verifyJudgmentInterestValue(1500, 8, '2024-01-01'); // frozen at PENDING_ISSUE
 
   await api_spec_cui.amendJoDJCreatedDate(144);
   await api_spec_cui.runScheduler('JudgementBuffer');
-  await api_spec_cui.verifyJudgmentBufferIssued(); // All_FINAL_ORDERS_ISSUED + issueDate + RTL=YES/rtlState=R + freeze
-  await api_spec_cui.verifyJudgmentInterestValue(1500, 8, '2024-01-01'); // STILL frozen at ISSUED
+  await api_spec_cui.verifyJudgmentBufferIssued(); // All_FINAL_ORDERS_ISSUED + issueDate + RTL + financial amounts
+  await api_spec_cui.verifyJudgmentInterestValue(1500, 8, '2024-01-01'); // exact interest amount at grant
 }).retry(2).tag('@api-judgment-interest');
 
 // Subsequent judgment lifecycle (post-issue, pure API): drive the buffered DJ to ISSUED, then the next event -
@@ -72,7 +74,7 @@ const fullFlowToIssued = async (api_spec_cui) => {
   await api_spec_cui.amendRespondent1ResponseDeadline(config.systemupdate);
   await api_spec_cui.verifyCaseState('AWAITING_RESPONDENT_ACKNOWLEDGEMENT'); // pre-DJ precondition state
   await api_spec_cui.requestDefaultJudgmentSpecViaApi(config.applicantSolicitorUser);
-  await api_spec_cui.verifyBufferStateInitialFields(); // buffer fields + RPA/CJES suppression + freeze snapshot
+  await api_spec_cui.verifyBufferStateInitialFields(); // pending fields + RPA/CJES suppression
   await api_spec_cui.amendJoDJCreatedDate(144);
   await api_spec_cui.runScheduler('JudgementBuffer');
   await api_spec_cui.verifyJudgmentBufferIssued();

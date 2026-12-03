@@ -13,7 +13,7 @@ Before(async () => {
 Scenario('1v1 LR v LIP Spec case marked paid in full', async ({api_ga}) => {
   civilCaseReference = await api_ga.createSpecifiedClaimWithUnrepresentedRespondent(config.applicantSolicitorUser, 'ONE_V_ONE');
   await api_ga.amendRespondent1ResponseDeadline(config.systemupdate);
-  await api_ga.defaultJudgmentXuiPayImmediately(config.applicantSolicitorUser);
+  await api_ga.defaultJudgmentXuiPayImmediately(config.applicantSolicitorUser, true);
   await api_ga.markJudgmentPaid(config.applicantSolicitorUser);
   await api_ga.certificateOfSatisfactionCancellationCui(config.defendantCitizenUser2, civilCaseReference);
 }).retry(1);
@@ -21,14 +21,14 @@ Scenario('1v1 LR v LIP Spec case marked paid in full', async ({api_ga}) => {
 Scenario('1v1 LIP v LIP Spec Case marked paid in full', async ({api_ga}) => {
   civilCaseReference = await api_ga.createClaimWithUnrepresentedClaimant(config.applicantCitizenUser, 'SmallClaims', 'INDIVIDUAL');
   await api_ga.amendRespondent1ResponseDeadline(config.systemupdate);
-  await api_ga.defaultJudgmentCui(config.applicantCitizenUser);
+  await api_ga.defaultJudgmentCui(config.applicantCitizenUser, true);
   await api_ga.certificateOfSatisfactionCancellationCui(config.defendantCitizenUser2, civilCaseReference);
 }).retry(1);
 
 Scenario('1v1 LIP v LIP Spec Case not marked paid in full', async ({api_ga}) => {
   civilCaseReference = await api_ga.createClaimWithUnrepresentedClaimant(config.applicantCitizenUser, 'SmallClaims', 'INDIVIDUAL');
   await api_ga.amendRespondent1ResponseDeadline(config.systemupdate);
-  await api_ga.defaultJudgmentCui(config.applicantCitizenUser);
+  await api_ga.defaultJudgmentCui(config.applicantCitizenUser, true);
   await api_ga.judgmentPaidInFullCui(config.applicantCitizenUser);
   await api_ga.certificateOfSatisfactionCancellationCui(config.defendantCitizenUser2, civilCaseReference);
 }).retry(1);
