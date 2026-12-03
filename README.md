@@ -763,6 +763,15 @@ The new convention is to use the -testing.json suffix for definitions that are n
 | *-testing.json | Yes | Yes | Yes | No |
 | *-nonprod.json | Yes | Yes | No | No |
 
+### Tests for features in *-nonprod.json files
+
+A feature whose CCD definition is only in `*-nonprod.json` files exists in Preview but not in AAT, so its tests fail in any run against AAT, such as the nightly. Tag those tests `@nonprod-definition` and keep their usual tags:
+
+- `test:civil-ccd-pr` also runs tests tagged `@nonprod-definition`, so they run on every civil-ccd-definition PR preview.
+- `test:civil-ccd-nightly` and `test:civil-service-nightly` skip tests tagged `@nonprod-definition`.
+
+When the feature's definitions move out of `*-nonprod.json`, remove the `@nonprod-definition` tag and the tests run in the nightly again.
+
 
 ## License
 
