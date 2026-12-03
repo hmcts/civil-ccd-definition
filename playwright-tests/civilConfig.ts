@@ -132,7 +132,7 @@ export const legalAdviserCredentials = {
 // NBC_ADMIN_PASSWORD.
 export const nbcAdminCredentials = {
   name: 'National Business Centre Admin',
-  username: process.env.NBC_ADMIN_USERNAME || 'nbc_admin_region2@justice.gov.uk',
+  username: process.env.NBC_ADMIN_USERNAME || 'nbc_admin_reg2@justice.gov.uk',
   password: process.env.NBC_ADMIN_PASSWORD || defaultPassword,
 }
 
