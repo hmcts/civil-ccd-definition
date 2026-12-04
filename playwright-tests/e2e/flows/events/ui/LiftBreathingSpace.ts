@@ -22,9 +22,9 @@ export class LiftBreathingSpace {
     await this.pageHelper.selectNextStep('Lift Breathing Space');
 
     for (const part of ['day', 'month', 'year']) {
-      await this.page.locator(`#liftBreathing_expectedEnd-${part}:visible`).clear();
+      await this.page.locator(`#expectedEnd-${part}:visible`).clear();
     }
-    await this.pageHelper.fillDate('liftBreathing_expectedEnd', answers.expectedEnd);
+    await this.pageHelper.fillDate('expectedEnd', answers.expectedEnd);
     await this.page.locator('#liftBreathing_reasonToLift').fill(answers.reasonToLift);
     await this.pageHelper.continueToNextPage();
 

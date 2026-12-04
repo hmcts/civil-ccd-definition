@@ -22,7 +22,7 @@ export class EnterBreathingSpace {
 
     await this.pageHelper.checkUntilChecked(this.page.locator(`#enterBreathing_type-${answers.type}`));
     await this.page.locator('#enterBreathing_reference').fill(answers.reference);
-    await this.pageHelper.fillDate('enterBreathing_start', answers.start);
+    await this.pageHelper.fillDate('start', answers.start);
     await this.pageHelper.continueToNextPage();
 
     // Check your answers

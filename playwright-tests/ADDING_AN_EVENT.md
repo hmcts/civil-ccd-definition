@@ -205,7 +205,7 @@ A UI class:
 
 Tips:
 
-- An element ID is the field ID, with `_` between the parts of a complex field (`applicantSolicitor1UserDetails_email`), `_Yes` or `_No` after a Yes/No field, `-<code>` after a radio list's field ID, and `-day`, `-month` and `-year` after a date's.
+- An element ID is the field ID, with `_` between the parts of a complex field (`applicantSolicitor1UserDetails_email`), `_Yes` or `_No` after a Yes/No field, `-<code>` after a radio list's field ID, and `-day`, `-month` and `-year` after a date's. A date inside a complex field or a collection is the exception: its inputs use only the date's own ID (`#start-day` for `enterBreathing`'s `start`, not `#enterBreathing_start-day`).
 - Radio buttons sometimes need clicking more than once before XUI registers them. Existing classes click until the radio is checked; reuse that approach.
 - Don't add fixed waits (`waitForTimeout`). Wait for the next page's heading or field instead. `pageHelper.continueToNextPage()` and `pageHelper.submitEvent()` already retry the clicks XUI sometimes drops.
 

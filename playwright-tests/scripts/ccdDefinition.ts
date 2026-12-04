@@ -132,7 +132,9 @@ function describeField(fieldType: string, parameter: string | undefined, element
       return { type, element: `#${elementId}-<code> (tick boxes)`, values };
     case 'Date':
     case 'DateTime':
-      return { type, element: `#${elementId}-day, -month, -year` };
+      // CCD gives a date's inputs only the date field's own ID, even inside a complex field or a collection
+      // (#start-day, not #enterBreathing_start-day)
+      return { type, element: `#${depth > 0 ? elementId.split('_').pop() : elementId}-day, -month, -year` };
     case 'Label':
       return { type };
     case 'Collection':
