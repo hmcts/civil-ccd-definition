@@ -3,7 +3,7 @@ import ClaimTrack from '../../../constants/cases/claim-track';
 
 test.describe(
   '1v1 unspec settle claim confirm paid in full after notify claim details',
-  { tag: ['@civil-ccd-pr', '@ui-settle-claim'] },
+  { tag: ['@ui-settle-claim'] },
   () => {
     test('1v1 unspec - settle claim - confirm paid in full - after notify claim details', async ({
       ClaimantSolicitorApiSteps,
