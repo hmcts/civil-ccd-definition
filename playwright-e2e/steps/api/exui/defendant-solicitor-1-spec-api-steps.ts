@@ -1,5 +1,5 @@
 import BaseApi from '../../../base/base-api';
-import { defendantSolicitor1User } from '../../../config/users/exui-users';
+import { defendantSolicitor1User, defendantSolicitor2User } from '../../../config/users/exui-users';
 import ccdEvents from '../../../constants/ccd-events/ccd-events/ccd-events';
 import ClaimantDefendantSolicitorDataBuilderFactory from '../../../data-builders/exui/claimant-defendant-solicitor/claimant-defendant-solicitor-data-builder-factory';
 import { AllMethodsStep } from '../../../decorators/test-steps';
@@ -18,6 +18,7 @@ import TestData from '../../../models/test-utils/test-data';
 import RequestsFactory from '../../../requests/requests-factory';
 import ClaimantDefendantSolicitorSchemaBuilderFactory from '../../../schema-builders/exui/claimant-defendant-solicitor/claimant-defendant-solicitor-schema-builder-factory';
 import partys from '../../../constants/users/partys';
+import { Party } from '../../../models/users/partys';
 
 @AllMethodsStep()
 export default class DefendantSolicitor1SpecApiSteps extends BaseApi {
@@ -75,7 +76,25 @@ export default class DefendantSolicitor1SpecApiSteps extends BaseApi {
     });
   }
 
-  async DefendantResponse(options: DefendantResponseSpecOptions = {}) {
+  async DefendantResponse(
+    options: DefendantResponseSpecOptions = {},
+    expectedState?: CaseState[] | CaseState,
+  ) {
+    await this.submitDefendantResponse(partys.DEFENDANT_SOLICITOR_1, options, expectedState);
+  }
+
+  async DefendantResponseForDefendant2(
+    options: DefendantResponseSpecOptions = {},
+    expectedState?: CaseState[] | CaseState,
+  ) {
+    await this.submitDefendantResponse(partys.DEFENDANT_SOLICITOR_2, options, expectedState);
+  }
+
+  private async submitDefendantResponse(
+    defendantSolicitorParty: Party,
+    options: DefendantResponseSpecOptions,
+    expectedStateOverride?: CaseState[] | CaseState,
+  ) {
     const responseOptions: DefendantResponseSpecOptions = {
       claimTrack: ClaimTrack.SMALL_CLAIM,
       claimType: ClaimType.ONE_VS_ONE,
@@ -84,15 +103,15 @@ export default class DefendantSolicitor1SpecApiSteps extends BaseApi {
       paymentType: PaymentTypeSpec.IMMEDIATELY,
       defenceAdmittedPartRoute: DefenceAdmittedPartRouteSpec.HAS_NOT_PAID,
       ...options,
-      defendantSolicitorParty: partys.DEFENDANT_SOLICITOR_1,
+      defendantSolicitorParty,
     };
 
-    const expectedState =
-      responseOptions.responseType === DefendantResponseSpecType.FULL_DEFENCE
+    const expectedState = expectedStateOverride ??
+      (responseOptions.responseType === DefendantResponseSpecType.FULL_DEFENCE
         ? [CaseState.AWAITING_APPLICANT_INTENTION, CaseState.AWAITING_RESPONDENT_ACKNOWLEDGEMENT]
         : responseOptions.responseType === DefendantResponseSpecType.COUNTER_CLAIM
           ? CaseState.PROCEEDS_IN_HERITAGE_SYSTEM
-          : CaseState.AWAITING_APPLICANT_INTENTION;
+          : CaseState.AWAITING_APPLICANT_INTENTION);
 
     await this.setupApiStep(defendantSolicitor1User);
     const caseDataBeforeSubmission = structuredClone(this.ccdCaseData);
@@ -225,6 +244,22 @@ export default class DefendantSolicitor1SpecApiSteps extends BaseApi {
       const { noticeOfChangeSchemaBuilder } = this.claimantDefendantSolicitorSchemaBuilderFactory;
       const noticeOfChangeSchema =
         await noticeOfChangeSchemaBuilder.buildDefendant1(caseDataBeforeSubmission);
+      ZodHelper.safeParse(noticeOfChangeSchema, this.ccdCaseData);
+    });
+  }
+
+  async NoticeOfChangeD2() {
+    await this.setupApiStep(defendantSolicitor1User);
+    const caseDataBeforeSubmission = structuredClone(this.ccdCaseData);
+
+    const { noticeOfChangeDataBuilder } = this.claimantDefendantSolicitorDataBuilderFactory;
+    const noticeOfChangeAnswers = await noticeOfChangeDataBuilder.buildDefendant2();
+    await super.submitNocEvent(defendantSolicitor1User, defendantSolicitor2User, noticeOfChangeAnswers);
+
+    await this.runZodValidation(async () => {
+      const { noticeOfChangeSchemaBuilder } = this.claimantDefendantSolicitorSchemaBuilderFactory;
+      const noticeOfChangeSchema =
+        await noticeOfChangeSchemaBuilder.buildDefendant2(caseDataBeforeSubmission);
       ZodHelper.safeParse(noticeOfChangeSchema, this.ccdCaseData);
     });
   }
