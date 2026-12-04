@@ -687,10 +687,10 @@ module.exports = function () {
       await this.takeScreenshot();
       },
 
-    async caseProceedsInCaseman() {
+    async caseProceedsInCaseman(caseNumber = caseId) {
       eventName = events.CASE_PROCEEDS_IN_CASEMAN.name;
       await this.triggerStepsWithScreenshot([
-        () => caseViewPage.startEvent(events.CASE_PROCEEDS_IN_CASEMAN, caseId),
+        () => caseViewPage.startEvent(events.CASE_PROCEEDS_IN_CASEMAN, caseNumber),
         () => caseProceedsInCasemanPage.enterTransferDate(),
         () => this.waitForSelector(SUMMARY_TAB, 30),
       ]);
