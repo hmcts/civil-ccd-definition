@@ -1,5 +1,5 @@
 import BaseApi from '../../../base/base-api';
-import { defendantSolicitor1User, defendantSolicitor2User } from '../../../config/users/exui-users';
+import { defendantSolicitor2User } from '../../../config/users/exui-users';
 import ccdEvents from '../../../constants/ccd-events/ccd-events/ccd-events';
 import { AllMethodsStep } from '../../../decorators/test-steps';
 import CaseRole from '../../../constants/cases/case-role';
@@ -202,7 +202,7 @@ export default class DefendantSolicitor2SpecApiSteps extends BaseApi {
 
     const { noticeOfChangeDataBuilder } = this.claimantDefendantSolicitorDataBuilderFactory;
     const noticeOfChangeAnswers = await noticeOfChangeDataBuilder.buildDefendant1();
-    await super.submitNocEvent(defendantSolicitor2User, defendantSolicitor1User, noticeOfChangeAnswers);
+    await super.submitNocEvent(defendantSolicitor2User, undefined, noticeOfChangeAnswers);
 
     await this.runZodValidation(async () => {
       const { noticeOfChangeSchemaBuilder } = this.claimantDefendantSolicitorSchemaBuilderFactory;
