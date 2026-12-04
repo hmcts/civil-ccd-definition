@@ -3,7 +3,7 @@ import ClaimTrack from '../../../constants/cases/claim-track';
 
 test.describe(
   '1v1 unspec settle claim after notify claim api journey',
-  { tag: ['@civil-service-pr', '@api-settle-claim'] },
+  { tag: ['@api-settle-claim'] },
   async () => {
     test('1v1 unspec settle claim after notify claim', async ({
       ClaimantSolicitorApiSteps,
