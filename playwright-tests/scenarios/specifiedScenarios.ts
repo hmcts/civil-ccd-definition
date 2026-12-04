@@ -105,6 +105,47 @@ const scenarios: Scenario[] = [
     },
   },
 
+  // Breathing space, which replaces playwright-e2e's breathing space tests. Entering and lifting it does not change the
+  // claim's state. Only on PRs for now: its access rules are in -nonprod definition files, which AAT (master and
+  // nightly) leaves out, as prod does, until breathing space is released. A CTSC admin puts the claim into a standard breathing space as soon as it is issued, and lifts it
+  // from a week today, so it stays active. The run stops there.
+  {
+    name: 'SPEC_1v1_FAST_BREATHING_SPACE_CTSC',
+    tags: [PR],
+    env: {
+      ...company1v1,
+      API_UNTIL: 'AWAITING_RESPONDENT_ACKNOWLEDGEMENT',
+      BREATHING_SPACE: 'STANDARD',
+      BREATHING_SPACE_BY: 'CTSC_ADMIN',
+      BREATHING_SPACE_AFTER: 'CREATE_CLAIM',
+      BREATHING_SPACE_LIFT: 'FUTURE',
+      STOP_AFTER_TEST: 'BREATHING_SPACE',
+    },
+  },
+  // The claimant's solicitor puts the claim into a mental health crisis moratorium once the defendant has responded,
+  // and lifts it today. The journey then runs to the final order.
+  {
+    name: 'SPEC_1v1_FAST_BREATHING_SPACE',
+    tags: [PR],
+    env: { ...company1v1, API_UNTIL: 'AWAITING_APPLICANT_INTENTION', BREATHING_SPACE: 'MENTAL_HEALTH' },
+  },
+  // Both defendants have a breathing space, one after the other, once the legal adviser's small claims order has moved
+  // the claim to CASE_PROGRESSION: a standard one, lifted today, then a mental health crisis moratorium, lifted from a
+  // week today. The run stops there.
+  {
+    name: 'SPEC_1v2SS_SMALL_BREATHING_SPACE',
+    tags: [PR],
+    env: {
+      ...company1v2SS,
+      TRACK: 'SMALL_CLAIM',
+      API_UNTIL: 'CASE_PROGRESSION',
+      BREATHING_SPACE: 'BOTH',
+      BREATHING_SPACE_AFTER: 'CREATE_SDO',
+      BREATHING_SPACE_LIFT: 'FUTURE',
+      STOP_AFTER_TEST: 'BREATHING_SPACE',
+    },
+  },
+
   // General applications. Each run stops once the application has been decided.
   // The claimant's solicitor applies to stay the claim, with notice, both defendants' solicitors respond and the judge
   // approves it

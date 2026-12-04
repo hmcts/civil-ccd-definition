@@ -24,6 +24,7 @@ import { ReconsiderationDecision, RequestForReconsiderationBy } from '../../enum
 import { SetAsideJudgment } from '../../enums/judgmentsOnline.ts';
 import { GaDecision, generalApplicationTypes } from './steps/generalApplicationSteps.ts';
 import { refundOutcomes } from './steps/refundSteps.ts';
+import { BreathingSpace, BreathingSpaceBy, BreathingSpaceLift } from '../../enums/breathingSpace.ts';
 import { eventDefinitions } from './eventFiles.ts';
 
 // Every setting a scenario can give the journeys, in one place: the values it takes, its default and what it does in
@@ -678,6 +679,38 @@ export const settings = {
       UNSPECIFIED: 'The step the refund follows.',
     },
   },
+  BREATHING_SPACE: {
+    values: Object.values(BreathingSpace),
+    notes: {
+      SPECIFIED: 'Optional steps: the claim enters breathing space (a standard breathing space or a mental health crisis moratorium) with "Enter Breathing Space", and it is lifted with "Lift Breathing Space". BOTH enters a standard one, lifts it today, then enters a mental health one and lifts that; it needs two defendants, as civil-service allows one breathing space for each. The claim\'s state does not change. Cannot be used with DEFAULT_JUDGMENT=Yes. Has an API version.',
+      UNSPECIFIED: 'Optional steps: the claim enters breathing space (a standard breathing space or a mental health crisis moratorium) with "Enter Breathing Space", and it is lifted with "Lift Breathing Space". BOTH enters a standard one, lifts it today, then enters a mental health one and lifts that; it needs two defendants, as civil-service allows one breathing space for each. The claim\'s state does not change. Cannot be used with DEFAULT_JUDGMENT=Yes. Has an API version.',
+    },
+  },
+  BREATHING_SPACE_LIFT: {
+    values: Object.values(BreathingSpaceLift),
+    default: BreathingSpaceLift.TODAY,
+    notes: {
+      SPECIFIED: 'When the (last) breathing space is lifted. TODAY lifts it straight away. FUTURE gives an end a week from today, which leaves it active with the lift pending, so the rest of the journey runs in breathing space.',
+      UNSPECIFIED: 'When the (last) breathing space is lifted. TODAY lifts it straight away. FUTURE gives an end a week from today, which leaves it active with the lift pending, so the rest of the journey runs in breathing space.',
+    },
+  },
+  BREATHING_SPACE_BY: {
+    values: Object.values(BreathingSpaceBy),
+    default: BreathingSpaceBy.CLAIMANT_SOLICITOR,
+    notes: {
+      SPECIFIED: 'Who enters and lifts the breathing space: the claimant\'s solicitor, or a CTSC admin.',
+      UNSPECIFIED: 'Who enters and lifts the breathing space: the claimant\'s solicitor, or a CTSC admin.',
+    },
+  },
+  BREATHING_SPACE_AFTER: {
+    // Checked against the journey's steps, and the claim's state when it runs
+    valuesText: 'A step name',
+    default: 'RESPOND_TO_CLAIM_DEFENDANT1',
+    notes: {
+      SPECIFIED: 'The step the breathing space follows. It must leave the claim in a state "Enter Breathing Space" is offered in: AWAITING_RESPONDENT_ACKNOWLEDGEMENT, AWAITING_APPLICANT_INTENTION, IN_MEDIATION, or from CASE_PROGRESSION on (not JUDICIAL_REFERRAL).',
+      UNSPECIFIED: 'The step the breathing space follows. It must leave the claim in a state "Enter Breathing Space" is offered in: AWAITING_RESPONDENT_ACKNOWLEDGEMENT (from NOTIFY_CLAIM_DETAILS on), AWAITING_APPLICANT_INTENTION, or from CASE_PROGRESSION on (not JUDICIAL_REFERRAL).',
+    },
+  },
   SETTLE_CLAIM: {
     values: Object.values(SettleClaim),
     notes: {
@@ -770,6 +803,16 @@ export const settingRules: SettingRule[] = [
   notWithDefaultJudgment(bothJourneys, 'CASE_FLAGS', 'CASE_FLAGS'),
   notWithDefaultJudgment(bothJourneys, 'MANAGE_CONTACT_INFORMATION', 'MANAGE_CONTACT_INFORMATION'),
   notWithDefaultJudgment(bothJourneys, 'ADD_UNAVAILABLE_DATES', 'ADD_UNAVAILABLE_DATES=Yes'),
+  notWithDefaultJudgment(bothJourneys, 'BREATHING_SPACE', 'BREATHING_SPACE',
+    'civil-service does not allow default judgment while the claim is in breathing space, and the default BREATHING_SPACE_AFTER step is replaced by it'),
+
+  // Breathing space: civil-service allows one for each defendant
+  {
+    journeys: bothJourneys,
+    problem: (s) => (s.get('BREATHING_SPACE') === BreathingSpace.BOTH && !s.get('CLAIM_TYPE')?.startsWith('1v2')
+      ? `BREATHING_SPACE=BOTH needs a claim with two defendants (CLAIM_TYPE 1v2...), not ${s.get('CLAIM_TYPE')}: civil-service allows one breathing space for each defendant`
+      : undefined),
+  },
   {
     // Notifying only one defendant takes the claim offline before the defendants could respond
     journeys: ['UNSPECIFIED'],

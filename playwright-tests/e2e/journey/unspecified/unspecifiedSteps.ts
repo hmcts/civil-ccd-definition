@@ -36,6 +36,7 @@ import { withEvents } from '../eventSteps.ts';
 import { withGeneralApplication } from '../steps/generalApplicationSteps.ts';
 import { withQueryManagement } from '../steps/queryManagementSteps.ts';
 import { withRefund } from '../steps/refundSteps.ts';
+import { withBreathingSpace } from '../steps/breathingSpaceSteps.ts';
 import { addUnavailableDatesSteps } from '../steps/addUnavailableDatesSteps.ts';
 import { notSuitableSdoSteps, withNotSuitableSdo } from '../steps/notSuitableSdoSteps.ts';
 import { withDisputeResolutionHearing } from '../steps/disputeResolutionHearing.ts';
@@ -46,11 +47,12 @@ import { unspecifiedConfig, UnspecifiedConfig } from './unspecifiedConfig.ts';
 // The steps of the unspecified journey, from creating the claim to the final order, in the order they run. Each step
 // that does not apply to the journey's claim (see skipIf) is skipped. The notices of change (NOTICE_OF_CHANGE) are
 // added after the NOTICE_OF_CHANGE_AFTER step (see noticeOfChangeSteps.ts), and a general application (GENERAL_APPLICATION)
-// after the GENERAL_APPLICATION_AFTER step (see generalApplicationSteps.ts), and the queries (QUERY_MANAGEMENT) after
-// the QUERY_MANAGEMENT_AFTER step (see queryManagementSteps.ts).
+// after the GENERAL_APPLICATION_AFTER step (see generalApplicationSteps.ts), the queries (QUERY_MANAGEMENT) after the
+// QUERY_MANAGEMENT_AFTER step (see queryManagementSteps.ts), a refund (REFUND) after the REFUND_AFTER step (see
+// refundSteps.ts), and breathing space (BREATHING_SPACE) after the BREATHING_SPACE_AFTER step (see breathingSpaceSteps.ts).
 export function unspecifiedSteps(c: UnspecifiedConfig, ctx: JourneyContext): JourneyStep[] {
   const stepsFor = (config: UnspecifiedConfig) =>
-    withRefund(config, ctx, withQueryManagement(config, ctx, withGeneralApplication(config, ctx, journeySteps(config, ctx))));
+    withBreathingSpace(config, ctx, withRefund(config, ctx, withQueryManagement(config, ctx, withGeneralApplication(config, ctx, journeySteps(config, ctx)))));
   return withNoticeOfChange(c, ctx, stepsFor(c), (claimType) =>
     stepsFor(unspecifiedConfig({ ...c.scenarioEnv, CLAIM_TYPE: claimType, NOTICE_OF_CHANGE: undefined })));
 }

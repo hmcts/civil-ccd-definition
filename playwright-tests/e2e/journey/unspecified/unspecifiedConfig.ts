@@ -238,6 +238,14 @@ export function unspecifiedConfig(scenarioEnv: Record<string, string | undefined
     // REFUND_AFTER step (default CREATE_CLAIM). See refundSteps.ts.
     refundSetting: read.get('REFUND'),
     refundAfter: read.get('REFUND_AFTER'),
+    // Breathing space (BREATHING_SPACE: STANDARD, MENTAL_HEALTH or BOTH), entered and lifted after the
+    // BREATHING_SPACE_AFTER step (default RESPOND_TO_CLAIM_DEFENDANT1) by BREATHING_SPACE_BY (default the claimant's
+    // solicitor), with the last lift today or a week from today (BREATHING_SPACE_LIFT, default TODAY). See
+    // breathingSpaceSteps.ts.
+    breathingSpace: read.get('BREATHING_SPACE'),
+    breathingSpaceLift: read.get('BREATHING_SPACE_LIFT'),
+    breathingSpaceBy: read.get('BREATHING_SPACE_BY'),
+    breathingSpaceAfter: read.get('BREATHING_SPACE_AFTER'),
     defendantSolicitorAssignedAfter: { 1: 'ACKNOWLEDGE_CLAIM_DEFENDANT1', 2: 'ACKNOWLEDGE_CLAIM_DEFENDANT2' } as Record<1 | 2, string>,
     defendantsToNotifyClaim,
     defendantsToNotifyClaimDetails,

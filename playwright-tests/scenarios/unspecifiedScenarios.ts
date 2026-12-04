@@ -347,6 +347,53 @@ const scenarios: Scenario[] = [
     },
   },
 
+  // Breathing space, which replaces playwright-e2e's breathing space tests. Entering and lifting it does not change the
+  // claim's state. Only on PRs for now: its access rules are in -nonprod definition files, which AAT (master and
+  // nightly) leaves out, as prod does, until breathing space is released. The claimant's solicitor puts the claim into a mental health crisis moratorium as soon as the
+  // defendant has been notified, and lifts it from a week today, so it stays active. The run stops there.
+  {
+    name: 'UNSPEC_1v1_FAST_BREATHING_SPACE',
+    tags: [PR],
+    env: {
+      ...individual1v1,
+      API_UNTIL: 'AWAITING_RESPONDENT_ACKNOWLEDGEMENT',
+      BREATHING_SPACE: 'MENTAL_HEALTH',
+      BREATHING_SPACE_AFTER: 'NOTIFY_CLAIM_DETAILS',
+      BREATHING_SPACE_LIFT: 'FUTURE',
+      STOP_AFTER_TEST: 'BREATHING_SPACE',
+    },
+  },
+  // A CTSC admin puts the claim into a standard breathing space once the judge's order has moved it to
+  // CASE_PROGRESSION, and lifts it from a week today. The rest of the journey, to the final order, runs in breathing
+  // space.
+  {
+    name: 'UNSPEC_1v1_FAST_BREATHING_SPACE_CTSC',
+    tags: [PR],
+    env: {
+      ...individual1v1,
+      API_UNTIL: 'CASE_PROGRESSION',
+      BREATHING_SPACE: 'STANDARD',
+      BREATHING_SPACE_BY: 'CTSC_ADMIN',
+      BREATHING_SPACE_AFTER: 'CREATE_SDO',
+      BREATHING_SPACE_LIFT: 'FUTURE',
+    },
+  },
+  // Both defendants have a breathing space, one after the other, once Defendant 1 has responded: a standard one, lifted,
+  // then a mental health crisis moratorium, lifted too. The run stops there.
+  {
+    name: 'UNSPEC_1v2DS_FAST_BREATHING_SPACE',
+    tags: [PR],
+    env: {
+      CLAIM_TYPE: '1v2DS',
+      CLAIMANT_TYPE: 'INDIVIDUAL',
+      DEFENDANT_TYPE: 'ORGANISATION',
+      ...roadAccident,
+      API_UNTIL: 'AWAITING_RESPONDENT_ACKNOWLEDGEMENT',
+      BREATHING_SPACE: 'BOTH',
+      STOP_AFTER_TEST: 'BREATHING_SPACE',
+    },
+  },
+
   // General applications. Each run stops once the application has been decided.
   // The claimant's solicitor applies to stay the claim, with notice, the defendant's solicitor responds and the judge
   // lists it for a hearing, which court staff schedule, then makes a free form order

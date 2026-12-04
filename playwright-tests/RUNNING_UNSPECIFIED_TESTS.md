@@ -137,6 +137,7 @@ Steps, in the order they run:
 - ADD_DEFENDANT_LITIGATION_FRIEND_DEFENDANT1, ADD_DEFENDANT_LITIGATION_FRIEND_DEFENDANT2 (optional)
 - INFORM_AGREED_EXTENSION_DEFENDANT1, INFORM_AGREED_EXTENSION_DEFENDANT2 (optional)
 - RESPOND_TO_CLAIM_DEFENDANT1, RESPOND_TO_CLAIM_DEFENDANT2
+- BREATHING_SPACE (group: ENTER_BREATHING_SPACE, LIFT_BREATHING_SPACE, ENTER_BREATHING_SPACE_2, LIFT_BREATHING_SPACE_2, optional; after RESPOND_TO_CLAIM_DEFENDANT1 by default, or after the BREATHING_SPACE_AFTER step)
 - RESPOND_TO_DEFENCE
 - QUERY_MANAGEMENT (group: QUERY_RAISE_, QUERY_RESPOND_, QUERY_FOLLOW_UP_ and QUERY_RESPOND_FOLLOW_UP_ for each party, optional; here by default, or after the QUERY_MANAGEMENT_AFTER step)
 - GENERAL_APPLICATION (group: GA_MAKE_APPLICATION, GA_PAY_FEE, GA_SEND_TO_OTHER_PARTY_LEGAL_ADVISER, GA_SEND_TO_OTHER_PARTY_JUDGE, GA_PAY_ADDITIONAL_FEE, GA_RESPOND_CLAIMANT, GA_RESPOND_DEFENDANT1, GA_RESPOND_DEFENDANT2, GA_REFER_TO_JUDGE, GA_DECISION_LEGAL_ADVISER, GA_DECISION_JUDGE, GA_APPROVE_CONSENT_ORDER_NBC_ADMIN, GA_APPROVE_CONSENT_ORDER_HEARING_CENTRE_ADMIN, GA_RESPOND_TO_JUDGE_ADDITIONAL_INFO, GA_SCHEDULE_HEARING_NBC_ADMIN, GA_SCHEDULE_HEARING_HEARING_CENTRE_ADMIN, optional; here by default, or after the GENERAL_APPLICATION_AFTER step)
@@ -380,6 +381,30 @@ ENV=aat API_UNTIL=CASE_ISSUED REFUND=RETURN STOP_AFTER_TEST=REFUND npx playwrigh
 
 A REFUND value other than APPROVE, REJECT or RETURN, or a REFUND_AFTER step that does not exist or closes the claim, fails the run before the first test.
 
+### Breathing space
+
+A claimant's solicitor (or court staff) tells the court that a defendant is in breathing space: a standard breathing space, or a mental health crisis moratorium, under the debt respite scheme. While it lasts the claim cannot go to default judgment. There is one breathing space for each defendant: the first is saved as Defendant 1's and the second as Defendant 2's. The events are "Enter Breathing Space" and "Lift Breathing Space" (ENTER_BREATHING_SPACE_SPEC and LIFT_BREATHING_SPACE_SPEC, used for both journeys despite their names). Neither changes the claim's state. Breathing space is not on AAT yet: its access rules are in -nonprod definition files, which AAT leaves out as prod does, so these steps only run on a preview, demo or ITHC, and their scenarios are in the PR set only.
+
+- ENTER_BREATHING_SPACE: the claim enters the breathing space in BREATHING_SPACE (STANDARD or MENTAL_HEALTH), with a reference and a start date a week ago (it must be today or before). The test checks the claim is in breathing space and the breathing space was saved for the defendant.
+- LIFT_BREATHING_SPACE: the breathing space is lifted, with a reason and an end date. civil-service fills in an expected end as the event starts, which the test replaces. With BREATHING_SPACE_LIFT=TODAY (the default) it ends today, which lifts it straight away. With FUTURE it ends a week from today: civil-service keeps it active with the lift pending, and its scheduler lifts it on that date (APPLY_PENDING_BREATHING_SPACE_LIFT), so the rest of the journey runs in breathing space. The test checks which.
+- ENTER_BREATHING_SPACE_2, LIFT_BREATHING_SPACE_2 (BREATHING_SPACE=BOTH): with two defendants, after a standard breathing space is lifted (always today, as a claim cannot enter a second while one is active), the claim enters a mental health crisis moratorium, which is lifted as BREATHING_SPACE_LIFT says.
+
+The claimant's solicitor does them, or a CTSC admin with BREATHING_SPACE_BY=CTSC_ADMIN (court staff have caseworker-civil-admin, which can use both events). Each has an API version.
+
+They come after RESPOND_TO_CLAIM_DEFENDANT1, or after the step BREATHING_SPACE_AFTER names, and are skipped where that step is. That step must leave the claim in a state "Enter Breathing Space" is offered in: AWAITING_RESPONDENT_ACKNOWLEDGEMENT (from NOTIFY_CLAIM_DETAILS until every defendant has responded), AWAITING_APPLICANT_INTENTION, or CASE_PROGRESSION and later. It is not offered in JUDICIAL_REFERRAL, so not straight after RESPOND_TO_DEFENCE. The step fails straight away, listing those states, where the claim is in another.
+
+```bash
+ENV=aat API_UNTIL=AWAITING_RESPONDENT_ACKNOWLEDGEMENT BREATHING_SPACE=MENTAL_HEALTH BREATHING_SPACE_AFTER=NOTIFY_CLAIM_DETAILS BREATHING_SPACE_LIFT=FUTURE STOP_AFTER_TEST=BREATHING_SPACE npx playwright test playwright-tests/e2e/tests/UnspecifiedSS.test.ts --project chromium
+```
+
+Both defendants, by a CTSC admin:
+
+```bash
+ENV=aat CLAIM_TYPE=1v2DS API_UNTIL=AWAITING_APPLICANT_INTENTION BREATHING_SPACE=BOTH BREATHING_SPACE_BY=CTSC_ADMIN BREATHING_SPACE_AFTER=RESPOND_TO_CLAIM_DEFENDANT2 STOP_AFTER_TEST=BREATHING_SPACE npx playwright test playwright-tests/e2e/tests/UnspecifiedSS.test.ts --project chromium
+```
+
+BREATHING_SPACE=BOTH with one defendant, BREATHING_SPACE with DEFAULT_JUDGMENT=Yes, or a BREATHING_SPACE_AFTER step that does not exist or closes the claim, fails the run before the first test.
+
 ### General applications
 
 A solicitor makes a general application on the claim ("Make an application"), and pays its fee. civil-service makes the application a case of its own (case type GENERALAPPLICATION), which the test opens at /cases/case-details/CIVIL/GENERALAPPLICATION/<application id>. The claim's state does not change: every step checks the claim is still in the state it was in before the application.
@@ -476,7 +501,7 @@ The pipeline sets are picked by tag, each run by a project of the same name (wit
 | Tag and project | Runs | Scenarios |
 | --- | --- | --- |
 | spec-smoke | The smoke test, before the PR and master sets | SPEC_1v1_SMOKE: a 1v1 claim, stopped once issued |
-| unspec-pr, spec-pr | On every PR, against its preview | 4 unspecified and 4 specified, including default judgment and a general application |
+| unspec-pr, spec-pr | On every PR, against its preview | 8 unspecified and 8 specified, including default judgment, a general application and breathing space (which is not on AAT) |
 | unspec-master, spec-master | On master, against AAT | The PR sets plus 1v2SS and the specified LIP claims (fast, and small to mediation) |
 | unspec-nightly, spec-nightly | Each weekday at 08:00 (Jenkinsfile_nightly), against AAT | Every scenario except the smoke test |
 
@@ -567,6 +592,10 @@ Defaults apply when a parameter is not set. Every on/off parameter takes Yes or 
 | `QUERY_MANAGEMENT_FOLLOW_UP` | Yes, No | No | Each solicitor asks a follow-up question once CTSC has answered, which CTSC answers too. |
 | `REFUND` | APPROVE, REJECT, RETURN | None | Optional steps: the claim fee is paid again and the claimant's solicitor asks for it back; the approver approves, rejects, or returns it to be changed and sent again before approving it (see section 7). Always in the UI, apart from the second payment. |
 | `REFUND_AFTER` | A step name | CREATE_CLAIM | The step the refund follows. |
+| `BREATHING_SPACE` | STANDARD, MENTAL_HEALTH, BOTH | None | Optional steps: the claim enters breathing space (a standard breathing space or a mental health crisis moratorium) with "Enter Breathing Space", and it is lifted with "Lift Breathing Space". BOTH enters a standard one, lifts it today, then enters a mental health one and lifts that; it needs two defendants, as civil-service allows one breathing space for each. The claim's state does not change. Cannot be used with DEFAULT_JUDGMENT=Yes. Has an API version. |
+| `BREATHING_SPACE_LIFT` | TODAY, FUTURE | TODAY | When the (last) breathing space is lifted. TODAY lifts it straight away. FUTURE gives an end a week from today, which leaves it active with the lift pending, so the rest of the journey runs in breathing space. |
+| `BREATHING_SPACE_BY` | CLAIMANT_SOLICITOR, CTSC_ADMIN | CLAIMANT_SOLICITOR | Who enters and lifts the breathing space: the claimant's solicitor, or a CTSC admin. |
+| `BREATHING_SPACE_AFTER` | A step name | RESPOND_TO_CLAIM_DEFENDANT1 | The step the breathing space follows. It must leave the claim in a state "Enter Breathing Space" is offered in: AWAITING_RESPONDENT_ACKNOWLEDGEMENT (from NOTIFY_CLAIM_DETAILS on), AWAITING_APPLICANT_INTENTION, or from CASE_PROGRESSION on (not JUDICIAL_REFERRAL). |
 | `SETTLE_CLAIM` | MARK_PAID_IN_FULL, JUDGE_ORDER, CONSENT_ORDER | None | Optional event, once the rest of the journey has run or where STOP_AT_STATE or STOP_AFTER_TEST stops it. MARK_PAID_IN_FULL: the claimant's solicitor marks the claim paid in full with "Settle this claim", which stays the case (CASE_STAYED); with two claimants it is for both. JUDGE_ORDER or CONSENT_ORDER: the hearing centre admin records with court staff's "Settle this claim" that the claim settled for that reason (CASE_SETTLED). Has an API version. |
 | `DISCONTINUE_CLAIM` | NO_PERMISSION_NEEDED, PERMISSION_GRANTED | None | Optional events, once the rest of the journey has run or where STOP_AT_STATE or STOP_AFTER_TEST stops it: the claimant's solicitor fully discontinues the claim with "Discontinue this claim", for every claimant and against every defendant. NO_PERMISSION_NEEDED: the court's permission is not needed, so the claim is discontinued (CASE_DISCONTINUED). PERMISSION_GRANTED: a judge gave permission today, and the hearing centre admin then validates the discontinuance, which discontinues the claim. Not offered once the final orders are issued or while the case is stayed. Has an API version. |
 | `CASE_PROCEEDS_IN_CASEMAN` | APPLICATION, JUDGEMENT_REQUEST, CASE_SETTLED, OTHER | None | Optional event, once the rest of the journey has run or where STOP_AT_STATE or STOP_AFTER_TEST stops it: the hearing centre admin takes the claim offline with "Case proceeds in Caseman", giving today as the date it was transferred to Caseman and this as the reason for proceeding on paper (OTHER adds a reason as text). civil-service moves the claim to PROCEEDS_IN_HERITAGE_SYSTEM. Skipped where the claim has already gone offline. Cannot be used with SETTLE_CLAIM or DISCONTINUE_CLAIM. Has an API version. |

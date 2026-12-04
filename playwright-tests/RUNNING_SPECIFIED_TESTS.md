@@ -37,6 +37,7 @@ Steps, in the order they run:
 - INFORM_AGREED_EXTENSION_DEFENDANT1, INFORM_AGREED_EXTENSION_DEFENDANT2 (optional): each defendant's solicitor tells the court about an agreed extension, which moves their response deadline back.
 - RESPOND_TO_CLAIM_DEFENDANT1, RESPOND_TO_CLAIM_DEFENDANT2: each defendant's solicitor responds with a full defence, a full or part admission, or a counterclaim.
 - DEFENDANT_RESPONSE_CUI: in a 1v1LIP small claim, the defendant, a litigant in person, defends all of the claim because they dispute it, with CARM's mediation questions. It is done the way the citizen service does it, through civil-service's citizen API, as civil-citizen-ui tests its own screens: a temporary citizen is made in IDAM, given the case as the defendant, submits the response and is deleted again. The claim waits for the claimant (AWAITING_APPLICANT_INTENTION). Only a full defence is covered (RESPONDENT1_RESPONSE=FULL_DEFENCE).
+- ENTER_BREATHING_SPACE, LIFT_BREATHING_SPACE (group BREATHING_SPACE, optional): the claim enters breathing space with "Enter Breathing Space" and it is lifted with "Lift Breathing Space", by the claimant's solicitor or a CTSC admin; with two defendants, BREATHING_SPACE=BOTH adds a second one (ENTER_BREATHING_SPACE_2, LIFT_BREATHING_SPACE_2). By default this comes after RESPOND_TO_CLAIM_DEFENDANT1, or after the step BREATHING_SPACE_AFTER names (see section 14). The claim's state does not change. It has an API version.
 - RESPOND_TO_DEFENCE: the claimant's solicitor responds to the defence or the admission. It runs whenever the claim is still online once every defendant has responded (AWAITING_APPLICANT_INTENTION).
 - QUERY_MANAGEMENT (group, optional): each solicitor in QUERY_MANAGEMENT raises a query from the case's "Raise a new query" screen and a CTSC admin answers it from their task, optionally with a follow-up question that CTSC answers too (see section 11). By default this comes after RESPOND_TO_DEFENCE, or after the step QUERY_MANAGEMENT_AFTER names. The claim's state does not change. It has an API version.
 - GENERAL_APPLICATION (group, optional): a solicitor makes a general application with the types in GENERAL_APPLICATION and pays its fee, the other side responds where it is made with notice, and a judge, legal adviser or court staff approves it (see section 12). Optionally a judge first sends an application made without notice to the other side, and the applicant pays the extra fee. By default this comes after RESPOND_TO_DEFENCE (and any queries), or after the step GENERAL_APPLICATION_AFTER names. The application is a case of its own, so the claim's state does not change. It has an API version.
@@ -59,7 +60,7 @@ Steps, in the order they run:
 - CONFIRM_TRIAL_ARRANGEMENTS (group: _CLAIMANT_SOLICITOR, _DEFENDANT1_SOLICITOR, _DEFENDANT2_SOLICITOR): each solicitor confirms with "Confirm trial arrangements" that the case is ready for trial, with no change to the hearing requirements (the second defendant's solicitor only for 1v2DS). A solicitor acting for two parties confirms for both. Like the trial ready check it is fast track only (XUI does not offer it on the intermediate or multi tracks), and it has to be done more than 3 weeks before the hearing. The claim stays in PREPARE_FOR_HEARING_CONDUCT_HEARING. It has an API version.
 - CREATE_TRIAL_BUNDLE: the trial bundle is created. civil-service's scheduler does this about 3 weeks before the hearing, for every track except intermediate and multi (small claims have bundles too), so the test asks civil-service to do it now, waits for the bundle to be stitched into one document and checks the claimant's solicitor sees it on the Bundles tab. The claim stays in PREPARE_FOR_HEARING_CONDUCT_HEARING.
 - MOVE_TO_DECISION_OUTCOME: once the hearing date has passed, civil-service's scheduler moves the claim to DECISION_OUTCOME to wait for the judge's decision, on every track. The hearing is weeks away, so the test runs the event itself.
-- MAKE_FINAL_ORDER: the judge makes the final order with "Make an order" (FINAL_ORDER, see section 15). On the small claims and fast tracks the judge writes a free form or an assisted order on the page. On the intermediate and multi tracks the judge keeps the claim on its track, picks a template (for the after-hearing template, giving today as the hearing date), and uploads the completed order (playwright-tests/documents/TEST_ORDER.docx). The test checks the order was added to the case and its notifications sent. The claim stays in DECISION_OUTCOME. It has an API version.
+- MAKE_FINAL_ORDER: the judge makes the final order with "Make an order" (FINAL_ORDER, see section 16). On the small claims and fast tracks the judge writes a free form or an assisted order on the page. On the intermediate and multi tracks the judge keeps the claim on its track, picks a template (for the after-hearing template, giving today as the hearing date), and uploads the completed order (playwright-tests/documents/TEST_ORDER.docx). The test checks the order was added to the case and its notifications sent. The claim stays in DECISION_OUTCOME. It has an API version.
 - CONFIRM_ORDER_REVIEW: the hearing centre admin reviews the order with "Confirm order review": no date a party must do something by, a final order, and nothing left to do. This closes the claim on any track, moving it to All_FINAL_ORDERS_ISSUED. It has an API version.
 - JUDGMENT_PAID_IN_FULL (optional): once a default judgment (DEFAULT_JUDGMENT=Yes) or a judgment by admission (a 1v1 claimant accepting the defendant's date or repayment plan) has left the claim in All_FINAL_ORDERS_ISSUED, the claimant's solicitor marks the judgment as paid in full with "Mark judgment as paid in full", paid today (JUDGMENT_PAID_IN_FULL=Yes). civil-service marks the judgment satisfied, or cancelled where it was paid within a month of the judgment. The claim stays in All_FINAL_ORDERS_ISSUED. It has an API version.
 - REFER_JUDGE_DEFENCE_RECEIVED (optional): after either judgment, the hearing centre admin refers the claim to a judge with "Refer to judge-defended claim", as a defence was received in time (REFER_JUDGE_DEFENCE_RECEIVED=Yes). civil-service changes nothing on the claim. It has an API version.
@@ -347,7 +348,15 @@ Refunds work as in the unspecified journey (see "Refunds" in section 7 of RUNNIN
 ENV=aat API_UNTIL=AWAITING_RESPONDENT_ACKNOWLEDGEMENT REFUND=APPROVE STOP_AFTER_TEST=REFUND npx playwright test playwright-tests/e2e/tests/SpecifiedSS.test.ts --project chromium
 ```
 
-## 14. Named scenarios
+## 14. Breathing space
+
+Breathing space works as in the unspecified journey (see "Breathing space" in section 7 of RUNNING_UNSPECIFIED_TESTS.md for the steps, the checks and the settings that fail the run). BREATHING_SPACE is STANDARD, MENTAL_HEALTH or BOTH (two defendants), BREATHING_SPACE_LIFT is TODAY or FUTURE, BREATHING_SPACE_BY is CLAIMANT_SOLICITOR or CTSC_ADMIN, and BREATHING_SPACE_AFTER moves it from after RESPOND_TO_CLAIM_DEFENDANT1. A specified claim can enter it as soon as it is issued (after CREATE_CLAIM), while it waits for the claimant (AWAITING_APPLICANT_INTENTION), in mediation (IN_MEDIATION), and from CASE_PROGRESSION on, but not in JUDICIAL_REFERRAL. Like the unspecified journey's, it only runs on a preview, demo or ITHC until breathing space is released to AAT.
+
+```bash
+ENV=aat API_UNTIL=AWAITING_RESPONDENT_ACKNOWLEDGEMENT BREATHING_SPACE=STANDARD BREATHING_SPACE_BY=CTSC_ADMIN BREATHING_SPACE_AFTER=CREATE_CLAIM BREATHING_SPACE_LIFT=FUTURE STOP_AFTER_TEST=BREATHING_SPACE npx playwright test playwright-tests/e2e/tests/SpecifiedSS.test.ts --project chromium
+```
+
+## 15. Named scenarios
 
 Run a named scenario from playwright-tests/scenarios/specifiedScenarios.ts, or use a test:SPEC_* script in package.json:
 
@@ -360,7 +369,7 @@ The pipeline sets are picked by tag, each run by a project of the same name (wit
 | Tag and project | Runs | Scenarios |
 | --- | --- | --- |
 | spec-smoke | The smoke test, before the PR and master sets | SPEC_1v1_SMOKE: a 1v1 claim, stopped once issued |
-| unspec-pr, spec-pr | On every PR, against its preview | 4 unspecified and 4 specified, including default judgment and a general application |
+| unspec-pr, spec-pr | On every PR, against its preview | 8 unspecified and 8 specified, including default judgment, a general application and breathing space (which is not on AAT) |
 | unspec-master, spec-master | On master, against AAT | The PR sets plus 1v2SS and the specified LIP claims (fast, and small to mediation) |
 | unspec-nightly, spec-nightly | Each weekday at 08:00 (Jenkinsfile_nightly), against AAT | Every scenario except the smoke test |
 
@@ -392,7 +401,7 @@ SPEC_1v1_LIP_SMALL_MEDIATION is a 1v1LIP small claim: the defendant, a litigant 
 
 SPEC_1v1_FAST_QUERY_MANAGEMENT has both solicitors raise a query about the hearing once the claimant has responded, with a follow-up question each, all answered by CTSC (yarn test:SPEC_1v1_FAST_QUERY_MANAGEMENT, section 11). SPEC_1v1_FAST_REFUND has a refund returned, changed and then approved straight after the claim is issued (yarn test:SPEC_1v1_FAST_REFUND, section 13).
 
-## 15. Claim parameters
+## 16. Claim parameters
 
 <!-- The claim parameters below are written from e2e/journey/settings.ts by yarn guides:generate: change them there, not here -->
 
@@ -458,6 +467,10 @@ Defaults apply when a parameter is not set. Every on/off parameter takes Yes or 
 | `QUERY_MANAGEMENT_FOLLOW_UP` | Yes, No | No | Each solicitor asks a follow-up question once CTSC has answered, which CTSC answers too. |
 | `REFUND` | APPROVE, REJECT, RETURN | None | Optional steps: a refund of a second payment of the claim fee, which the approver approves, rejects, or returns to be changed before approving it (section 13). Always in the UI, apart from the second payment. |
 | `REFUND_AFTER` | A step name | CREATE_CLAIM | The step the refund follows. |
+| `BREATHING_SPACE` | STANDARD, MENTAL_HEALTH, BOTH | None | Optional steps: the claim enters breathing space (a standard breathing space or a mental health crisis moratorium) with "Enter Breathing Space", and it is lifted with "Lift Breathing Space". BOTH enters a standard one, lifts it today, then enters a mental health one and lifts that; it needs two defendants, as civil-service allows one breathing space for each. The claim's state does not change. Cannot be used with DEFAULT_JUDGMENT=Yes. Has an API version. |
+| `BREATHING_SPACE_LIFT` | TODAY, FUTURE | TODAY | When the (last) breathing space is lifted. TODAY lifts it straight away. FUTURE gives an end a week from today, which leaves it active with the lift pending, so the rest of the journey runs in breathing space. |
+| `BREATHING_SPACE_BY` | CLAIMANT_SOLICITOR, CTSC_ADMIN | CLAIMANT_SOLICITOR | Who enters and lifts the breathing space: the claimant's solicitor, or a CTSC admin. |
+| `BREATHING_SPACE_AFTER` | A step name | RESPOND_TO_CLAIM_DEFENDANT1 | The step the breathing space follows. It must leave the claim in a state "Enter Breathing Space" is offered in: AWAITING_RESPONDENT_ACKNOWLEDGEMENT, AWAITING_APPLICANT_INTENTION, IN_MEDIATION, or from CASE_PROGRESSION on (not JUDICIAL_REFERRAL). |
 | `SETTLE_CLAIM` | MARK_PAID_IN_FULL, JUDGE_ORDER, CONSENT_ORDER | None | Optional step, once the rest of the journey has run or where it is stopped: the claimant's solicitor marks the claim paid in full with "Settle this claim", which stays the case (CASE_STAYED), or the hearing centre admin records it settled after a judge's order or a consent order (CASE_SETTLED). |
 | `DISCONTINUE_CLAIM` | NO_PERMISSION_NEEDED, PERMISSION_GRANTED | None | Optional steps, once the rest of the journey has run or where it is stopped: the claimant's solicitor fully discontinues the claim, without the court's permission (CASE_DISCONTINUED) or with a judge's permission, which the hearing centre admin then validates (CASE_DISCONTINUED). |
 | `CASE_PROCEEDS_IN_CASEMAN` | APPLICATION, JUDGEMENT_REQUEST, DEFENDANT_DOES_NOT_CONSENT, CASE_SETTLED, OTHER | None | Optional step, once the rest of the journey has run or where it is stopped: the hearing centre admin takes the claim offline with "Case proceeds in Caseman" for this reason (DEFENDANT_DOES_NOT_CONSENT: the defendant's solicitor does not consent to accept service through MyHMCTS), which moves it to PROCEEDS_IN_HERITAGE_SYSTEM. Cannot be used with SETTLE_CLAIM or DISCONTINUE_CLAIM. |
@@ -470,6 +483,6 @@ Defaults apply when a parameter is not set. Every on/off parameter takes Yes or 
 
 <!-- End of the claim parameters written from e2e/journey/settings.ts -->
 
-## 16. Run settings
+## 17. Run settings
 
 ENV, PREVIEW_SERVICE, PR_NUMBER, API_UNTIL, API_FROM, STOP_AT_STATE, STOP_AFTER_TEST, KEEP_CASE_ASSIGNMENTS, SCENARIOS, WORKERS, PREFLIGHT and AAC_API_URL work as described in section 11 of RUNNING_UNSPECIFIED_TESTS.md.

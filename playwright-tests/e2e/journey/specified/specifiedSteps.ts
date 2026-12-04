@@ -44,16 +44,18 @@ import { expectFlightDelayClaim, expectFlightDelayCourt } from '../steps/flightD
 import { countMediationDocuments } from '../../flows/events/shared_api_ui/uploadMediationDocumentsSpecs.ts';
 import NotSuitableSdo from '../../../enums/notSuitableSdo.ts';
 import { withRefund } from '../steps/refundSteps.ts';
+import { withBreathingSpace } from '../steps/breathingSpaceSteps.ts';
 import { specifiedConfig, SpecifiedConfig } from './specifiedConfig.ts';
 
 // The steps of the specified journey, in the order they run. Each step that does not apply to the journey's claim
 // (see skipIf) is skipped. The notices of change (NOTICE_OF_CHANGE) are added after the NOTICE_OF_CHANGE_AFTER step
 // (see noticeOfChangeSteps.ts), and a general application (GENERAL_APPLICATION) after the GENERAL_APPLICATION_AFTER step
-// (see generalApplicationSteps.ts), and the queries (QUERY_MANAGEMENT) after the QUERY_MANAGEMENT_AFTER step (see
-// queryManagementSteps.ts).
+// (see generalApplicationSteps.ts), the queries (QUERY_MANAGEMENT) after the QUERY_MANAGEMENT_AFTER step (see
+// queryManagementSteps.ts), a refund (REFUND) after the REFUND_AFTER step (see refundSteps.ts), and breathing space
+// (BREATHING_SPACE) after the BREATHING_SPACE_AFTER step (see breathingSpaceSteps.ts).
 export function specifiedSteps(c: SpecifiedConfig, ctx: JourneyContext): JourneyStep[] {
   const stepsFor = (config: SpecifiedConfig) =>
-    withRefund(config, ctx, withQueryManagement(config, ctx, withGeneralApplication(config, ctx, journeySteps(config, ctx))));
+    withBreathingSpace(config, ctx, withRefund(config, ctx, withQueryManagement(config, ctx, withGeneralApplication(config, ctx, journeySteps(config, ctx)))));
   return withNoticeOfChange(c, ctx, stepsFor(c), (claimType) =>
     stepsFor(specifiedConfig({ ...c.scenarioEnv, CLAIM_TYPE: claimType, NOTICE_OF_CHANGE: undefined })));
 }
@@ -212,8 +214,9 @@ function journeySteps(c: SpecifiedConfig, ctx: JourneyContext): JourneyStep[] {
     // records it through Judgments Online: where the judgment buffer applies the claim waits in JUDGMENT_REQUESTED for
     // the judgment to be issued (JUDGMENT_REQUESTED_SPEC), otherwise it is issued straight away and the claim moves to
     // All_FINAL_ORDERS_ISSUED (DEFAULT_JUDGEMENT_NON_DIVERGENT_SPEC). As in civil-service's DefaultJudgementSpecHandler,
-    // the buffer only applies when the judgment-buffer flag is on and Defendant 1 has no solicitor: the flag is on in
-    // previews and off on AAT, so a represented defendant's claim never waits.
+    // the buffer only applies when the judgment-buffer LaunchDarkly flag is on and Defendant 1 has no solicitor, so a
+    // represented defendant's claim never waits. The flag differs by environment (on in AAT and previews, off on demo
+    // in December 2026), so the step asks civil-service for it each time it runs.
     {
       name: 'DEFAULT_JUDGMENT',
       title: 'Claimant Solicitor requests default judgment.',
