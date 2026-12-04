@@ -120,10 +120,15 @@ export function generalApplicationTypesOf(c: GaClaim): string[] {
 }
 
 // The work allocation tasks for deciding an application, and who does them: civil-service's rules give an application
-// at the Civil National Business Centre of some types (such as a stay) to a legal adviser, and others to a judge
-const decisionTasks: Array<{ taskType: string; user: SessionUserKey; label: string }> = [
-  { taskType: 'LegalAdvisorDecideOnApplication', user: 'legalAdviser', label: 'Legal Adviser' },
-  { taskType: 'JudgeDecideOnApplication', user: 'judge', label: 'Judge' },
+// at the Civil National Business Centre of some types (such as a stay) to a legal adviser, and others to a judge.
+// Judges only see cases in their own region, so the judge is the one where the application is (atNationalBusinessCentre):
+// the region 2 judge while it is at the Civil National Business Centre, where civil-service puts an application made
+// before the claim's Standard Direction Order, and the region 1 judge once it has moved to the claim's hearing centre.
+// The legal adviser's roles have no region, so they decide it wherever it is (atNationalBusinessCentre undefined).
+const decisionTasks: Array<{ taskType: string; user: SessionUserKey; label: string; step: string; atNationalBusinessCentre?: boolean }> = [
+  { taskType: 'LegalAdvisorDecideOnApplication', user: 'legalAdviser', label: 'Legal Adviser', step: 'LEGAL_ADVISER' },
+  { taskType: 'JudgeDecideOnApplication', user: 'nbcJudge', label: 'National Business Centre Judge', step: 'JUDGE_NBC', atNationalBusinessCentre: true },
+  { taskType: 'JudgeDecideOnApplication', user: 'judge', label: 'Judge', step: 'JUDGE', atNationalBusinessCentre: false },
 ];
 
 // An application the other side agreed to is a consent order, and those of the types court staff can deal with (such
@@ -141,6 +146,9 @@ const consentOrderReviewers: Array<{ user: SessionUserKey; label: string; atNati
 function deciderOf(taskType: string | undefined): string {
   if (taskType === consentOrderTask) {
     return 'court staff';
+  }
+  if (taskType === 'JudgeDecideOnApplication') {
+    return 'a judge';
   }
   return decisionTasks.find((task) => task.taskType === taskType)?.label ?? 'no one';
 }
@@ -446,8 +454,17 @@ function generalApplicationSteps(c: GaClaim, ctx: JourneyContext, types: string[
     [GaDecision.LIST_FOR_HEARING]: 'lists the general application for a hearing',
   };
   let decided = false;
-  const decisionSteps: JourneyStep[] = decisionTasks.map(({ taskType, user, label: decider }) => ({
-    name: `GA_DECISION_${user === 'judge' ? 'JUDGE' : 'LEGAL_ADVISER'}`,
+  // A judge's step is for the judge of the region the application is in (see decisionTasks), so it is skipped where the
+  // application is somewhere else and the other judge's step does it. A legal adviser's step has no region.
+  const skipUnlessJudgeWhereApplicationIs = async (atNationalBusinessCentre: boolean | undefined) => {
+    if (atNationalBusinessCentre === undefined) {
+      return;
+    }
+    const atCnbc = (await ctx.testingEndpointHelper.getCaseData(ctx.gaCaseId)).isCcmccLocation === 'Yes';
+    test.skip(atCnbc !== atNationalBusinessCentre, `Skipping as the application is ${atCnbc ? 'at the Civil National Business Centre' : 'at a hearing centre'}, so another judge deals with it`);
+  };
+  const decisionSteps: JourneyStep[] = decisionTasks.map(({ taskType, user, label: decider, step, atNationalBusinessCentre }) => ({
+    name: `GA_DECISION_${step}`,
     group: 'GENERAL_APPLICATION',
     title: `${decider} ${decisionTitles[decision] ?? decisionTitles[GaDecision.APPROVE]}.`,
     user,
@@ -456,6 +473,7 @@ function generalApplicationSteps(c: GaClaim, ctx: JourneyContext, types: string[
       test.skip(referred && taskType === 'LegalAdvisorDecideOnApplication', 'Skipping as the legal adviser referred the application to a judge');
       const created = await findDecisionTask();
       test.skip(created !== taskType, `Skipping as work allocation gave the decision to ${deciderOf(created)} (${created})`);
+      await skipUnlessJudgeWhereApplicationIs(atNationalBusinessCentre);
       await ctx.runEvent(page, storageState, async () => {
         await ctx.pageHelper.gotoAndWaitForXui(ctx.gaCaseUrl());
         await new WaTaskHelper(page, CaseType.GENERAL_APPLICATION).assignTaskForEvent(ctx.gaCaseId, 'MAKE_DECISION', taskType);
@@ -536,8 +554,8 @@ function generalApplicationSteps(c: GaClaim, ctx: JourneyContext, types: string[
   // task is completed by the event in XUI; through the API it is completed as XUI would, or it would stay open beside
   // the task to decide the application once the other side has responded.
   const notSentReason = 'Skipping as the application is not sent to the other side (set GENERAL_APPLICATION_SEND_TO_OTHER_PARTY=Yes to)';
-  const sendSteps: JourneyStep[] = decisionTasks.map(({ taskType, user, label: decider }) => ({
-    name: `GA_SEND_TO_OTHER_PARTY_${user === 'judge' ? 'JUDGE' : 'LEGAL_ADVISER'}`,
+  const sendSteps: JourneyStep[] = decisionTasks.map(({ taskType, user, label: decider, step, atNationalBusinessCentre }) => ({
+    name: `GA_SEND_TO_OTHER_PARTY_${step}`,
     group: 'GENERAL_APPLICATION',
     title: `${decider} sends the general application made without notice to the other side.`,
     user,
@@ -548,6 +566,7 @@ function generalApplicationSteps(c: GaClaim, ctx: JourneyContext, types: string[
     run: async ({ page, storageState, user: stepUser }) => {
       const created = await findDecisionTask();
       test.skip(created !== taskType, `Skipping as work allocation gave the decision to ${deciderOf(created)} (${created})`);
+      await skipUnlessJudgeWhereApplicationIs(atNationalBusinessCentre);
       let taskId: string | undefined;
       await ctx.runEvent(page, storageState, async () => {
         await ctx.pageHelper.gotoAndWaitForXui(ctx.gaCaseUrl());
@@ -684,20 +703,22 @@ function generalApplicationSteps(c: GaClaim, ctx: JourneyContext, types: string[
 
   // With GENERAL_APPLICATION_ORDER, once the hearing is scheduled a judge makes the order ("Make an order",
   // GENERATE_DIRECTIONS_ORDER): a free form or an assisted order (see gaOrderSpecs.ts). Work allocation has no task for
-  // it, so the judge starts it from the application's next step list. civil-service issues the order and moves the
-  // application to ORDER_MADE.
+  // it, so the judge starts it from the application's next step list. As for the decision, it is the judge of the region
+  // the application is in (see decisionTasks). civil-service issues the order and moves the application to ORDER_MADE.
   const order = c.generalApplicationOrder as GaOrder | undefined;
-  const makeOrderStep: JourneyStep = {
-    name: 'GA_MAKE_ORDER',
+  const judges = decisionTasks.filter((task) => task.atNationalBusinessCentre !== undefined);
+  const makeOrderSteps: JourneyStep[] = judges.map(({ user: judge, label: decider, atNationalBusinessCentre }) => ({
+    name: atNationalBusinessCentre ? 'GA_MAKE_ORDER_NBC' : 'GA_MAKE_ORDER',
     group: 'GENERAL_APPLICATION',
-    title: `Judge makes ${order === GaOrder.ASSISTED_ORDER ? 'an assisted order' : 'a free form order'} on the general application after its hearing.`,
-    user: 'judge',
+    title: `${decider} makes ${order === GaOrder.ASSISTED_ORDER ? 'an assisted order' : 'a free form order'} on the general application after its hearing.`,
+    user: judge,
     skipIf: [
       ...(anchor.skipIf ?? []),
       [order === undefined, 'Skipping as no order is made after the hearing (set GENERAL_APPLICATION_ORDER=FREE_FORM_ORDER or ASSISTED_ORDER to run it)'],
     ],
     run: async ({ page, storageState, user }) => {
       test.skip(!decided, notDecidedReason);
+      await skipUnlessJudgeWhereApplicationIs(atNationalBusinessCentre);
       const answers = gaOrderAnswers();
       const ordersBefore = (await ctx.testingEndpointHelper.getCaseData(ctx.gaCaseId)).generalOrderDocument?.length ?? 0;
       await ctx.submitEvent(page, storageState, {
@@ -716,7 +737,7 @@ function generalApplicationSteps(c: GaClaim, ctx: JourneyContext, types: string[
       expect(saved.generalOrderDocument?.length ?? 0, 'The order was not added to the application\'s order documents').toBe(ordersBefore + 1);
       await claimStateUnchanged();
     },
-  };
+  }));
 
   // The application is made and paid for, sent to the other side and the extra fee paid where it is, the other side
   // responds, and then it is decided. The legal adviser's decision step comes first, so the referral goes before it.
@@ -724,6 +745,6 @@ function generalApplicationSteps(c: GaClaim, ctx: JourneyContext, types: string[
   const [makeStep, payStep, ...respondSteps] = steps;
   return [
     makeStep, payStep, ...sendSteps, payAdditionalFeeStep, ...respondSteps, referStep, ...decisionSteps, ...consentOrderSteps,
-    respondToMoreInfoStep, ...scheduleHearingSteps, makeOrderStep,
+    respondToMoreInfoStep, ...scheduleHearingSteps, ...makeOrderSteps,
   ];
 }

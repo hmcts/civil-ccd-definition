@@ -108,6 +108,17 @@ export const judgeCredentials = {
   password: process.env.JUDGE_PASSWORD || process.env.JUDGE_DEFAULT_PASSWORD,
 }
 
+// Region 2 judge, who decides a general application while it is at the Civil National Business Centre (Northampton,
+// region 2), where civil-service puts an application made before the claim's Standard Direction Order. The region 1
+// judge's roles only reach region 1 cases, so CCD refuses them such an application ("No case type found"). An
+// environment that sets JUDGE_USERNAME and JUDGE_PASSWORD (such as demo, whose judge has no region) uses that judge
+// for both.
+export const nbcJudgeCredentials = {
+  name: 'National Business Centre Judge',
+  username: process.env.JUDGE_USERNAME || 'judge_reg2@hmcts.net',
+  password: process.env.JUDGE_PASSWORD || process.env.JUDGE_DEFAULT_PASSWORD,
+};
+
 // Region 1 (London) hearing centre admin, who lists hearings at the Clerkenwell court the claims are issued at. Like the
 // judge, they see cases through their region's role assignment rather than being assigned to the case.
 export const hearingCentreAdminCredentials = {

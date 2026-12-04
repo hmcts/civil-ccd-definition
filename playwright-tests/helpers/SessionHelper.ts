@@ -7,6 +7,7 @@ import {
   respondent1SolicitorCredentials,
   respondent2SolicitorCredentials,
   judgeCredentials,
+  nbcJudgeCredentials,
   hearingCentreAdminCredentials,
   legalAdviserCredentials,
   nbcAdminCredentials,
@@ -36,6 +37,8 @@ export const sessionUsers = {
   respondent1Solicitor: { credentials: respondent1SolicitorCredentials, authFile: `${authDir}/Respondent1SolicitorUser.json` },
   respondent2Solicitor: { credentials: respondent2SolicitorCredentials, authFile: `${authDir}/Respondent2SolicitorUser.json` },
   judge: { credentials: judgeCredentials, authFile: `${authDir}/JudgeUser.json` },
+  // Decides general applications at the Civil National Business Centre (region 2)
+  nbcJudge: { credentials: nbcJudgeCredentials, authFile: `${authDir}/NbcJudgeUser.json` },
   hearingCentreAdmin: { credentials: hearingCentreAdminCredentials, authFile: `${authDir}/HearingCentreAdminUser.json` },
   legalAdviser: { credentials: legalAdviserCredentials, authFile: `${authDir}/LegalAdviserUser.json` },
   nbcAdmin: { credentials: nbcAdminCredentials, authFile: `${authDir}/NbcAdminUser.json` },

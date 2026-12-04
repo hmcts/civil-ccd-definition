@@ -397,7 +397,7 @@ What each part is for:
 | `id` | The CCD event ID. It is also the step's name and the setting that turns it on (`CHANGE_SOLICITOR_EMAIL=Yes`). | Yes |
 | `title` | The test's title in the report. | Yes |
 | `description` | What it does, as the RUNNING guides say in their claim parameters tables. A string, or `{ SPECIFIED: '...', UNSPECIFIED: '...' }` where the journeys differ. Say whether it has an API version, and which settings it can't be used with. | Yes |
-| `user` | Who does it: `claimantSolicitor`, `respondent1Solicitor`, `respondent2Solicitor`, `judge`, `hearingCentreAdmin`, `legalAdviser`, `nbcAdmin` or `ctscAdmin`. | Yes |
+| `user` | Who does it: `claimantSolicitor`, `respondent1Solicitor`, `respondent2Solicitor`, `judge`, `nbcJudge` (the region 2 judge, for general applications at the Civil National Business Centre), `hearingCentreAdmin`, `legalAdviser`, `nbcAdmin` or `ctscAdmin`. | Yes |
 | `after` | The step it comes after in each journey it belongs to, from the step names `yarn event:info` lists. Only the journeys named get it. | Yes, or `closesClaim` |
 | `closesClaim` | For an event that closes the claim, instead of `after` (5.3). | No |
 | `onlyWhen` | Facts about the claim it needs (5.2). | No |
