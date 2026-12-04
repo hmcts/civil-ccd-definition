@@ -3,7 +3,7 @@
 The events in the Next step drop-down that playwright-e2e's tests run and playwright-tests does not. Found by checking
 every event ID in the CCD definition against both frameworks, checking that a playwright-e2e test calls the step that
 submits the event, and keeping only events a professional or staff user picks from Next step in XUI.
-Compared on 2026-11-12.
+Compared on 2026-11-12, and again on 2026-11-19.
 
 `RECORD_JUDGMENT` (Record Judgment) and `EDIT_JUDGMENT` (Edit Judgment) are not listed either. playwright-e2e submits them
 through the API, but the definition has hidden them from every user since CIV-16299 (January 2025): their
@@ -30,10 +30,20 @@ for it, but no test calls that step.
 - `AMEND_PARTY_DETAILS` (Amend party details): AMEND_PARTY_DETAILS=Yes (UI + API, both journeys; the hearing centre admin changes Defendant 1's solicitor's email, in both of the page's boxes for it, and the claimant's solicitor's email, once the defendants' solicitors are on the claim), passed AAT on 2026-11-17: unspec 1v1 UI, unspec 1v2DS API, spec 1v1 UI and API
 - `ADD_OR_AMEND_CLAIM_DOCUMENTS` (Add or amend claim documents): ADD_OR_AMEND_CLAIM_DOCUMENTS=Yes (UI + API, unspec; the claimant's solicitor uploads the particulars of claim once the claim is issued, which Notify claim details then serves), passed AAT on 2026-11-17: unspec 1v1 UI and 1v2DS API, each through Notify claim details
 - `RESPOND_TO_JUDGE_ADDITIONAL_INFO` (Respond to judges addn info) and `HEARING_SCHEDULED_GA` (Schedule hearing): GENERAL_APPLICATION_DECISION=REQUEST_MORE_INFO|LIST_FOR_HEARING (UI + API, both journeys; the judge or legal adviser asks the applicant for more information, which the applicant's solicitor gives by uploading a document, or lists the application for a hearing, which court staff schedule), passed AAT on 2026-11-17: unspec 1v1 UI (more information, stay) and API (hearing, extend time), unspec 1v1 UI (hearing), spec 1v1 API (more information on an application made without notice)
+- `REMOVE_DOCUMENT` (Remove document): REMOVE_DOCUMENT=Yes (UI + API, both journeys; straight after the claim is created the CTSC admin removes the sealed claim form, accepting civil-service's warning that it will be removed; the rest of each journey works without it). Not run by playwright-e2e, but a Next step event the journeys did not cover. Passed AAT on 2026-11-30: spec 1v1 and unspec 1v1 UI to the final order, spec 1v1 and unspec 1v1 API, SPEC_1v1_FAST_DISMISS_CASE (API) and UNSPEC_1v1_FAST_COURT_STAFF_EVENTS (UI, with the particulars of claim also listed)
+- `ENTER_BREATHING_SPACE_SPEC` (Enter Breathing Space) and `LIFT_BREATHING_SPACE_SPEC` (Lift Breathing Space): BREATHING_SPACE=STANDARD|MENTAL_HEALTH|BOTH, with BREATHING_SPACE_LIFT=TODAY|FUTURE, BREATHING_SPACE_BY=CLAIMANT_SOLICITOR|CTSC_ADMIN and BREATHING_SPACE_AFTER=<step> (UI + API, both journeys, ported from playwright-e2e after the 2026-12-04 master merge; BOTH enters and lifts a standard breathing space for Defendant 1, then a mental health one for Defendant 2, so needs a 1v2 claim; not with DEFAULT_JUDGMENT, which breathing space blocks). The events' authorisations are only in the -nonprod definition files, which AAT leaves out like prod, so the six scenarios are tagged PR only. Passed on the PR 7080 preview and in PR build 80 on 2026-12-04: spec 1v1 UI (mental health), unspec 1v2DS UI (both, CTSC admin, lift in the future), spec 1v2SS small API (both, after the SDO), unspec 1v1 API (CTSC admin)
 
 ## Events
 
-All the Next step events are covered.
+### General applications
+
+| Next step | Event ID | Who | Notes |
+| --- | --- | --- | --- |
+| No remission HwF | `NO_REMISSION_HWF_GA` | CTSC admin (`cui-admin-profile`), on the general application | Added to playwright-e2e by DTSCCI-6726 (`api-tests/ga/ga-fees/api_LIP_ga_hwf_no_remission.test.ts`, tagged `@civil-service-master` and `@civil-service-pr`): a LiP claimant applies for a general application with Help with Fees, and the court refuses the remission, which runs civil-service's GA_NOTIFY_HWF process through NOTIFY_EVENT. Needs a LiP claimant and a citizen general application, which playwright-tests doesn't have yet. |
+
+The other Help with Fees events on a general application (`FULL_REMISSION_HWF_GA`, `PARTIAL_REMISSION_HWF_GA`,
+`INVALID_HWF_REFERENCE_GA`, `UPDATE_HELP_WITH_FEE_NUMBER_GA`, `MORE_INFORMATION_HWF_GA`) are only named in that test's
+comment; no playwright-e2e test submits them.
 
 ### Not Next step events
 
