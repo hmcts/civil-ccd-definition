@@ -188,6 +188,16 @@ module.exports =  {
 
   // Post-issue RPA/CJES helpers: the grant camunda process completion (getCamundaProcesses) shows the RPA + CJES
   // tasks ran, and the two mapper endpoints return the RPA/CJES payload mapped from the issued case.
+  getRpaJson: async (caseData, user = config.applicantSolicitorUser) => {
+    const authToken = await idamHelper.accessToken(user);
+    const s2sAuth = await serviceAuthHelper.civilServiceAuth();
+    const response = await restHelper.request(
+      `${config.url.civilService}/testing-support/rpaJson`,
+      {'Content-Type': 'application/json', 'Authorization': `Bearer ${authToken}`, 'ServiceAuthorization': s2sAuth},
+      caseData, 'POST');
+    return await response.text();
+  },
+
   getRpaJsonSpec: async (caseData, user = config.applicantSolicitorUser) => {
     const authToken = await idamHelper.accessToken(user);
     const s2sAuth = await serviceAuthHelper.civilServiceAuth();
