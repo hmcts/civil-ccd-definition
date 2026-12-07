@@ -38,8 +38,10 @@ describe('1V2 same solicitor GA response wording', () => {
     expect(getEventField('respondent2SameLegalRepresentative')).to.include({
       DisplayContext: 'MANDATORY',
       PageID: 'GARespondentRespScreen',
-      FieldShowCondition: 'respondent2SameLegalRepresentative = "DO_NOT_SHOW_IN_UI"'
+      PageDisplayOrder: 1,
+      PageFieldDisplayOrder: 3
     });
+    expect(getEventField('generalAppVaryJudgementType')).to.have.property('PageShowCondition', 'generalAppVaryJudgementType = "DO_NOT_SHOW_IN_UI"');
   });
 
   it('uses the approved wording for the standard and Vary Payment Terms journeys', () => {
