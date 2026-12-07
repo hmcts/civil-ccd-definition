@@ -26,6 +26,20 @@
   ],
   "packageRules": [
     {
+      "description": "Match the seven-day Yarn npm age gate for routine updates",
+      "matchDatasources": [
+        "npm"
+      ],
+      "minimumReleaseAge": "7 days",
+      "internalChecksFilter": "strict",
+      "prCreation": "not-pending"
+    },
+    {
+      "description": "Held below 7 (#7133). rest-assured 7 drops json-path and the Apache HTTP client from its dependencies, and befta-fw calls Response.jsonPath(), so it would fail at runtime with NoClassDefFoundError. Re-enable once befta-fw supports rest-assured 7",
+      "matchPackageNames": ["io.rest-assured:rest-assured"],
+      "allowedVersions": "<7.0.0"
+    },
+    {
       "matchUpdateTypes": ["minor", "patch"],
       "groupName": "All non-major updates",
       "groupSlug": "all-non-major",
