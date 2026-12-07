@@ -1823,5 +1823,11 @@
     "CaseFieldID": "gaRespondentConsentLabelDefault",
     "UserRoles": ["wlu-admin"],
     "CRUD": "CRU"
+  },
+  {
+    "CaseTypeID": "GENERALAPPLICATION",
+    "CaseFieldID": "respondent2SameLegalRepresentative",
+    "UserRoles": ["wlu-admin"],
+    "CRUD": "R"
   }
 ]

@@ -2095,5 +2095,11 @@
     "CaseFieldID": "gaRespondentConsentLabelDefault",
     "UserRoles": ["citizen-profile", "cui-admin-profile"],
     "CRUD": "CRU"
+  },
+  {
+    "CaseTypeID": "GENERALAPPLICATION",
+    "CaseFieldID": "respondent2SameLegalRepresentative",
+    "UserRoles": ["citizen-profile", "cui-admin-profile"],
+    "CRUD": "R"
   }
 ]

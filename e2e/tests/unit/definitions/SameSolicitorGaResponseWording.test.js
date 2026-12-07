@@ -28,6 +28,15 @@ function getEventField(id) {
 }
 
 describe('1V2 same solicitor GA response wording', () => {
+  it('defines the same-solicitor flag on GENERALAPPLICATION cases', () => {
+    expect(getField('respondent2SameLegalRepresentative')).to.include({
+      CaseTypeID: 'GENERALAPPLICATION',
+      Label: ' ',
+      FieldType: 'YesOrNo',
+      SecurityClassification: 'Public'
+    });
+  });
+
   it('uses the approved wording for the standard and Vary Payment Terms journeys', () => {
     Object.entries(labels).forEach(([id, label]) => {
       expect(getField(id), `${id} definition`).to.include({
@@ -43,9 +52,9 @@ describe('1V2 same solicitor GA response wording', () => {
     expect(getField('gaRespondentConsent').Label).to.equal(' ');
 
     const expected = [
-      ['gaRespondentConsentLabel1v2SS', 'addRespondent2 = "Yes" AND respondent2SameLegalRepresentative = "Yes" AND generalAppVaryJudgementType != "Yes"'],
-      ['gaRespondentConsentLabel1v2SSVaryJudgement', 'addRespondent2 = "Yes" AND respondent2SameLegalRepresentative = "Yes" AND generalAppVaryJudgementType = "Yes"'],
-      ['gaRespondentConsentLabelDefault', 'addRespondent2 != "Yes" OR respondent2SameLegalRepresentative != "Yes"']
+      ['gaRespondentConsentLabel1v2SS', 'respondent2SameLegalRepresentative = "Yes" AND generalAppVaryJudgementType != "Yes"'],
+      ['gaRespondentConsentLabel1v2SSVaryJudgement', 'respondent2SameLegalRepresentative = "Yes" AND generalAppVaryJudgementType = "Yes"'],
+      ['gaRespondentConsentLabelDefault', 'respondent2SameLegalRepresentative != "Yes"']
     ];
 
     expected.forEach(([id, condition]) => {
@@ -64,8 +73,8 @@ describe('1V2 same solicitor GA response wording', () => {
     expect(getField('generalAppRespondent1Representative').Label).to.equal(' ');
 
     const expected = [
-      ['generalAppRespondent1RepresentativeLabel1v2SS', 'addRespondent2 = "Yes" AND respondent2SameLegalRepresentative = "Yes"'],
-      ['generalAppRespondent1RepresentativeLabelDefault', 'addRespondent2 != "Yes" OR respondent2SameLegalRepresentative != "Yes"']
+      ['generalAppRespondent1RepresentativeLabel1v2SS', 'respondent2SameLegalRepresentative = "Yes"'],
+      ['generalAppRespondent1RepresentativeLabelDefault', 'respondent2SameLegalRepresentative != "Yes"']
     ];
 
     expected.forEach(([id, condition]) => {
@@ -94,7 +103,7 @@ describe('1V2 same solicitor GA response wording', () => {
   });
 
   it('authorizes each conditional prompt for every GA definition variant', () => {
-    const ids = Object.keys(labels);
+    const ids = [...Object.keys(labels), 'respondent2SameLegalRepresentative'];
     authorizationFiles.forEach(relativePath => {
       const authorization = JSON.parse(fs.readFileSync(path.join(definitions, relativePath), 'utf8'));
       ids.forEach(id => {
