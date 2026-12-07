@@ -52,6 +52,9 @@ const data = {
   RESUBMIT_CLAIM: require('../fixtures/events/resubmitClaim.js'),
   NOTIFY_DEFENDANT_OF_CLAIM: require('../fixtures/events/1v2DifferentSolicitorEvents/notifyClaim_1v2DiffSol.js'),
   NOTIFY_DEFENDANT_OF_CLAIM_DETAILS: require('../fixtures/events/1v2DifferentSolicitorEvents/notifyClaim_1v2DiffSol.js'),
+  SETTLE_CLAIM_UNSPEC: () => require('../fixtures/events/settleClaimUnspec.js').settleClaimUnspec(),
+  SETTLE_CLAIM_MARK_PAID_FULL: () => require('../fixtures/events/settleClaimUnspec.js').settleClaimMarkPaidFull(),
+  CANCEL_UNISSUED_CLAIM: () => require('../fixtures/events/cancelUnissuedClaim.js').cancelUnissuedClaim(),
   ADD_OR_AMEND_CLAIM_DOCUMENTS: require('../fixtures/events/addOrAmendClaimDocuments.js'),
   ACKNOWLEDGE_CLAIM: require('../fixtures/events/acknowledgeClaim.js'),
   ACKNOWLEDGE_CLAIM_SAME_SOLICITOR: require('../fixtures/events/1v2SameSolicitorEvents/acknowledgeClaim_sameSolicitor.js'),
@@ -304,6 +307,43 @@ module.exports = {
     return caseId;
   },
 
+  createClaimWithoutPayment: async (user, multipartyScenario, claimAmount = '11000') => {
+    eventName = 'CREATE_CLAIM';
+    caseId = null;
+    caseData = {};
+    mpScenario = multipartyScenario;
+
+    let createClaimData = data.CREATE_CLAIM(mpScenario, claimAmount);
+
+    await apiRequest.setupTokens(user);
+    await apiRequest.startEvent(eventName);
+    await validateEventPages(createClaimData);
+
+    await assertSubmittedEvent('PENDING_CASE_ISSUED');
+
+    await waitForFinishedBusinessProcess(caseId);
+    return caseId;
+  },
+
+  cancelUnissuedClaim: async (user) => {
+    console.log('Cancel unissued claim for case id ' + caseId);
+    await apiRequest.setupTokens(user);
+    eventName = 'CANCEL_UNISSUED_CLAIM';
+
+    let returnedCaseData = await apiRequest.startEvent(eventName, caseId);
+    delete returnedCaseData['SearchCriteria'];
+    caseData = returnedCaseData;
+
+    await validateEventPages(data.CANCEL_UNISSUED_CLAIM());
+
+    await assertSubmittedEvent('UNISSUED_CLAIM_CANCELLED', {
+      header: '# This claim has been cancelled',
+      body: ''
+    }, true);
+
+    await waitForFinishedBusinessProcess(caseId);
+  },
+
   manageDefendant1Details: async (user) => {
     eventName = 'MANAGE_CONTACT_INFORMATION';
     await apiRequest.setupTokens(user);
@@ -324,7 +364,8 @@ module.exports = {
   createClaimWithRespondentLitigantInPerson: async (
     user,
     multipartyScenario,
-    assertServiceOwnedCallbackData = true
+    assertServiceOwnedCallbackData = true,
+    payClaimFee = true
   ) => {
     eventName = 'CREATE_CLAIM';
     caseId = null;
@@ -357,6 +398,11 @@ module.exports = {
     await assertSubmittedEvent('PENDING_CASE_ISSUED');
 
     await waitForFinishedBusinessProcess(caseId);
+
+    if (!payClaimFee) {
+      // leave the claim unissued (PENDING_CASE_ISSUED), e.g. to cancel it
+      return caseId;
+    }
 
     await apiRequest.paymentUpdate(caseId, '/service-request-update-claim-issued',
       claimData.serviceUpdateDto(caseId, 'paid'));
@@ -473,6 +519,44 @@ module.exports = {
     await assertCorrectEventsAreAvailableToUser(config.applicantSolicitorUser, 'AWAITING_CASE_DETAILS_NOTIFICATION');
     await assertCorrectEventsAreAvailableToUser(config.defendantSolicitorUser, 'AWAITING_CASE_DETAILS_NOTIFICATION');
     await assertCorrectEventsAreAvailableToUser(config.adminUser, 'AWAITING_CASE_DETAILS_NOTIFICATION');
+  },
+
+  settleClaimUnspec: async (user) => {
+    console.log('settleClaimUnspec for case id ' + caseId);
+    await apiRequest.setupTokens(user);
+    eventName = 'SETTLE_CLAIM_UNSPEC';
+
+    let returnedCaseData = await apiRequest.startEvent(eventName, caseId);
+    delete returnedCaseData['SearchCriteria'];
+    caseData = returnedCaseData;
+
+    await validateEventPages(data.SETTLE_CLAIM_UNSPEC());
+
+    await assertSubmittedEvent('CASE_STAYED', {
+      header: '### This claim has been marked as settled',
+      body: ''
+    }, true);
+
+    await waitForFinishedBusinessProcess(caseId);
+  },
+
+  settleClaimMarkPaidFull: async (user) => {
+    console.log('settleClaimMarkPaidFull for case id ' + caseId);
+    await apiRequest.setupTokens(user);
+    eventName = 'SETTLE_CLAIM_MARK_PAID_FULL';
+
+    let returnedCaseData = await apiRequest.startEvent(eventName, caseId);
+    delete returnedCaseData['SearchCriteria'];
+    caseData = returnedCaseData;
+
+    await validateEventPages(data.SETTLE_CLAIM_MARK_PAID_FULL());
+
+    await assertSubmittedEvent('CASE_STAYED', {
+      header: '### This claim has been marked as settled',
+      body: ''
+    }, true);
+
+    await waitForFinishedBusinessProcess(caseId);
   },
 
   notifyClaimLip: async (user, multipartyScenario, assertServiceOwnedCallbackData = true) => {
