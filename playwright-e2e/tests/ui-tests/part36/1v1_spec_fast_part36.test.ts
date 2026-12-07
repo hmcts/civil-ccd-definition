@@ -3,7 +3,7 @@ import ClaimTrack from '../../../constants/cases/claim-track';
 
 test.describe(
   '1v1 spec fast track Part 36 UI journeys',
-  { tag: ['@ui-part36', '@civil-ccd-pr'] },
+  { tag: ['@ui-part36'] },
   async () => {
     test('1v1 spec full defence - judge draws fast track - claimant uploads Part 36 document in UI', async ({
       ClaimantSolicitorSpecApiSteps,

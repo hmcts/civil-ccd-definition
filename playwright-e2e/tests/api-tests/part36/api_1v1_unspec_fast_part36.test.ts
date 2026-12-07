@@ -3,7 +3,7 @@ import ClaimTrack from '../../../constants/cases/claim-track';
 
 test.describe(
   '1v1 unspec fast track Part 36 api journeys',
-  { tag: ['@api-part36', '@civil-service-pr'] },
+  { tag: ['@api-part36'] },
   async () => {
     test('1v1 full defence unspecified - judge draws fast track WITH sum of damages (fast track - trail) - claimant uploads Part 36 document', async ({
       ClaimantSolicitorApiSteps,
