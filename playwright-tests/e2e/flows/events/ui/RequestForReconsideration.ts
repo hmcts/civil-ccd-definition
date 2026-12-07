@@ -20,8 +20,10 @@ export class RequestForReconsideration {
   async submit(by: RequestForReconsiderationBy) {
     await this.pageHelper.selectNextStep('Request for Reconsideration');
 
-    await expect(this.page.getByText('Reason for reconsideration of directions order by a Legal Advisor').first()).toBeVisible();
-    await this.page.locator(`#${reconsiderationReasonField[by]}_reasonForReconsiderationTxt`).fill(reconsiderationReason);
+    // The page holds a reason box for every party, with the others hidden, so the check is on this party's own box
+    const reasonBox = this.page.locator(`#${reconsiderationReasonField[by]}_reasonForReconsiderationTxt`);
+    await expect(reasonBox).toBeVisible();
+    await reasonBox.fill(reconsiderationReason);
     await this.pageHelper.continueToNextPage();
 
     // Check your answers and submit
