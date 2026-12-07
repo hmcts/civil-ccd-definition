@@ -4,7 +4,7 @@ import ClaimType from '../../../constants/cases/claim-type';
 
 test.describe(
   '1v1 LR v LIP spec Part 36 api journeys',
-  { tag: ['@api-part36', '@civil-ccd-pr'] },
+  { tag: ['@api-part36', '@civil-service-pr'] },
   async () => {
     test('1v1 LR v LiP - claimant LR uploads Part 36 document and the defendant LiP can see it', async ({
       ClaimantSolicitorSpecApiSteps,

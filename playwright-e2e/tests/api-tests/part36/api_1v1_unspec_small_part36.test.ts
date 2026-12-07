@@ -3,7 +3,7 @@ import ClaimTrack from '../../../constants/cases/claim-track';
 
 test.describe(
   '1v1 unspec small track Part 36 api journeys',
-  { tag: ['@api-part36', '@civil-ccd-pr'] },
+  { tag: ['@api-part36', '@civil-service-pr'] },
   async () => {
     test('1v1 full defence unspecified - judge draws small claims WITH sum of damages - claimant uploads Part 36 document', async ({
       ClaimantSolicitorApiSteps,

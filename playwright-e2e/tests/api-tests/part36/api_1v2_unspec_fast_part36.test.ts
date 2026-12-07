@@ -4,7 +4,7 @@ import ClaimType from '../../../constants/cases/claim-type';
 
 test.describe(
   '1v2 unspec fast track Part 36 api journeys',
-  { tag: ['@api-part36', '@civil-ccd-pr'] },
+  { tag: ['@api-part36', '@civil-service-pr'] },
   async () => {
     test('1v2SS full defence unspecified - judge draws fast track - claimant uploads Part 36 document', async ({
       ClaimantSolicitorApiSteps,
