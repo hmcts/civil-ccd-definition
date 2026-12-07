@@ -1,7 +1,12 @@
 import BasePage from '../../../../../base/base-page.ts';
 import ExuiPage from '../../../mixin-pages/exui-page/exui-page.ts';
 import { AllMethodsStep } from '../../../../../decorators/test-steps.ts';
-import { heading, subheadings, checkboxes } from './document-selection-small-claim-content.ts';
+import {
+  heading,
+  subheadings,
+  checkboxes,
+  part36Checkbox,
+} from './document-selection-small-claim-content.ts';
 import { Page } from 'playwright-core';
 import { Party } from '../../../../../models/users/partys.ts';
 
@@ -41,6 +46,10 @@ export default class DocumentSelectionSmallClaimPage extends ExuiPage(BasePage) 
 
   async selectAuthorities() {
     await super.clickBySelector(checkboxes.authorities.selector(this.claimantDefendantParty));
+  }
+
+  async selectPart36Rejection() {
+    await super.clickBySelector(part36Checkbox.selector);
   }
 
   async submit() {

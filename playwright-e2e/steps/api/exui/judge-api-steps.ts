@@ -18,6 +18,7 @@ import JudgeLASchemaBuilderFactory from '../../../schema-builders/exui/judge-la/
 import initialDirectionsFlightDelayTask from "../../../constants/wa-tasks/exui/initialDirectionsFlightDelayTask.ts";
 import initialDirectionsOtherFlightDelayTask
   from "../../../constants/wa-tasks/exui/initialDirectionsOtherFlightDelayTask.ts";
+import Part36Helper from '../../../helpers/part36-helper';
 
 @AllMethodsStep()
 export default class JudgeApiSteps extends BaseApi {
@@ -527,5 +528,15 @@ export default class JudgeApiSteps extends BaseApi {
         await createSdoSchemaBuilder.buildSmallNoSumSdo(caseDataBeforeSubmission);
       ZodHelper.safeParse(createSdoSchema, this.ccdCaseData);
     });
+  }
+
+  async VerifyPart36DocumentViewable(uploadedBy: 'LR' | 'CASEWORKER' = 'LR') {
+    await this.setupApiStep(judgeRegion1User);
+    await Part36Helper.verifyViewableBy(
+      this.requestsFactory,
+      judgeRegion1User,
+      this.ccdCaseData.id,
+      uploadedBy,
+    );
   }
 }

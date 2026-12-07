@@ -9,6 +9,7 @@ const {expect, assert} = chai;
 const {waitForFinishedBusinessProcess} = require('../api/testingSupport');
 const {assignCaseRoleToUser, addUserCaseMapping, unAssignAllUsers} = require('./caseRoleAssignmentHelper');
 const apiRequest = require('./apiRequest.js');
+const {verifyPart36DocumentUploaded, verifyPart36DocumentVisibleToCitizen} = require('./part36Helper.js');
 const claimData = require('../fixtures/events/createClaimSpec.js');
 const claimDataSpecFastLRvLiP = require('../fixtures/events/cui/createClaimSpecFastTrackCui.js');
 const claimDataSpecIntLRvLiP = require('../fixtures/events/cui/createClaimSpecIntermediateTrackCui.js');
@@ -682,6 +683,38 @@ module.exports = {
 
     caseData = await apiRequest.startEventForCitizen(eventName, caseId, payload);
     await waitForFinishedBusinessProcess(caseId);
+  },
+
+  evidenceUploadApplicantLR: async (user, uploadPart36 = false) => {
+    await apiRequest.setupTokens(user);
+    eventName = 'EVIDENCE_UPLOAD_APPLICANT';
+    caseData = await apiRequest.startEvent(eventName, caseId);
+    const track = caseData.caseProgAllocatedTrack;
+    console.log('evidence upload LR claimant for case id ' + caseId + ', track ' + track);
+
+    let uploadData = track === 'SMALL_CLAIM'
+      ? evidenceUploadApplicant.createApplicantSmallClaimsEvidenceUpload('ONE_V_ONE')
+      : evidenceUploadApplicant.createApplicantFastClaimsEvidenceUpload('ONE_V_ONE', track);
+    if (uploadPart36) {
+      uploadData = evidenceUploadApplicant.addPart36RejectionUpload(uploadData);
+    }
+    uploadData = await updateCaseDataWithPlaceholders(uploadData, await uploadDocument());
+
+    for (let pageId of Object.keys(uploadData.valid)) {
+      await assertValidData(uploadData, pageId);
+    }
+    await assertSubmittedEvent('CASE_PROGRESSION', null, false);
+    await waitForFinishedBusinessProcess(caseId);
+  },
+
+  verifyPart36DocumentUploaded: async (user) => {
+    await apiRequest.setupTokens(user);
+    await verifyPart36DocumentUploaded(user, caseId);
+  },
+
+  verifyPart36DocumentVisibleToCitizen: async (citizenUser) => {
+    await apiRequest.setupTokens(citizenUser);
+    await verifyPart36DocumentVisibleToCitizen(citizenUser, caseId);
   },
 
   evidenceUploadDefendant: async (user) => {
@@ -1482,7 +1515,7 @@ const assertValidData = async (data, pageId) => {
   }
   let userData;
   if (eventName === 'CREATE_SDO' || eventName === 'NotSuitable_SDO' || eventName === 'HEARING_SCHEDULED'
-  || eventName === 'GENERATE_DIRECTIONS_ORDER') {
+  || eventName === 'GENERATE_DIRECTIONS_ORDER' || eventName === 'EVIDENCE_UPLOAD_APPLICANT') {
     userData = data.valid[pageId];
   } else {
     userData = data.userInput[pageId];
