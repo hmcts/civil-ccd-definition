@@ -38,7 +38,7 @@ describe('1V2 same solicitor GA response wording', () => {
     expect(getEventField('respondent2SameLegalRepresentative')).to.include({
       DisplayContext: 'MANDATORY',
       PageID: 'GARespondentRespScreen',
-      PageShowCondition: 'respondent2SameLegalRepresentative = "DO_NOT_SHOW_IN_UI"'
+      FieldShowCondition: 'respondent2SameLegalRepresentative = "DO_NOT_SHOW_IN_UI"'
     });
   });
 
