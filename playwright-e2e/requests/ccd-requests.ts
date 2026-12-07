@@ -168,6 +168,18 @@ export default class CCDRequests extends ServiceAuthProviderRequests(BaseRequest
     return caseData;
   }
 
+  // Case File View: documents grouped by category, as ExUI shows them
+  async fetchCategoriesAndDocuments(user: User, caseId: number): Promise<Record<string, any>> {
+    console.log(`Fetching case file view categories, caseId: ${caseId}, user: ${user.name}`);
+    const url = `${urls.ccdDataStore}/categoriesAndDocuments/${caseId}`;
+    const requestOptions: RequestOptions = {
+      headers: { ...(await super.getRequestHeaders(user)), experimental: 'true' },
+    };
+    const responseJson = await super.retryRequestJson(url, requestOptions);
+    console.log(`Case file view categories fetched, caseId: ${caseId}`);
+    return responseJson;
+  }
+
   private async getStatusErrorMessage(
     responseJson: any,
     {

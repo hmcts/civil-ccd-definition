@@ -5,6 +5,7 @@ import ClaimTrack from '../../../../constants/cases/claim-track';
 import partys from '../../../../constants/users/partys';
 import ClaimType from '../../../../constants/cases/claim-type';
 import CivilServiceRequests from '../../../../requests/civil-service-requests';
+import part36Document from '../../../../constants/cases/part36-document';
 
 const createDate = () =>
   DateHelper.formatDateToString(DateHelper.getToday(), { outputFormat: 'YYYY-MM-DD' });
@@ -163,10 +164,42 @@ const documentUploadSmallClaim = async (
   }
 };
 
+// Ticks only "Without prejudice/Part 36 offers or rejections" on the selection page for the track
+const documentSelectionPart36 = (claimTrack: ClaimTrack) => {
+  if (claimTrack === ClaimTrack.SMALL_CLAIM)
+    return {
+      DocumentSelectionSmallClaim: {
+        withoutPrejudiceSelectionEvidenceSmallClaim: [part36Document.selectionValue],
+      },
+    };
+  return {
+    DocumentSelectionFastTrack: {
+      withoutPrejudiceSelectionEvidence: [part36Document.selectionValue],
+    },
+  };
+};
+
+const documentUploadPart36 = async (civilServiceRequests: CivilServiceRequests) => {
+  const part36RejectionDocument = await civilServiceRequests.uploadTestDocument(claimantSolicitorUser);
+  return {
+    DocumentUpload: {
+      documentPart36Rejection: [
+        CaseDataHelper.setIdToData({
+          documentDescription: part36Document.description,
+          document: part36RejectionDocument,
+          createdDatetime: createDateTime(),
+        }),
+      ],
+    },
+  };
+};
+
 export default {
   evidenceUpload,
   selectUploadOptions,
   documentSelection,
   documentUploadFastTrack,
   documentUploadSmallClaim,
+  documentSelectionPart36,
+  documentUploadPart36,
 };

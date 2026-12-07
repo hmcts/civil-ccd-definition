@@ -4,6 +4,7 @@ import AmendPartyDetailsDataBuilder from './amend-party-details/amend-party-deta
 import ConfirmOrderReviewDataBuilder from './confirm-order-review/confirm-order-review-data-builder';
 import EditJudgmentDataBuilder from './edit-judgment/edit-judgment-data-builder';
 import ManageContactInformationDataBuilder from '../common/manage-contact-information/manage-contact-information-data-builder';
+import ManageDocumentsDataBuilder from './manage-documents/manage-documents-data-builder';
 import MediationUnsuccessfulDataBuilder from './mediation-unsuccessful/mediation-unsuccessful-data-builder';
 import RecordJudgmentDataBuilder from './record-judgment/record-judgment-data-builder';
 import ReferJudgeDefenceReceivedDataBuilder from './refer-judge-defence-received/refer-judge-defence-received-data-builder';
@@ -32,6 +33,10 @@ export default class CaseworkerDataBuilderFactory extends BaseDataBuilderFactory
 
   get manageContactInformationDataBuilder() {
     return new ManageContactInformationDataBuilder(this.requestsFactory, this.testData);
+  }
+
+  get manageDocumentsDataBuilder() {
+    return new ManageDocumentsDataBuilder(this.requestsFactory, this.testData);
   }
 
   get mediationUnsuccessfulDataBuilder() {

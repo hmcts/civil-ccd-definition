@@ -43,3 +43,8 @@ export const checkboxes = {
     selector: (claimantDefendantParty: Party) => `#trialSelectionEvidenceSmallClaim${claimantDefendantParty === partys.CLAIMANT_1 ? '' : 'Res'}-DOCUMENTARY`
   },
 };
+
+export const part36Checkbox = {
+  label: 'Without prejudice/Part 36 offers or rejections',
+  selector: '#withoutPrejudiceSelectionEvidenceSmallClaim-PART36_REJECTION',
+};
