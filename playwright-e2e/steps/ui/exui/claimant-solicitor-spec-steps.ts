@@ -953,4 +953,19 @@ export default class ClaimantSolicitorSpecSteps extends BaseExui {
       },
     );
   }
+
+  async CancelUnissuedClaim() {
+    const { cancelUnissuedClaimActions } = this.claimantSolicitorActionsFactory;
+    await super.retryCCDEvent(
+      async () => {
+        await cancelUnissuedClaimActions.cancelUnissuedClaimReason();
+        await cancelUnissuedClaimActions.submitCancelUnissuedClaim();
+      },
+      async () => {
+        await cancelUnissuedClaimActions.confirmCancelUnissuedClaim();
+      },
+      ccdEvents.CANCEL_UNISSUED_CLAIM,
+      { verifySuccessEvent: false, expectedState: CaseState.UNISSUED_CLAIM_CANCELLED },
+    );
+  }
 }

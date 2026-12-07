@@ -1186,6 +1186,28 @@ export default class ClaimantSolicitorSpecApiSteps extends BaseApi {
     );
   }
 
+  async CancelUnissuedClaim() {
+    await this.setupApiStep(claimantSolicitorUser);
+    const caseDataBeforeSubmission = structuredClone(this.ccdCaseData);
+
+    const { cancelUnissuedClaimDataBuilder } = this.claimantDefendantSolicitorDataBuilderFactory;
+    const cancelUnissuedClaimData = await cancelUnissuedClaimDataBuilder.build();
+    await super.submitCCDEvent(
+      claimantSolicitorUser,
+      ccdEvents.CANCEL_UNISSUED_CLAIM,
+      cancelUnissuedClaimData,
+      { expectedState: CaseState.UNISSUED_CLAIM_CANCELLED },
+    );
+
+    await this.runZodValidation(async () => {
+      const { cancelUnissuedClaimSchemaBuilder } =
+        this.claimantDefendantSolicitorSchemaBuilderFactory;
+      const cancelUnissuedClaimSchema =
+        await cancelUnissuedClaimSchemaBuilder.build(caseDataBeforeSubmission);
+      ZodHelper.safeParse(cancelUnissuedClaimSchema, this.ccdCaseData);
+    });
+  }
+
   async EvidenceUploadPart36Fast() {
     await this.setupApiStep(claimantSolicitorUser);
     const { evidenceUploadApplicantDataBuilder } =

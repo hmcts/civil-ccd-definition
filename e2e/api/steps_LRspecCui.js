@@ -40,6 +40,7 @@ const judgeDecisionToReconsiderationRequest = require('../fixtures/events/judgeD
 const stayCase = require('../fixtures/events/stayCase');
 const manageStay = require('../fixtures/events/manageStay');
 const dismissCase = require('../fixtures/events/dismissCase');
+const cancelUnissuedClaim = require('../fixtures/events/cancelUnissuedClaim');
 const { toJSON } = require('lodash/seq');
 const sendAndReplyMessage = require('../fixtures/events/sendAndReplyMessages');
 const judgmentMarkPaidInFull = require('../fixtures/events/cui/judgmentMarkPaidInFullCui');
@@ -103,6 +104,7 @@ const data = {
   MANAGE_STAY_UPDATE: () => manageStay.manageStayRequestUpdate(),
   MANAGE_STAY_LIFT: () => manageStay.manageStayLiftStay(),
   DISMISS_CASE: () => dismissCase.dismissCase(),
+  CANCEL_UNISSUED_CLAIM: () => cancelUnissuedClaim.cancelUnissuedClaim(),
   SEND_MESSAGE: () => sendAndReplyMessage.sendMessageLr(),
   REPLY_MESSAGE: (messageCode, messageLabel) => sendAndReplyMessage.replyMessageLr(messageCode, messageLabel)
 };
@@ -270,7 +272,7 @@ module.exports = {
     return apiRequest.taskActionByUser(user, taskId, 'claim');
   },
 
-  createSpecifiedClaimWithUnrepresentedRespondent: async (user, multipartyScenario, claimType, carmEnabled = false, withInterest = false) => {
+  createSpecifiedClaimWithUnrepresentedRespondent: async (user, multipartyScenario, claimType, carmEnabled = false, withInterest = false, payClaimFee = true) => {
     console.log(' Creating specified claim' + (withInterest ? ' WITH 8% interest' : ''));
     eventName = 'CREATE_CLAIM_SPEC';
     caseId = null;
@@ -298,6 +300,11 @@ module.exports = {
 
     await assertSubmittedEvent('PENDING_CASE_ISSUED');
     await waitForFinishedBusinessProcess(caseId);
+
+    if (!payClaimFee) {
+      // leave the claim unissued (PENDING_CASE_ISSUED), e.g. to cancel it
+      return caseId;
+    }
 
     await apiRequest.paymentUpdate(caseId, '/service-request-update-claim-issued',
     claimData.serviceUpdateDto(caseId, 'paid'));
@@ -1375,6 +1382,26 @@ module.exports = {
       }
     }
 
+
+    await waitForFinishedBusinessProcess(caseId);
+  },
+
+  cancelUnissuedClaim: async (user) => {
+    console.log('Cancel unissued claim for case id ' + caseId);
+    await apiRequest.setupTokens(user);
+    eventName = 'CANCEL_UNISSUED_CLAIM';
+
+    let returnedCaseData = await apiRequest.startEvent(eventName, caseId);
+    delete returnedCaseData['SearchCriteria'];
+    caseData = returnedCaseData;
+    let cancelData = data.CANCEL_UNISSUED_CLAIM();
+    for (let pageId of Object.keys(cancelData.userInput)) {
+      await assertValidData(cancelData, pageId);
+    }
+    await assertSubmittedEvent('UNISSUED_CLAIM_CANCELLED', {
+      header: '# This claim has been cancelled',
+      body: ''
+    }, true);
 
     await waitForFinishedBusinessProcess(caseId);
   },

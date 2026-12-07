@@ -951,4 +951,49 @@ export default class ClaimantSolicitorSteps extends BaseExui {
       },
     );
   }
+
+  async SettleClaimUnspec() {
+    const { settleClaimMarkPaidFullActions } = this.claimantSolicitorActionsFactory;
+    await super.retryCCDEvent(
+      async () => {
+        await settleClaimMarkPaidFullActions.singleClaimant();
+        await settleClaimMarkPaidFullActions.submitSettleClaim();
+      },
+      async () => {
+        await settleClaimMarkPaidFullActions.confirmSettleClaimMarkPaidFull();
+      },
+      ccdEvents.SETTLE_CLAIM_UNSPEC,
+      { verifySuccessEvent: false, expectedState: CaseState.CASE_STAYED },
+    );
+  }
+
+  async SettleClaimMarkPaidInFull() {
+    const { settleClaimMarkPaidFullActions } = this.claimantSolicitorActionsFactory;
+    await super.retryCCDEvent(
+      async () => {
+        await settleClaimMarkPaidFullActions.singleClaimant();
+        await settleClaimMarkPaidFullActions.submitSettleClaim();
+      },
+      async () => {
+        await settleClaimMarkPaidFullActions.confirmSettleClaimMarkPaidFull();
+      },
+      ccdEvents.SETTLE_CLAIM_MARK_PAID_FULL,
+      { verifySuccessEvent: false, expectedState: CaseState.CASE_STAYED },
+    );
+  }
+
+  async CancelUnissuedClaim() {
+    const { cancelUnissuedClaimActions } = this.claimantSolicitorActionsFactory;
+    await super.retryCCDEvent(
+      async () => {
+        await cancelUnissuedClaimActions.cancelUnissuedClaimReason();
+        await cancelUnissuedClaimActions.submitCancelUnissuedClaim();
+      },
+      async () => {
+        await cancelUnissuedClaimActions.confirmCancelUnissuedClaim();
+      },
+      ccdEvents.CANCEL_UNISSUED_CLAIM,
+      { verifySuccessEvent: false, expectedState: CaseState.UNISSUED_CLAIM_CANCELLED },
+    );
+  }
 }
