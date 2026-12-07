@@ -113,7 +113,19 @@ Settling, discontinuing, taking the claim offline or dismissing it (SETTLE_CLAIM
 ENV=aat API_UNTIL=JUDICIAL_REFERRAL STOP_AT_STATE=JUDICIAL_REFERRAL DISCONTINUE_CLAIM=NO_PERMISSION_NEEDED npx playwright test playwright-tests/e2e/tests/UnspecifiedSS.test.ts --project chromium
 ```
 
-An invalid combination of settings fails the run before the first test, with every problem listed: for example more than one of SETTLE_CLAIM, DISCONTINUE_CLAIM, CASE_PROCEEDS_IN_CASEMAN and DISMISS_CASE, settling or discontinuing as the claimant's solicitor against two defendants where one is a LIP, or closing the claim where the journey ends in a state the event is not offered in (such as DISCONTINUE_CLAIM on a journey that runs to All_FINAL_ORDERS_ISSUED without STOP_AT_STATE).
+Two events end a claim before the defendants are notified of its details. Neither is on AAT yet: they are only granted to users in -nonprod definition files, which AAT leaves out as prod does, so they only run on a preview, demo or ITHC, and their scenarios are in the PR set only.
+
+- CANCEL_UNISSUED_CLAIM=Yes: the claimant's solicitor cancels the claim before it is issued, with "Cancel unissued claim", giving a reason. It is only offered while the claim fee is unpaid (PENDING_CASE_ISSUED), so use it with STOP_AT_STATE=PENDING_CASE_ISSUED, which makes CREATE_CLAIM stop before paying the fee. civil-service only allows it on a 1v1 claim, and moves the claim to UNISSUED_CLAIM_CANCELLED. The test checks the reason and today's date were saved.
+- SETTLE_CLAIM_UNSPEC=Yes: the claimant's solicitor settles the claim with "Settle this claim" once it is issued and until Notify claim details (CASE_ISSUED or AWAITING_CASE_DETAILS_NOTIFICATION), so use it with STOP_AT_STATE at one of those. Later on, SETTLE_CLAIM=MARK_PAID_IN_FULL settles it. civil-service stays the case (CASE_STAYED), keeps the state it was in and tells the defendant.
+
+Both have API versions.
+
+```bash
+ENV=preview PREVIEW_SERVICE=ccd PR_NUMBER=<PR> API_UNTIL=PENDING_CASE_ISSUED STOP_AT_STATE=PENDING_CASE_ISSUED CANCEL_UNISSUED_CLAIM=Yes npx playwright test playwright-tests/e2e/tests/UnspecifiedSS.test.ts --project chromium
+ENV=preview PREVIEW_SERVICE=ccd PR_NUMBER=<PR> API_UNTIL=AWAITING_CASE_DETAILS_NOTIFICATION STOP_AT_STATE=AWAITING_CASE_DETAILS_NOTIFICATION SETTLE_CLAIM_UNSPEC=Yes npx playwright test playwright-tests/e2e/tests/UnspecifiedSS.test.ts --project chromium
+```
+
+An invalid combination of settings fails the run before the first test, with every problem listed: for example more than one of SETTLE_CLAIM, DISCONTINUE_CLAIM, CASE_PROCEEDS_IN_CASEMAN, DISMISS_CASE, CANCEL_UNISSUED_CLAIM and SETTLE_CLAIM_UNSPEC, settling or discontinuing as the claimant's solicitor against two defendants where one is a LIP, or closing the claim where the journey ends in a state the event is not offered in (such as DISCONTINUE_CLAIM on a journey that runs to All_FINAL_ORDERS_ISSUED without STOP_AT_STATE).
 
 To see the steps a scenario or your settings run, in order, with the reason for each one left out, use yarn list:steps. It runs nothing and needs no environment. Add --running to show only the steps that run. [playwright-tests/scripts/list-steps.md](scripts/list-steps.md) explains its output:
 
@@ -163,6 +175,8 @@ Steps, in the order they run:
 - DISCONTINUE_CLAIM, VALIDATE_DISCONTINUANCE (optional)
 - CASE_PROCEEDS_IN_CASEMAN (optional)
 - DISMISS_CASE (optional)
+- CANCEL_UNISSUED_CLAIM (optional; with STOP_AT_STATE=PENDING_CASE_ISSUED)
+- SETTLE_CLAIM_UNSPEC (optional; with STOP_AT_STATE=CASE_ISSUED or AWAITING_CASE_DETAILS_NOTIFICATION)
 
 The steps from CREATE_SDO on run for claims on every track that reach JUDICIAL_REFERRAL. A small or fast track claim gets CREATE_SDO, which the judge makes with the track's directions task (SmallClaimsTrackDirections or FastTrackDirections). Intermediate and multi track claims get MAKE_DIRECTIONS_ORDER instead: the judge makes a directions order with "Make an order", keeping the claim on its track and uploading a blank pre-hearing order (documents/TEST_ORDER.docx), which moves the claim to CASE_PROGRESSION. Every track then goes on through the evidence upload, hearing notice (a small claims hearing for a small claim), hearing fee, trial bundle, decision outcome, final order and order review. The trial ready check and confirming trial arrangements are only made on the fast track, and the trial bundle is not made on the intermediate and multi tracks, which civil-service's bundle scheduler leaves out.
 
@@ -503,7 +517,7 @@ The pipeline sets are picked by tag, each run by a project of the same name (wit
 | Tag and project | Runs | Scenarios |
 | --- | --- | --- |
 | spec-smoke | The smoke test, before the PR and master sets | SPEC_1v1_SMOKE: a 1v1 claim, stopped once issued |
-| unspec-pr, spec-pr | On every PR, against its preview | 8 unspecified and 8 specified, including default judgment, a general application and breathing space (which is not on AAT) |
+| unspec-pr, spec-pr | On every PR, against its preview | 10 unspecified and 9 specified, including default judgment, a general application, and breathing space, cancelling an unissued claim and settling before the claim details (which are not on AAT) |
 | unspec-master, spec-master | On master, against AAT | The PR sets plus 1v2SS and the specified LIP claims (fast, and small to mediation) |
 | unspec-nightly, spec-nightly | Each weekday at 08:00 (Jenkinsfile_nightly), against AAT | Every scenario except the smoke test |
 
@@ -604,9 +618,11 @@ Defaults apply when a parameter is not set. Every on/off parameter takes Yes or 
 | `ADD_CASE_NOTE` | Yes, No | No | Optional event: Hearing Centre Admin adds a case note after the claim is issued. |
 | `ADD_OR_AMEND_CLAIM_DOCUMENTS` | Yes, No | No | Optional event: once the claim is issued, the claimant's solicitor uploads the particulars of claim with "Add or amend claim documents", which is only offered until the claim details are notified. The test checks they were saved. Notify claim details then serves them instead of asking for them again. Has an API version. |
 | `AMEND_PARTY_DETAILS` | Yes, No | No | Optional event: once Notify claim details has run, the hearing centre admin changes the legal representatives' email addresses with "Amend party details": Defendant 1's solicitor's to the address they sign in with (the claim is created with a made-up one) and the claimant's solicitor's to theirs. The test checks they were saved. Skipped where Defendant 1 is a litigant in person or the claim went offline when notified. Has an API version. |
+| `CANCEL_UNISSUED_CLAIM` | Yes, No | No | Optional event, with STOP_AT_STATE=PENDING_CASE_ISSUED, which stops the run before the claim fee is paid: the claimant's solicitor cancels the claim with "Cancel unissued claim", giving a reason, which moves it to UNISSUED_CLAIM_CANCELLED. 1v1 claims only. Only on PR previews (the event is in the -nonprod definition files). Has an API version. |
 | `CHANGE_SOLICITOR_EMAIL` | Yes, No | No | Optional step: once the defendants have the claim, the claimant's solicitor sets the email address they get notifications at, with "Change solicitor's information". Has an API version. |
 | `DISMISS_CASE` | Yes, No | No | Optional event, once the rest of the journey has run or where STOP_AT_STATE or STOP_AFTER_TEST stops it: the hearing centre admin dismisses the case with "Dismiss case", which moves it to CASE_DISMISSED and tells the parties. It is offered in the same states as "Settle this claim", but not CASE_STAYED. Cannot be used with SETTLE_CLAIM, DISCONTINUE_CLAIM or CASE_PROCEEDS_IN_CASEMAN. Has an API version. |
 | `REMOVE_DOCUMENT` | Yes, No | No | Optional event: once the claim is issued, the ctsc or hearing admin can "Remove document". The test removes the Sealed Claim Form - claims can still progress without this document. Has an API version. |
+| `SETTLE_CLAIM_UNSPEC` | Yes, No | No | Optional event, with STOP_AT_STATE=CASE_ISSUED or AWAITING_CASE_DETAILS_NOTIFICATION: the claimant's solicitor settles the claim with "Settle this claim" before the defendants are notified of its details, which stays the case (CASE_STAYED) and tells the defendant. Only on PR previews (the event is in the -nonprod definition files). Has an API version. |
 
 <!-- End of the claim parameters written from e2e/journey/settings.ts -->
 

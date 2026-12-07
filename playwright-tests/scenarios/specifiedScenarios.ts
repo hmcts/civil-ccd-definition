@@ -146,6 +146,15 @@ const scenarios: Scenario[] = [
     },
   },
 
+  // Cancelling the claim before it is issued, which replaces playwright-e2e's cancel unissued claim test. Only on PRs for
+  // now: the event is only granted to users in -nonprod definition files, which AAT (master and nightly) leaves out. The
+  // claim is created through the API and left unpaid, and the claimant's solicitor cancels it.
+  {
+    name: 'SPEC_1v1_CANCEL_UNISSUED_CLAIM',
+    tags: [PR],
+    env: { ...company1v1, API_UNTIL: 'PENDING_CASE_ISSUED', STOP_AT_STATE: 'PENDING_CASE_ISSUED', CANCEL_UNISSUED_CLAIM: 'Yes' },
+  },
+
   // General applications. Each run stops once the application has been decided.
   // The claimant's solicitor applies to stay the claim, with notice, both defendants' solicitors respond and the judge
   // approves it

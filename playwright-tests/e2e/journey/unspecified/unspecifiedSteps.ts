@@ -136,6 +136,10 @@ function journeySteps(c: UnspecifiedConfig, ctx: JourneyContext): JourneyStep[] 
           CaseUserRegistry.record(ctx.caseId, 'claimantSolicitor');
           await ctx.testingEndpointHelper.waitForCamundaProcessToFinish(ctx.caseId, 'CREATE_SERVICE_REQUEST_CLAIM');
           await ctx.assertCaseState(caseStates.PENDING_CASE_ISSUED);
+          if (ctx.stopAtStateReached) {
+            // STOP_AT_STATE=PENDING_CASE_ISSUED leaves the claim fee unpaid, so the claim is not issued
+            return;
+          }
           if (c.paymentMethod === PaymentMethod.CARD) {
             await ctx.payFeeInUi(page, storageState, 'claimIssuedPBADetails', c.paymentMethod);
           } else {
@@ -228,6 +232,12 @@ function journeySteps(c: UnspecifiedConfig, ctx: JourneyContext): JourneyStep[] 
         ctx.caseId = await pageHelper.grabCaseNumber();
         console.log('caseId>>>>>>>>>>>>>>>' + ctx.caseId + '<<<<<<<<<<<<<<<<<<<');
         CaseUserRegistry.record(ctx.caseId, 'claimantSolicitor');
+        await ctx.testingEndpointHelper.waitForCamundaProcessToFinish(ctx.caseId, 'CREATE_SERVICE_REQUEST_CLAIM');
+        await ctx.assertCaseState(caseStates.PENDING_CASE_ISSUED);
+        if (ctx.stopAtStateReached) {
+          // STOP_AT_STATE=PENDING_CASE_ISSUED leaves the claim fee unpaid, so the claim is not issued
+          return;
+        }
         // Pay the claim fee, in its row of the Service Request tab
         await ctx.payFeeInUi(page, storageState, 'claimIssuedPBADetails', c.paymentMethod);
         await waitForClaimIssued();

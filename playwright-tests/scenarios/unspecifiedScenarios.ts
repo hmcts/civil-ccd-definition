@@ -394,6 +394,27 @@ const scenarios: Scenario[] = [
     },
   },
 
+  // Ending a claim early, which replaces playwright-e2e's cancel unissued claim and settle claim tests. Only on PRs for
+  // now: both events are only granted to users in -nonprod definition files, which AAT (master and nightly) leaves out.
+  // The claim is created through the API and left unpaid, and the claimant's solicitor cancels it.
+  {
+    name: 'UNSPEC_1v1_CANCEL_UNISSUED_CLAIM',
+    tags: [PR],
+    env: { ...individual1v1, API_UNTIL: 'PENDING_CASE_ISSUED', STOP_AT_STATE: 'PENDING_CASE_ISSUED', CANCEL_UNISSUED_CLAIM: 'Yes' },
+  },
+  // The claim is created and the defendant notified through the API, and the claimant's solicitor settles it before
+  // notifying the claim details
+  {
+    name: 'UNSPEC_1v1_SETTLE_CLAIM_BEFORE_CLAIM_DETAILS',
+    tags: [PR],
+    env: {
+      ...individual1v1,
+      API_UNTIL: 'AWAITING_CASE_DETAILS_NOTIFICATION',
+      STOP_AT_STATE: 'AWAITING_CASE_DETAILS_NOTIFICATION',
+      SETTLE_CLAIM_UNSPEC: 'Yes',
+    },
+  },
+
   // General applications. Each run stops once the application has been decided.
   // The claimant's solicitor applies to stay the claim, with notice, the defendant's solicitor responds and the judge
   // lists it for a hearing, which court staff schedule, then makes a free form order

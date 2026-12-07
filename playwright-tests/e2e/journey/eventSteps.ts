@@ -13,7 +13,10 @@ import { JourneyConfig } from './steps/journeyConfig.ts';
 
 // Whether the event belongs to the journey
 function inJourney(definition: EventDefinition<unknown>, c: JourneyConfig): boolean {
-  return definition.closesClaim !== undefined || definition.after?.[c.caseType] !== undefined;
+  if (definition.closesClaim !== undefined) {
+    return definition.closesClaim.journeys?.includes(c.caseType) ?? true;
+  }
+  return definition.after?.[c.caseType] !== undefined;
 }
 
 // Why the step is not run, known before the journey starts: the facts it needs, then the setting being off

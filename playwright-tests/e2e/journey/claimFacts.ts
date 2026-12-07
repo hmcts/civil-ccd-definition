@@ -38,6 +38,8 @@ export interface ClaimFacts {
   claimantSolicitorCanCloseClaim: Fact;
   // The claimant has not asked for default judgment, which replaces the defendants' steps and everything after them
   withoutDefaultJudgment: Fact;
+  // One claimant and one defendant
+  oneVOne: Fact;
 }
 
 // The states "Discontinue this claim" is offered in, and both "Settle this claim" events, which are also offered once
@@ -60,13 +62,14 @@ interface ClaimSettings {
   defaultJudgment: yesNo;
 }
 
-function sharedFacts(c: ClaimSettings): Pick<ClaimFacts, 'claimantSolicitorCanCloseClaim' | 'withoutDefaultJudgment'> {
+function sharedFacts(c: ClaimSettings): Pick<ClaimFacts, 'claimantSolicitorCanCloseClaim' | 'withoutDefaultJudgment' | 'oneVOne'> {
   return {
     claimantSolicitorCanCloseClaim: [[
       c.claimShape.defendants.length === 2 && c.claimShape.defendants.some((defendant) => defendant.solicitor === 'none'),
       'Skipping as the claimant\'s solicitor cannot settle or discontinue a claim against two defendants where one is a litigant in person',
     ]],
     withoutDefaultJudgment: [[c.defaultJudgment === yesNo.YES, 'Skipping as the claimant asked for default judgment (DEFAULT_JUDGMENT=Yes)']],
+    oneVOne: [[c.claimShape.claimants.length !== 1 || c.claimShape.defendants.length !== 1, 'Skipping as the claim is not 1v1']],
   };
 }
 

@@ -23,6 +23,8 @@ enum CaseStates {
   CASE_DISCONTINUED = 'CASE_DISCONTINUED',
   // A claim court staff have dismissed ("Dismiss case"), shown in XUI as "Claim Dismissed"
   CASE_DISMISSED = 'CASE_DISMISSED',
+  // A claim the claimant's solicitor cancelled before it was issued ("Cancel unissued claim")
+  UNISSUED_CLAIM_CANCELLED = 'UNISSUED_CLAIM_CANCELLED',
   // Shown in XUI as "Case Proceeds Offline"
   PROCEEDS_IN_HERITAGE_SYSTEM = 'PROCEEDS_IN_HERITAGE_SYSTEM',
 }

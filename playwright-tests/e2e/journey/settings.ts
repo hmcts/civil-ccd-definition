@@ -737,7 +737,9 @@ export const settings = {
 // The settings of the events in playwright-tests/eventFiles (see event.ts): each is turned on with <id>=Yes, and is for
 // the journeys the event belongs to, with its description as its notes
 const eventSettings: Record<string, Setting> = Object.fromEntries(eventDefinitions.map((definition) => {
-  const journeys: Journey[] = definition.closesClaim !== undefined ? ['SPECIFIED', 'UNSPECIFIED'] : Object.keys(definition.after ?? {}) as Journey[];
+  const journeys: Journey[] = definition.closesClaim !== undefined
+    ? definition.closesClaim.journeys ?? ['SPECIFIED', 'UNSPECIFIED']
+    : Object.keys(definition.after ?? {}) as Journey[];
   const { description } = definition;
   const notes = Object.fromEntries(journeys.map((journey) => [journey, typeof description === 'string' ? description : description[journey]]));
   return [definition.id, { values: yesNoValues, default: 'No', notes }];
@@ -787,8 +789,8 @@ export const settingRules: SettingRule[] = [
   },
   {
     journeys: bothJourneys,
-    problem: (s) => ((['SETTLE_CLAIM', 'DISCONTINUE_CLAIM', 'CASE_PROCEEDS_IN_CASEMAN', 'DISMISS_CASE'] as SettingName[]).filter((name) => s.isOn(name)).length > 1
-      ? 'Only one of SETTLE_CLAIM, DISCONTINUE_CLAIM, CASE_PROCEEDS_IN_CASEMAN and DISMISS_CASE=Yes can be set: each one closes the claim.'
+    problem: (s) => ((['SETTLE_CLAIM', 'DISCONTINUE_CLAIM', 'CASE_PROCEEDS_IN_CASEMAN', 'DISMISS_CASE', 'CANCEL_UNISSUED_CLAIM', 'SETTLE_CLAIM_UNSPEC'] as SettingName[]).filter((name) => s.isOn(name)).length > 1
+      ? 'Only one of SETTLE_CLAIM, DISCONTINUE_CLAIM, CASE_PROCEEDS_IN_CASEMAN, DISMISS_CASE=Yes, CANCEL_UNISSUED_CLAIM=Yes and SETTLE_CLAIM_UNSPEC=Yes can be set: each one closes the claim.'
       : undefined),
   },
 

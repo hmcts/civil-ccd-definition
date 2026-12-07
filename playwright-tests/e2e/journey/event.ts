@@ -22,9 +22,9 @@ export interface EventDefinition<Answers = undefined> {
   user: SessionUserKey;
   // The step it comes after, in each journey it belongs to (only those journeys get it)
   after?: Partial<Record<Journey, string>>;
-  // For an event that closes the claim: the states it is offered in. It goes at the end of both journeys, and runs even
-  // where STOP_AT_STATE or STOP_AFTER_TEST stopped the journey.
-  closesClaim?: { offeredIn: caseStates[] };
+  // For an event that closes the claim: the states it is offered in, and the journeys it belongs to (both when left
+  // out). It goes at the end of those journeys, and runs even where STOP_AT_STATE or STOP_AFTER_TEST stopped the journey.
+  closesClaim?: { offeredIn: caseStates[]; journeys?: Journey[] };
   // Facts about the claim it needs (claimFacts.ts), such as defendant1HasSolicitor. A fact only one journey has (such as
   // reachesMediation) can only be used by an event in that journey.
   onlyWhen?: Array<keyof SpecifiedClaimFacts | keyof UnspecifiedClaimFacts>;
