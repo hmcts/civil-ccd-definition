@@ -189,6 +189,35 @@ const pollNotificationAudit = async (
   return [...collected.values()];
 };
 
+const collectRpaEvents = (node, found = []) => {
+  if (Array.isArray(node)) {
+    node.forEach(item => collectRpaEvents(item, found));
+  } else if (node && typeof node === 'object') {
+    if (node.eventCode !== undefined && node.eventCode !== null) {
+      found.push(node);
+    }
+    Object.values(node).forEach(value => collectRpaEvents(value, found));
+  }
+  return found;
+};
+
+const fetchRpaFeed = async (forCaseId, {unspec = false, activeJudgmentState, withoutActiveJudgment = false} = {}) => {
+  const response = await apiRequest.fetchCaseDetails(config.adminUser, forCaseId);
+  const cd = Object.assign({}, response.case_data, {ccdCaseReference: forCaseId, ccdState: response.state});
+  if (withoutActiveJudgment) {
+    delete cd.activeJudgment;
+  } else if (activeJudgmentState) {
+    cd.activeJudgment = Object.assign({}, cd.activeJudgment, {state: activeJudgmentState});
+  }
+  const rpa = unspec ? await testingSupport.getRpaJson(cd) : await testingSupport.getRpaJsonSpec(cd);
+  const events = collectRpaEvents(JSON.parse(rpa));
+  const judgmentState = cd.activeJudgment ? cd.activeJudgment.state : 'none';
+  console.log(`RPA event codes for case ${forCaseId} (state ${response.state}, activeJudgment.state ${judgmentState}): [${events.map(e => e.eventCode).join(',')}]`);
+  return {events, caseData: cd, judgmentState};
+};
+
+const londonDate = value => new Intl.DateTimeFormat('en-CA', {timeZone: 'Europe/London'}).format(new Date(value));
+
 module.exports = {
 
   /**
@@ -512,6 +541,79 @@ module.exports = {
     const rpa = String(await testingSupport.getRpaJsonSpec(cd));
     console.log(`RPA payload (first 600): ${rpa.slice(0, 600)}`);
     assert.isTrue(rpa.length > 100 && rpa.trim().startsWith('{'), 'expected a non-empty RPA robotics JSON payload');
+  },
+
+  verifyRpaEvent: async (eventCode, expectedInFeed, options = {}) => {
+    const forCaseId = options.caseId || caseId;
+    const {events, judgmentState} = await fetchRpaFeed(forCaseId, options);
+    const codes = events.map(e => String(e.eventCode));
+    if (expectedInFeed) {
+      assert.include(codes, eventCode,
+        `expected RPA event ${eventCode} for case ${forCaseId} (activeJudgment.state ${judgmentState}), got [${codes.join(',')}]`);
+    } else {
+      assert.notInclude(codes, eventCode,
+        `RPA event ${eventCode} must not be sent for case ${forCaseId} (activeJudgment.state ${judgmentState}), got [${codes.join(',')}]`);
+    }
+  },
+
+  verifyRpaMiscEvent: async (text, options = {}) => {
+    const forCaseId = options.caseId || caseId;
+    const {events} = await fetchRpaFeed(forCaseId, options);
+    const miscTexts = events.map(e => (e.eventDetails && e.eventDetails.miscText) || '');
+    assert.isTrue(miscTexts.some(t => t.endsWith(text)),
+      `expected RPA misc event "${text}" for case ${forCaseId}, got ${JSON.stringify(miscTexts)}`);
+  },
+
+  verifyRpaDefaultJudgmentNotReported: async () => {
+    const {events, judgmentState} = await fetchRpaFeed(caseId);
+    const codes = events.map(e => String(e.eventCode));
+    const judgmentRecorded = events.filter(e => e.eventDetails && e.eventDetails.miscText === 'Judgment recorded.');
+    assert.notInclude(codes, '230',
+      `default judgment must not be reported for case ${caseId} (activeJudgment.state ${judgmentState}), got [${codes.join(',')}]`);
+    assert.isEmpty(judgmentRecorded,
+      `"Judgment recorded." must not be sent for case ${caseId} (activeJudgment.state ${judgmentState})`);
+  },
+
+  verifyRpaDefaultJudgmentReported: async () => {
+    const {events, caseData} = await fetchRpaFeed(caseId);
+    const defaultJudgments = events.filter(e => String(e.eventCode) === '230');
+    assert.lengthOf(defaultJudgments, 1, `expected one default judgment (230) in the RPA feed for case ${caseId}`);
+    const judgment = caseData.activeJudgment || (caseData.historicJudgment || []).map(j => j.value).pop();
+    assert.ok(judgment && judgment.issueDate, `expected a granted judgment with an issue date on case ${caseId}`);
+    assert.equal(londonDate(defaultJudgments[0].dateReceived), judgment.issueDate,
+      `expected the default judgment (230) to be dated the issue date ${judgment.issueDate}, got ${defaultJudgments[0].dateReceived}`);
+  },
+
+  verifyDjRequestDataCleared: async () => {
+    const cd = (await apiRequest.fetchCaseDetails(config.adminUser, caseId)).case_data;
+    for (const field of ['defendantDetailsSpec', 'paymentTypePBASpec']) {
+      assert.isTrue(cd[field] === null || cd[field] === undefined, `expected ${field} cleared on case ${caseId}, got ${JSON.stringify(cd[field])}`);
+    }
+  },
+
+  addCaseNote: async (user) => {
+    await apiRequest.setupTokens(user);
+    eventName = 'ADD_CASE_NOTE';
+    caseData = await apiRequest.startEvent(eventName, caseId);
+    const caseNote = {userInput: require('../fixtures/events/addCaseNote.js').valid};
+    for (let pageId of Object.keys(caseNote.userInput)) {
+      await assertValidData(caseNote, pageId);
+    }
+    const state = (await apiRequest.fetchCaseDetails(config.adminUser, caseId)).state;
+    await assertSubmittedEvent(state);
+    await waitForFinishedBusinessProcess(caseId);
+  },
+
+  caseProceedsInCaseman: async (user) => {
+    await apiRequest.setupTokens(user);
+    eventName = 'CASE_PROCEEDS_IN_CASEMAN';
+    caseData = await apiRequest.startEvent(eventName, caseId);
+    const proceedsInCaseman = {userInput: require('../fixtures/events/caseProceedsInCasemanSpec.js').valid};
+    for (let pageId of Object.keys(proceedsInCaseman.userInput)) {
+      await assertValidData(proceedsInCaseman, pageId);
+    }
+    await assertSubmittedEvent('PROCEEDS_IN_HERITAGE_SYSTEM');
+    await waitForFinishedBusinessProcess(caseId);
   },
 
   verifyActiveJudgmentState: async (expectedState) => {
@@ -985,6 +1087,34 @@ module.exports = {
     const backdated = `${p.year}-${p.month}-${p.day}T${hour}:${p.minute}:${p.second}`;
     await testingSupport.updateCaseData(caseId, {'joDJCreatedDate': backdated});
     console.log(`joDJCreatedDate backdated to ${backdated} (Europe/London, ${hoursAgo}h ago)`);
+  },
+
+  setJoDJCreatedDate: async (requestedAt) => {
+    await testingSupport.updateCaseData(caseId, {'joDJCreatedDate': requestedAt});
+    console.log(`joDJCreatedDate set to ${requestedAt} (Europe/London)`);
+  },
+
+  verifyJudgmentReleasedByScheduler: async (forCaseId, expectedReleased, maxAttempts = 24, intervalMs = 5000) => {
+    let state;
+    let judgmentState;
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      const response = await apiRequest.fetchCaseDetails(config.adminUser, forCaseId);
+      const cd = response.case_data || {};
+      state = response.state;
+      judgmentState = cd.activeJudgment && cd.activeJudgment.state;
+      if (!expectedReleased || (state === 'All_FINAL_ORDERS_ISSUED' && judgmentState === 'ISSUED')) {
+        break;
+      }
+      await new Promise(resolve => setTimeout(resolve, intervalMs));
+    }
+    if (expectedReleased) {
+      assert.equal(state, 'All_FINAL_ORDERS_ISSUED', `expected case ${forCaseId} released by the scheduler, got state ${state}`);
+      assert.equal(judgmentState, 'ISSUED', `expected activeJudgment ISSUED on case ${forCaseId}, got ${judgmentState}`);
+    } else {
+      assert.equal(state, 'JUDGMENT_REQUESTED', `expected case ${forCaseId} held in the buffer, got state ${state}`);
+      assert.equal(judgmentState, 'PENDING_ISSUE', `expected activeJudgment PENDING_ISSUE on case ${forCaseId}, got ${judgmentState}`);
+    }
+    console.log(`case ${forCaseId}: state=${state}, activeJudgment.state=${judgmentState}`);
   },
 
   listSchedulers: async (user = config.applicantSolicitorUser) => {
