@@ -14,8 +14,6 @@ const part36RejectionDocument = () => ([{
 }]);
 
 module.exports = {
-  // Adds the "Without prejudice / Part 36 offers or rejections" upload to an applicant
-  // evidence upload payload (fast/intermediate/multi or small claims track).
   addPart36RejectionUpload: (eventData) => {
     const valid = eventData.valid;
     if (valid.DocumentSelectionFastTrack) {

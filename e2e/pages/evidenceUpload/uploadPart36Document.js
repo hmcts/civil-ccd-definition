@@ -37,7 +37,6 @@ module.exports = {
     await I.clickContinue();
   },
 
-  // Ticks only "Without prejudice/Part 36 offers or rejections" on the fast or small track selection page
   async selectPart36Rejection(track = 'fast') {
     const checkbox = track === 'small' ? this.fields.part36SelectionSmall : this.fields.part36SelectionFast;
     await I.waitForElement(checkbox, 30);

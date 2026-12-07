@@ -455,7 +455,6 @@ export default class CivilServiceRequests extends ServiceAuthProviderRequests(Ba
     console.log(`Case data successfully updated, caseId: ${caseId}`);
   }
 
-  // Case data as civil-citizen-ui reads it for a citizen (civil-service GET /cases/{caseId})
   async fetchCaseFromCivilService(user: User, caseId: number): Promise<Record<string, any>> {
     console.log(`Fetching case from civil-service, caseId: ${caseId}, user: ${user.name}`);
     const url = `${urls.civilService}/cases/${caseId}`;
@@ -467,7 +466,6 @@ export default class CivilServiceRequests extends ServiceAuthProviderRequests(Ba
     return responseJson;
   }
 
-  // Document download through civil-service (CDAM with the user's token), as civil-citizen-ui does
   async downloadDocument(user: User, documentId: string, caseId: number) {
     console.log(`Downloading document: ${documentId}, caseId: ${caseId}, user: ${user.name}`);
     const url = `${urls.civilService}/case/document/downloadDocument/${documentId}?caseId=${caseId}`;

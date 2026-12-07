@@ -20,8 +20,6 @@ const findCategory = (categories = [], categoryId) => {
   return null;
 };
 
-// Checks that one Part 36 rejection document was saved on the case by an evidence upload,
-// filed under the "Without prejudice/Part 36 offers or rejections" category.
 const verifyPart36DocumentUploaded = async (user, caseId, documentField = 'documentPart36Rejection') => {
   console.log(`Verifying Part 36 document (${documentField}) for case id ${caseId}`);
   const caseDetails = await apiRequest.fetchCaseDetails(user, caseId);
@@ -37,11 +35,9 @@ const verifyPart36DocumentUploaded = async (user, caseId, documentField = 'docum
   assert.isNotEmpty(document.document_url, 'document_url');
   assert.isNotEmpty(document.document_binary_url, 'document_binary_url');
   assert.isNotEmpty(document.document_filename, 'document_filename');
-  // civil-service only sets the category when the part36-enabled flag is on
   assert.equal(document.category_id, WITHOUT_PREJUDICE_CATEGORY,
     'Part 36 document should be in the WithoutPrejudice category (is part36-enabled on?)');
 
-  // civil-service clears the "Without prejudice" tick boxes once the upload is submitted
   ['withoutPrejudiceSelectionEvidence', 'withoutPrejudiceSelectionEvidenceSmallClaim',
     'withoutPrejudiceSelectionEvidenceSmallClaimRes'].forEach(field =>
     assert.notExists(caseData[field], `${field} should be cleared after submit`));
@@ -51,7 +47,6 @@ const verifyPart36DocumentUploaded = async (user, caseId, documentField = 'docum
   console.log(`Part 36 document verified for case id ${caseId}: ${document.document_filename}`);
 };
 
-// Case File View: the document should sit in the Without prejudice folder
 const assertInWithoutPrejudiceFolder = async (user, caseId, documentUrl) => {
   const caseFileView = await apiRequest.fetchCategoriesAndDocuments(user, caseId);
   const category = findCategory(caseFileView.categories, WITHOUT_PREJUDICE_CATEGORY);
@@ -60,7 +55,6 @@ const assertInWithoutPrejudiceFolder = async (user, caseId, documentUrl) => {
   assert.isTrue(inFolder, `Part 36 document should be listed in the ${WITHOUT_PREJUDICE_CATEGORY} folder in Case File View`);
 };
 
-// A caseworker uploads a Part 36 document through the Manage Documents event.
 const uploadPart36DocumentAsCaseworker = async (caseworkerUser, caseId) => {
   console.log(`Caseworker ${caseworkerUser.email} uploading Part 36 document for case id ${caseId}`);
   await apiRequest.setupTokens(caseworkerUser);
@@ -86,8 +80,6 @@ const uploadPart36DocumentAsCaseworker = async (caseworkerUser, caseId) => {
   assert.equal(response.status, 201, 'Manage Documents event should be submitted');
 };
 
-// Checks one caseworker-uploaded Part 36 document is on the case and filed under WithoutPrejudice.
-// manageDocuments is only readable by caseworker roles and citizens, so check as the caseworker.
 const verifyPart36DocumentUploadedByCaseworker = async (caseworkerUser, caseId) => {
   console.log(`Verifying caseworker-uploaded Part 36 document for case id ${caseId}`);
   await apiRequest.setupTokens(caseworkerUser);
@@ -101,7 +93,6 @@ const verifyPart36DocumentUploadedByCaseworker = async (caseworkerUser, caseId) 
   assert.exists(documentLink, 'Part 36 document should have a file attached');
   assert.isNotEmpty(documentLink.document_url, 'document_url');
   assert.isNotEmpty(documentLink.document_filename, 'document_filename');
-  // civil-service only sets the category when the part36-enabled flag is on
   assert.equal(documentLink.category_id, WITHOUT_PREJUDICE_CATEGORY,
     'Part 36 document should be in the WithoutPrejudice category (is part36-enabled on?)');
 
@@ -110,9 +101,6 @@ const verifyPart36DocumentUploadedByCaseworker = async (caseworkerUser, caseId) 
   console.log(`Caseworker Part 36 document verified for case id ${caseId}: ${documentLink.document_filename}`);
 };
 
-// Checks a citizen (LiP) gets the Part 36 document the way civil-citizen-ui does: the case from
-// civil-service with the citizen's token (CUI builds its "Without Prejudice" documents section from
-// this), then the file itself through civil-service's document download.
 const verifyPart36DocumentVisibleToCitizen = async (citizenUser, caseId, documentField = 'documentPart36Rejection') => {
   console.log(`Verifying citizen ${citizenUser.email} can see Part 36 document (${documentField}) for case id ${caseId}`);
   const caseDetails = await apiRequest.fetchCaseFromCivilService(citizenUser, caseId);
@@ -135,8 +123,6 @@ const verifyPart36DocumentVisibleToCitizen = async (citizenUser, caseId, documen
   console.log(`Citizen can see and download Part 36 document for case id ${caseId}: ${document.document_filename}`);
 };
 
-// Finds the uploaded Part 36 document's file: 'LR' = legal rep evidence upload (documentPart36Rejection),
-// 'CASEWORKER' = Manage Documents upload (manageDocuments with the Part 36 document type).
 const findPart36Document = (caseData, uploadedBy) => {
   if (uploadedBy === 'CASEWORKER') {
     const docs = (caseData.manageDocuments || [])
@@ -150,8 +136,6 @@ const findPart36Document = (caseData, uploadedBy) => {
   return docs[0].value.document;
 };
 
-// Checks another user (e.g. a judge or hearing centre admin) can view the uploaded Part 36 document:
-// it is on the case for them, listed in their Case File View Without prejudice folder, and they can open the file.
 const verifyPart36DocumentViewableBy = async (user, caseId, uploadedBy = 'LR') => {
   console.log(`Verifying ${user.email} can view the ${uploadedBy}-uploaded Part 36 document for case id ${caseId}`);
   await apiRequest.setupTokens(user);

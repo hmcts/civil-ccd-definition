@@ -18,7 +18,6 @@ Scenario('1v2DS spec full defence - judge draws fast track WITHOUT sum of damage
   await api_spec.createClaimWithRepresentedRespondent(config.applicantSolicitorUser, 'ONE_V_TWO');
   await api_spec.defendantResponse(config.defendantSolicitorUser, 'FULL_DEFENCE1', 'ONE_V_ONE_DIF_SOL', 'AWAITING_RESPONDENT_ACKNOWLEDGEMENT');
   await api_spec.defendantResponse(config.secondDefendantSolicitorUser, 'FULL_DEFENCE2', 'ONE_V_ONE_DIF_SOL', 'AWAITING_APPLICANT_INTENTION');
-  // 1v2 different solicitors: the claimant response uses the single-response data (as the 1v2DS mediation journey does)
   await api_spec.claimantResponse(config.applicantSolicitorUser, 'FULL_DEFENCE', 'ONE_V_ONE', 'JUDICIAL_REFERRAL');
   await api_spec.createSDO(judgeUser, 'CREATE_FAST_NO_SUM');
   await api_spec.uploadPart36DocumentAsCaseworker(config.adminUser);

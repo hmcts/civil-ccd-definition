@@ -72,7 +72,6 @@ const expectDownloadable = async (
 };
 
 export default class Part36Helper {
-  // Claimant LR upload: one document, WithoutPrejudice category, selection fields cleared, Case File View folder
   static async verifyUploaded(
     requestsFactory: RequestsFactory,
     user: User,
@@ -93,7 +92,6 @@ export default class Part36Helper {
     console.log(`Part 36 document verified for case id ${caseId}: ${document.document_filename}`);
   }
 
-  // Another user (e.g. judge, hearing centre admin) can see the document in case data and Case File View and download it
   static async verifyViewableBy(
     requestsFactory: RequestsFactory,
     user: User,
@@ -109,7 +107,6 @@ export default class Part36Helper {
     console.log(`${user.name} can view the Part 36 document for case id ${caseId}`);
   }
 
-  // The citizen sees the document as civil-citizen-ui does: civil-service GET /cases/{id}, then download
   static async verifyVisibleToCitizen(
     requestsFactory: RequestsFactory,
     citizenUser: User,

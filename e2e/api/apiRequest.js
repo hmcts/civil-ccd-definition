@@ -142,21 +142,18 @@ module.exports = {
   },
 
   fetchCaseDetails,
-  // The case as civil-citizen-ui loads it for a citizen: civil-service GET /cases/{id} with the user's token
   fetchCaseFromCivilService: async (user, caseId) => {
     const userAuth = await idamHelper.accessToken(user);
     return await restHelper.retriedRequest(
       `${config.url.civilService}/cases/${caseId}`, getRequestHeaders(userAuth), null, 'GET', 200)
       .then(response => response.json());
   },
-  // Document download as civil-citizen-ui does it for a citizen (civil-service -> CDAM with the user's token)
   downloadDocumentFromCivilService: async (user, documentId, caseId) => {
     const userAuth = await idamHelper.accessToken(user);
     return await restHelper.retriedRequest(
       `${config.url.civilService}/case/document/downloadDocument/${documentId}?caseId=${caseId}`,
       getRequestHeaders(userAuth), null, 'GET', 200);
   },
-  // Case File View (documents grouped by category) from the CCD data store
   fetchCategoriesAndDocuments: async (user, caseId) => {
     const userAuth = await idamHelper.accessToken(user);
     return await restHelper.retriedRequest(

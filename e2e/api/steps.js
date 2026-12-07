@@ -1270,7 +1270,6 @@ module.exports = {
     await verifyPart36DocumentUploadedByCaseworker(caseworkerUser, caseId);
   },
 
-  // uploadedBy: 'LR' or 'CASEWORKER'
   verifyPart36DocumentViewableBy: async (user, uploadedBy = 'LR') => {
     await verifyPart36DocumentViewableBy(user, caseId, uploadedBy);
   },

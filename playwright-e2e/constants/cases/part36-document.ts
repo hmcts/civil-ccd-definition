@@ -1,4 +1,3 @@
-// Part 36 offer rejection documents (Without prejudice / Part 36 offers or rejections)
 const part36Document = {
   description: 'Part 36 offer rejection letter',
   caseworkerDocumentName: 'Part 36 offer rejection - caseworker upload',

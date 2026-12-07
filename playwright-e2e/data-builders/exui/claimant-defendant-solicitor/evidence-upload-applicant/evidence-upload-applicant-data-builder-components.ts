@@ -164,7 +164,6 @@ const documentUploadSmallClaim = async (
   }
 };
 
-// Ticks only "Without prejudice/Part 36 offers or rejections" on the selection page for the track
 const documentSelectionPart36 = (claimTrack: ClaimTrack) => {
   if (claimTrack === ClaimTrack.SMALL_CLAIM)
     return {

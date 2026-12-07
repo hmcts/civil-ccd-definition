@@ -678,7 +678,6 @@ module.exports = {
     await waitForFinishedBusinessProcess(caseId);
   },
 
-  // Legal rep claimant uploads evidence through the CCD event (not the citizen route).
   evidenceUploadApplicantLR: async (user, uploadPart36 = false) => {
     await apiRequest.setupTokens(user);
     eventName = 'EVIDENCE_UPLOAD_APPLICANT';
