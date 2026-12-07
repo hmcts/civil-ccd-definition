@@ -281,6 +281,90 @@ Scenario('API-36 unspec interlocutory judgment - RPA feed still reports 252 (DTS
   await api_spec_cui.verifyRpaEvent('252', true, {caseId, unspec: true});
 }).retry(2).tag('@ui-judgment-buffer @api-judgment-lifecycle @api-rpa-cjes');
 
+// Judgment buffer release date (DTSCCI-3663 AC1, DTSCCI-7209): a judgment requested on any day is released by the
+// scheduler run on the 3rd working day after it (weekends and England and Wales bank holidays excluded).
+const londonToday = () => new Intl.DateTimeFormat('en-CA', {timeZone: 'Europe/London'}).format(new Date());
+
+const addDays = (date, days) => {
+  const d = new Date(`${date}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+};
+
+const getBankHolidays = async () => {
+  const response = await fetch('https://www.gov.uk/bank-holidays.json');
+  const bankHolidays = await response.json();
+  return new Set(bankHolidays['england-and-wales'].events.map(e => e.date));
+};
+
+const releaseDate = (requestDate, bankHolidays) => {
+  let date = requestDate;
+  let workingDays = 0;
+  while (workingDays < 3) {
+    date = addDays(date, 1);
+    const day = new Date(`${date}T00:00:00Z`).getUTCDay();
+    if (day !== 0 && day !== 6 && !bankHolidays.has(date)) {
+      workingDays++;
+    }
+  }
+  return date;
+};
+
+const lastRequestDateReleasedToday = (today, bankHolidays) => {
+  let date = addDays(today, -1);
+  while (releaseDate(date, bankHolidays) > today) {
+    date = addDays(date, -1);
+  }
+  return date;
+};
+
+const lastWeekendBefore = (today) => {
+  let date = addDays(today, -1);
+  while (new Date(`${date}T00:00:00Z`).getUTCDay() !== 6) {
+    date = addDays(date, -1);
+  }
+  return date;
+};
+
+// Requests are listed with the expected outcome of today's run. The last one must be released, so the scheduler
+// is known to have run with every case indexed before the held ones are checked.
+const runSchedulerForRequests = async (api_spec_cui, requests) => {
+  const cases = [];
+  for (const request of requests) {
+    const caseId = await requestDjHeldInBuffer(api_spec_cui);
+    await api_spec_cui.setJoDJCreatedDate(request.requestedAt);
+    cases.push({caseId, ...request});
+  }
+  await api_spec_cui.runScheduler('JudgementBuffer');
+  await api_spec_cui.verifyJudgmentBufferIssued();
+  for (const c of cases) {
+    console.log(`requested ${c.requestedAt}, today ${londonToday()}, expected released: ${c.released}`);
+    await api_spec_cui.verifyJudgmentReleasedByScheduler(c.caseId, c.released);
+    await api_spec_cui.verifyRpaEvent('230', c.released, {caseId: c.caseId});
+  }
+};
+
+Scenario('API-38 scheduler releases a request made on the last day due today and holds one made at midnight after it (DTSCCI-7209)', async ({api_spec_cui}) => {
+  if (!judgmentBufferEnabled) return;
+  const bankHolidays = await getBankHolidays();
+  const lastDay = lastRequestDateReleasedToday(londonToday(), bankHolidays);
+  await runSchedulerForRequests(api_spec_cui, [
+    {requestedAt: `${addDays(lastDay, 1)}T00:00:00`, released: false},
+    {requestedAt: `${lastDay}T23:59:59`, released: true},
+  ]);
+}).retry(1).tag('@api-judgment-lifecycle');
+
+Scenario('API-39 scheduler releases Friday and weekend requests on the 3rd working day after them, not before (DTSCCI-7209)', async ({api_spec_cui}) => {
+  if (!judgmentBufferEnabled) return;
+  const bankHolidays = await getBankHolidays();
+  const today = londonToday();
+  const saturday = lastWeekendBefore(today);
+  const requests = [`${addDays(saturday, -1)}T00:00:00`, `${saturday}T12:00:00`, `${addDays(saturday, 1)}T23:59:59`]
+    .map(requestedAt => ({requestedAt, released: releaseDate(requestedAt.slice(0, 10), bankHolidays) <= today}));
+  const control = {requestedAt: `${addDays(saturday, -7)}T12:00:00`, released: true};
+  await runSchedulerForRequests(api_spec_cui, [...requests, control]);
+}).retry(1).tag('@api-judgment-lifecycle');
+
 // Skipped until DTSCCI-7241 is fixed.
 Scenario.skip('API-37 judgment cancelled during the buffer - DJ request data cleared from the case (DTSCCI-7241)', async ({api_spec_cui}) => {
   if (!judgmentBufferEnabled) return;

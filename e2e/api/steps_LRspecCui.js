@@ -1082,6 +1082,34 @@ module.exports = {
     console.log(`joDJCreatedDate backdated to ${backdated} (Europe/London, ${hoursAgo}h ago)`);
   },
 
+  setJoDJCreatedDate: async (requestedAt) => {
+    await testingSupport.updateCaseData(caseId, {'joDJCreatedDate': requestedAt});
+    console.log(`joDJCreatedDate set to ${requestedAt} (Europe/London)`);
+  },
+
+  verifyJudgmentReleasedByScheduler: async (forCaseId, expectedReleased, maxAttempts = 24, intervalMs = 5000) => {
+    let state;
+    let judgmentState;
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      const response = await apiRequest.fetchCaseDetails(config.adminUser, forCaseId);
+      const cd = response.case_data || {};
+      state = response.state;
+      judgmentState = cd.activeJudgment && cd.activeJudgment.state;
+      if (!expectedReleased || (state === 'All_FINAL_ORDERS_ISSUED' && judgmentState === 'ISSUED')) {
+        break;
+      }
+      await new Promise(resolve => setTimeout(resolve, intervalMs));
+    }
+    if (expectedReleased) {
+      assert.equal(state, 'All_FINAL_ORDERS_ISSUED', `expected case ${forCaseId} released by the scheduler, got state ${state}`);
+      assert.equal(judgmentState, 'ISSUED', `expected activeJudgment ISSUED on case ${forCaseId}, got ${judgmentState}`);
+    } else {
+      assert.equal(state, 'JUDGMENT_REQUESTED', `expected case ${forCaseId} held in the buffer, got state ${state}`);
+      assert.equal(judgmentState, 'PENDING_ISSUE', `expected activeJudgment PENDING_ISSUE on case ${forCaseId}, got ${judgmentState}`);
+    }
+    console.log(`case ${forCaseId}: state=${state}, activeJudgment.state=${judgmentState}`);
+  },
+
   listSchedulers: async (user = config.applicantSolicitorUser) => {
     const names = await apiRequest.listSchedulers(user);
     console.log(`Registered schedulers: ${JSON.stringify(names)}`);
