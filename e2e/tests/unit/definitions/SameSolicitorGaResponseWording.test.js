@@ -35,6 +35,11 @@ describe('1V2 same solicitor GA response wording', () => {
       FieldType: 'YesOrNo',
       SecurityClassification: 'Public'
     });
+    expect(getEventField('respondent2SameLegalRepresentative')).to.include({
+      DisplayContext: 'MANDATORY',
+      PageID: 'GARespondentRespScreen',
+      PageShowCondition: 'respondent2SameLegalRepresentative = "DO_NOT_SHOW_IN_UI"'
+    });
   });
 
   it('uses the approved wording for the standard and Vary Payment Terms journeys', () => {
