@@ -89,6 +89,8 @@
     "test:playwright:setup:civil-service:ci": "./bin/run-commands-series.sh -c \"yarn test:playwright:setup:data:ci\" \"yarn test:playwright:setup:exui-users-data:ci\" \"yarn test:playwright:setup:cui-users:ci\" \"yarn test:playwright:setup:cui-users-data:ci\"",
     "test:playwright:civil-service-master-pr-smoke:ci": "PLAYWRIGHT_JUNIT_OUTPUT_FILE=test-results/smoke/results.xml PLAYWRIGHT_SMOKE=true npx playwright test --project civil-service-master-pr-smoke --no-deps",
     "test:playwright:civil-service-pr:ci": "PLAYWRIGHT_FUNCTIONAL=true npx playwright test --project civil-service-pr --no-deps",
+    "test:playwright:civil-service-and-civil-ccd-master-pr-smoke:ci": "PLAYWRIGHT_JUNIT_OUTPUT_FILE=test-results/smoke/results.xml PLAYWRIGHT_SMOKE=true npx playwright test --project civil-service-master-pr-smoke --project civil-ccd-master-pr-smoke --no-deps",
+    "test:playwright:civil-service-and-civil-ccd-pr:ci": "PLAYWRIGHT_FUNCTIONAL=true npx playwright test --project civil-service-pr --project civil-ccd-pr --no-deps",
     "test:playwright:civil-service-master:ci": "PLAYWRIGHT_FUNCTIONAL=true npx playwright test --project civil-service-master --no-deps",
     "test:playwright:civil-service-nightly-smoke:ci": "PLAYWRIGHT_SMOKE=true npx playwright test --project civil-service-nightly-smoke --no-deps",
     "test:playwright:civil-service-nightly:ci": "PLAYWRIGHT_FUNCTIONAL=true npx playwright test --project civil-service-nightly --no-deps",
@@ -237,7 +239,7 @@
     "@axe-core/playwright": "^4.10.0",
     "@eslint/js": "^10.0.0",
     "@faker-js/faker": "^10.0.0",
-    "@playwright/test": "1.65.1",
+    "@playwright/test": "1.65.2",
     "@types/node": "^26.0.0",
     "@typescript-eslint/eslint-plugin": "^8.0.0",
     "@typescript-eslint/parser": "^8.0.0",
@@ -264,7 +266,7 @@
     "mochawesome": "^8.0.0",
     "node-cache": "^5.1.2",
     "node-fetch": "^3.0.0",
-    "playwright-core": "1.65.1",
+    "playwright-core": "1.65.2",
     "prettier": "^3.3.3",
     "proper-lockfile": "^4.1.2",
     "totp-generator": "^2.0.0",
@@ -276,8 +278,8 @@
     "zod": "^4.3.6"
   },
   "resolutions": {
-    "axios@npm:^0.26.0": "npm:axios@1.21.1",
-    "axios@npm:1.6.3": "npm:axios@1.21.1",
+    "axios@npm:^0.26.0": "npm:axios@1.22.0",
+    "axios@npm:1.6.3": "npm:axios@1.22.0",
     "minimatch": "^11.0.0",
     "js-yaml": "^5.0.0"
   },
