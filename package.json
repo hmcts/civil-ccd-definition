@@ -297,6 +297,7 @@
     "test:journeys:generate-report": "allure generate playwright-allure-journeys-results --clean -o playwright-allure-journeys-report",
     "check:scenarios": "ts-node --transpile-only -O '{\"module\":\"commonjs\",\"allowImportingTsExtensions\":true,\"esModuleInterop\":true}' playwright-tests/scripts/check-scenarios.ts",
     "list:steps": "ts-node --transpile-only -O '{\"module\":\"commonjs\",\"allowImportingTsExtensions\":true,\"esModuleInterop\":true}' playwright-tests/scripts/list-steps.ts",
+    "run:command": "ts-node --transpile-only -O '{\"module\":\"commonjs\",\"allowImportingTsExtensions\":true,\"esModuleInterop\":true}' playwright-tests/scripts/run-command.ts",
     "prepare": "husky"
   },
   "license": "MIT",

@@ -17,6 +17,8 @@ const guides: Array<{ file: string; journey?: Journey }> = [
   { file: 'RUNNING_SPECIFIED_TESTS.md', journey: 'SPECIFIED' },
   { file: 'RUNNING_UNSPECIFIED_TESTS.md', journey: 'UNSPECIFIED' },
   { file: 'ADDING_AN_EVENT.md' },
+  { file: 'scripts/list-steps.md' },
+  { file: 'scripts/run-command.md' },
 ];
 
 const tableStart = '<!-- The claim parameters below are written from e2e/journey/settings.ts by yarn guides:generate: change them there, not here -->';

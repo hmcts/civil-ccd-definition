@@ -46,6 +46,19 @@ export const journeys: Journey[] = [
 
 const states: string[] = Object.values(caseStates);
 
+// The problems in a validate() failure. It fails with an expect error, whose message is the problem, then a blank line
+// and Playwright's Expected/Received text. A settings failure lists one problem per "  - " line under "Invalid
+// settings:", and each of those is returned on its own.
+function validateProblems(error: Error): string[] {
+  const lines = String(error.message).split('\n');
+  const end = lines.findIndex((line) => line.trim() === '');
+  const message = end === -1 ? lines : lines.slice(0, end);
+  if (message[0] === 'Invalid settings:') {
+    return message.slice(1).map((line) => line.replace(/^\s*-\s*/, ''));
+  }
+  return [message.join(' ')];
+}
+
 // The problems with one scenario's settings, empty when there are none: the checks the journey runs before its first
 // step (the config's validate and each step's invalidIf), and whether STOP_AFTER_TEST, STOP_AT_STATE, API_UNTIL and
 // API_FROM name real steps and states
@@ -54,21 +67,26 @@ export function problemsWith(journey: Journey, scenario: Scenario): string[] {
   const problems: string[] = [];
   try {
     const { validate, steps, context } = journey.build(scenario);
-    validate();
-    const stops = { stopAtState: context.stopAtState, stopAfterTest: STOP_AFTER_TEST };
-    problems.push(...steps.flatMap((step) => (step.invalidIf?.(stops) ?? []).filter(([invalid]) => invalid).map(([, problem]) => problem)));
+    // Checked whether or not validate passes, so a misnamed step is reported with the other problems
     if (STOP_AFTER_TEST !== undefined && !/^test\d+$/.test(STOP_AFTER_TEST)
       && !steps.some((step) => step.name === STOP_AFTER_TEST || step.group === STOP_AFTER_TEST)) {
       problems.push(`STOP_AFTER_TEST=${STOP_AFTER_TEST} is not one of the journey's steps`);
     }
+    try {
+      validate();
+    } catch (error) {
+      problems.push(...validateProblems(error as Error));
+      return problems;
+    }
+    const stops = { stopAtState: context.stopAtState, stopAfterTest: STOP_AFTER_TEST };
+    problems.push(...steps.flatMap((step) => (step.invalidIf?.(stops) ?? []).filter(([invalid]) => invalid).map(([, problem]) => problem)));
     for (const [setting, state] of [['STOP_AT_STATE', STOP_AT_STATE], ['API_UNTIL', API_UNTIL], ['API_FROM', API_FROM]]) {
       if (state !== undefined && !states.includes(state)) {
         problems.push(`${setting}=${state} is not a case state`);
       }
     }
   } catch (error) {
-    // validate() fails with an expect error, whose message starts with the problem
-    problems.push(String((error as Error).message).split('\n').slice(0, 3).join(' '));
+    problems.push(String((error as Error).message).split('\n')[0]);
   }
   return problems;
 }

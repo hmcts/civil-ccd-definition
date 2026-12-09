@@ -563,7 +563,7 @@ Add the setting to a named scenario in `playwright-tests/scenarios/specifiedScen
 A scenario that sets a name that isn't a setting, or one only the other journey has, fails before it starts. Run it by its tag to check it:
 
 ```bash
-ENV=aat SCENARIOS=Yes npx playwright test playwright-tests/e2e/tests/SpecifiedSS.test.ts --project chromium --grep @SPEC_1v1_FAST_DISMISS_CASE
+ENV=aat SCENARIOS=Yes npx playwright test playwright-tests/e2e/tests/SpecifiedSS.test.ts --project chromium --grep '@SPEC_1v1_FAST_DISMISS_CASE\b'
 ```
 
 Keep PR scenarios few and quick: PR previews have fewer resources than AAT. Most new events belong in a nightly scenario.

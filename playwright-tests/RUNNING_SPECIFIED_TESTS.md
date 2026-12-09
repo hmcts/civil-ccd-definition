@@ -4,6 +4,8 @@ Example command lines for the playwright-tests specified journey (playwright-tes
 
 Each command starts the journey from scratch: it creates a new specified (money) claim and takes it through the steps in order. A step that is switched off, that the claim type does not have, or that comes after STOP_AFTER_TEST is left out of the run, so the report only lists the steps that run. A step that turns out not to apply while the journey runs, such as one after STOP_AT_STATE, is skipped. The journey currently ends with court staff confirming the judge's final order, which moves the claim to All_FINAL_ORDERS_ISSUED. A small claim goes to mediation, then after unsuccessful mediation gets a legal adviser's small claims Standard Direction Order, the solicitors' evidence uploads and a small claims hearing notice, the claimant's solicitor pays the hearing fee and the trial bundle is created. After the hearing the judge's final order and the order review take it to All_FINAL_ORDERS_ISSUED, as on the other tracks.
 
+To build a command without writing it by hand, run yarn run:command. It asks which journey, environment and settings you want, offering the allowed values as numbered choices, checks them as the run would, then prints the command and the steps it will run. It runs nothing. [playwright-tests/scripts/run-command.md](scripts/run-command.md) explains the questions.
+
 ## 1. Environments
 
 ENV picks the settings file playwright-tests/env/.env.<ENV>, exactly as for the unspecified journey (see section 1 of RUNNING_UNSPECIFIED_TESTS.md for the preview settings).
@@ -362,8 +364,10 @@ ENV=aat API_UNTIL=AWAITING_RESPONDENT_ACKNOWLEDGEMENT BREATHING_SPACE=STANDARD B
 Run a named scenario from playwright-tests/scenarios/specifiedScenarios.ts, or use a test:SPEC_* script in package.json:
 
 ```bash
-ENV=aat SCENARIOS=Yes npx playwright test playwright-tests/e2e/tests/SpecifiedSS.test.ts --project chromium --grep @SPEC_1v2DS_FAST
+ENV=aat SCENARIOS=Yes npx playwright test playwright-tests/e2e/tests/SpecifiedSS.test.ts --project chromium --grep '@SPEC_1v2DS_FAST\b'
 ```
+
+The `\b` after the name stops --grep also picking the scenarios whose names start with it.
 
 The pipeline sets are picked by tag, each run by a project of the same name (with SCENARIOS=Yes, headless):
 
@@ -387,13 +391,13 @@ yarn check:scenarios checks every named scenario's settings without running anyt
 The default judgment scenarios are SPEC_1v1_DEFAULT_JUDGMENT and SPEC_1v2DS_DEFAULT_JUDGMENT:
 
 ```bash
-ENV=aat SCENARIOS=Yes npx playwright test playwright-tests/e2e/tests/SpecifiedSS.test.ts --project chromium --grep @SPEC_1v1_DEFAULT_JUDGMENT
+ENV=aat SCENARIOS=Yes npx playwright test playwright-tests/e2e/tests/SpecifiedSS.test.ts --project chromium --grep '@SPEC_1v1_DEFAULT_JUDGMENT\b'
 ```
 
 The notice of change scenarios are SPEC_1v1_LIP_FAST_NOTICE_OF_CHANGE, where a LIP defendant gets a solicitor (yarn test:SPEC_1v1_LIP_FAST_NOTICE_OF_CHANGE), and SPEC_1v1_FAST_NOTICE_OF_CHANGE, where both parties change solicitor after the claimant's response (yarn test:SPEC_1v1_FAST_NOTICE_OF_CHANGE):
 
 ```bash
-ENV=aat SCENARIOS=Yes npx playwright test playwright-tests/e2e/tests/SpecifiedSS.test.ts --project chromium --grep @SPEC_1v1_FAST_NOTICE_OF_CHANGE
+ENV=aat SCENARIOS=Yes npx playwright test playwright-tests/e2e/tests/SpecifiedSS.test.ts --project chromium --grep '@SPEC_1v1_FAST_NOTICE_OF_CHANGE\b'
 ```
 
 The counterclaim scenarios (SPEC_1v1_FAST_COUNTER_CLAIM, SPEC_1v2SS_FAST_COUNTER_CLAIM, SPEC_2v1_FAST_COUNTER_CLAIM and the same three on the small claims track through the API) have every defendant respond with a counterclaim, which takes the claim offline. The interest scenarios create a claim with interest: the statutory 8%, a breakdown and a different rate from a specific date in the UI (SPEC_1v1_SMALL_INTEREST_*), and 8% from a specific date through the API, to the final order (SPEC_1v1_FAST_INTEREST_FROM_DATE).

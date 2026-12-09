@@ -4,6 +4,8 @@ Example command lines for the playwright-tests unspecified journey (playwright-t
 
 Each command starts the journey from scratch: it creates a new claim and takes it through the steps in order. A step that is switched off, that the claim type does not have, or that comes after STOP_AFTER_TEST is left out of the run, so the report only lists the steps that run. A step that turns out not to apply while the journey runs, such as one after STOP_AT_STATE, is skipped.
 
+To build a command without writing it by hand, run yarn run:command. It asks which journey, environment and settings you want, offering the allowed values as numbered choices, checks them as the run would, then prints the command and the steps it will run. It runs nothing. [playwright-tests/scripts/run-command.md](scripts/run-command.md) explains the questions.
+
 ## 1. Environments
 
 ENV picks the git-ignored settings file playwright-tests/env/.env.<ENV>, and every run must set it: without it the run stops straight away. Values already set in the shell win over the file.
@@ -509,8 +511,10 @@ ENV=aat CLAIM_TYPE=1v1 CLAIMANT_TYPE=INDIVIDUAL DEFENDANT_TYPE=INDIVIDUAL TYPE_O
 Run a named scenario from playwright-tests/scenarios/unspecifiedScenarios.ts:
 
 ```bash
-ENV=aat SCENARIOS=Yes npx playwright test playwright-tests/e2e/tests/UnspecifiedSS.test.ts --project chromium --grep @UNSPEC_1v2DS_FAST_STAY_CASE
+ENV=aat SCENARIOS=Yes npx playwright test playwright-tests/e2e/tests/UnspecifiedSS.test.ts --project chromium --grep '@UNSPEC_1v2DS_FAST_STAY_CASE\b'
 ```
+
+The `\b` after the name stops --grep also picking the scenarios whose names start with it.
 
 The pipeline sets are picked by tag, each run by a project of the same name (with SCENARIOS=Yes, headless):
 
@@ -534,7 +538,7 @@ yarn check:scenarios checks every named scenario's settings without running anyt
 The default judgment scenarios are UNSPEC_1v1_FAST_DEFAULT_JUDGMENT and UNSPEC_1v2DS_FAST_DEFAULT_JUDGMENT, which run in the nightly set:
 
 ```bash
-ENV=aat SCENARIOS=Yes npx playwright test playwright-tests/e2e/tests/UnspecifiedSS.test.ts --project chromium --grep @UNSPEC_1v1_FAST_DEFAULT_JUDGMENT
+ENV=aat SCENARIOS=Yes npx playwright test playwright-tests/e2e/tests/UnspecifiedSS.test.ts --project chromium --grep '@UNSPEC_1v1_FAST_DEFAULT_JUDGMENT\b'
 ```
 
 The notice of change scenarios run in the nightly set too. UNSPEC_1v1_LIP_FAST_NOTICE_OF_CHANGE gives a LIP defendant a solicitor (yarn test:UNSPEC_1v1_LIP_FAST_NOTICE_OF_CHANGE). UNSPEC_1v1_FAST_NOTICE_OF_CHANGE changes both parties' solicitors after the claimant's response (yarn test:UNSPEC_1v1_FAST_NOTICE_OF_CHANGE).
@@ -542,7 +546,7 @@ The notice of change scenarios run in the nightly set too. UNSPEC_1v1_LIP_FAST_N
 UNSPEC_1v1_FAST_QUERY_MANAGEMENT runs in the nightly set too: once the claimant has responded, both solicitors raise a query about the hearing, CTSC answers, each asks a follow-up question and CTSC answers that too (yarn test:UNSPEC_1v1_FAST_QUERY_MANAGEMENT). UNSPEC_1v1_FAST_REFUND has a refund returned, changed and then approved straight after the claim is issued (yarn test:UNSPEC_1v1_FAST_REFUND).
 
 ```bash
-ENV=aat SCENARIOS=Yes npx playwright test playwright-tests/e2e/tests/UnspecifiedSS.test.ts --project chromium --grep @UNSPEC_1v1_FAST_NOTICE_OF_CHANGE
+ENV=aat SCENARIOS=Yes npx playwright test playwright-tests/e2e/tests/UnspecifiedSS.test.ts --project chromium --grep '@UNSPEC_1v1_FAST_NOTICE_OF_CHANGE\b'
 ```
 
 ## 10. Claim parameters
@@ -638,7 +642,7 @@ Defaults apply when a parameter is not set. Every on/off parameter takes Yes or 
 | `STOP_AT_STATE` | A case state | None | Stop once the claim reaches this state. |
 | `STOP_AFTER_TEST` | A step or group name, or testN | None | Stop after this step. |
 | `KEEP_CASE_ASSIGNMENTS` | Yes, No | No | Keep the solicitors assigned to the case after the run. |
-| `SCENARIOS` | Yes | None | Run the named scenarios in scenarios/unspecifiedScenarios.ts. Pick one with --grep @<name>. |
+| `SCENARIOS` | Yes | None | Run the named scenarios in scenarios/unspecifiedScenarios.ts. Pick one with --grep '@<name>\b'. |
 | `WORKERS` | A number | 1 | Scenarios run at the same time. Keep it low: PR previews have fewer resources and AAT was overloaded by 7 at once. |
 | `JUDGE_USERNAME` | A judge's email address | judge_reg1@hmcts.net | The judge who does the judge's events. |
 | `PREFLIGHT` | false | Runs | false skips the preflight checks. |
