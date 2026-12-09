@@ -11,6 +11,7 @@ import TestData from '../../../models/test-utils/test-data';
 import RequestsFactory from '../../../requests/requests-factory';
 import HearingCenterAdminDataBuilderFactory from '../../../data-builders/exui/hearing-center-admin/hearing-center-admin-data-builder-factory';
 import HearingCenterAdminSchemaBuilderFactory from '../../../schema-builders/exui/hearing-center-admin/hearing-center-admin-schema-builder-factory';
+import Part36Helper from '../../../helpers/part36-helper';
 
 @AllMethodsStep()
 export default class HearingCenterAdminApiSteps extends BaseApi {
@@ -377,5 +378,15 @@ export default class HearingCenterAdminApiSteps extends BaseApi {
         await manageCaseFlagsSchemaBuilder.buildRespondent1(caseDataBeforeSubmission);
       ZodHelper.safeParse(manageCaseFlagsSchema, this.ccdCaseData);
     });
+  }
+
+  async VerifyPart36DocumentViewable(uploadedBy: 'LR' | 'CASEWORKER' = 'LR') {
+    await this.setupApiStep(hearingCenterAdminRegion1User);
+    await Part36Helper.verifyViewableBy(
+      this.requestsFactory,
+      hearingCenterAdminRegion1User,
+      this.ccdCaseData.id,
+      uploadedBy,
+    );
   }
 }
