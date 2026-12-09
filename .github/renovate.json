@@ -26,6 +26,11 @@
   ],
   "packageRules": [
     {
+      "description": "Skip HMCTS feature-branch builds published with a ticket suffix (e.g. 4.1.0-CCD-8220, 9.2.13_CCD-7762). Maven versioning ranks unknown qualifiers above the release, so Renovate otherwise treats them as the newest stable version. Kept first so the package-specific allowedVersions rules below still override it",
+      "matchPackageNames": ["/^com\\.github\\.hmcts:/"],
+      "allowedVersions": "!/[-_][A-Z]{2,}-\\d+/"
+    },
+    {
       "description": "Match the seven-day Yarn npm age gate for routine updates",
       "matchDatasources": [
         "npm"
