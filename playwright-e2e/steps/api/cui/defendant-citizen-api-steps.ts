@@ -8,6 +8,7 @@ import TestData from '../../../models/test-utils/test-data';
 import { test } from '../../../playwright-fixtures';
 import RequestsFactory from '../../../requests/requests-factory';
 import ClaimantDefendantCitizenSchemaBuilderFactory from '../../../schema-builders/cui/claimant-defendant-citizen/claimant-defendant-citizen-schema-builder-factory';
+import Part36Helper from '../../../helpers/part36-helper';
 
 @AllMethodsStep()
 export default class DefendantCitizenApiSteps extends BaseApi {
@@ -483,5 +484,14 @@ export default class DefendantCitizenApiSteps extends BaseApi {
         await queryManagementRaiseLipSchemaBuilder.buildFollowUpQuery(caseDataBeforeSubmission);
       ZodHelper.safeParse(queryManagementRaiseSchema, this.ccdCaseData);
     });
+  }
+
+  async VerifyPart36DocumentVisible() {
+    await this.setupApiStep(this.defendantCitizenUser);
+    await Part36Helper.verifyVisibleToCitizen(
+      this.requestsFactory,
+      this.defendantCitizenUser,
+      this.ccdCaseData.id,
+    );
   }
 }
