@@ -147,6 +147,7 @@ const transferCaseOnline = require('./pages/transferOnlineCase/newHearingCentreL
 const selectLitigationFriendPage = require('./pages/selectLitigationFriend/selectLitigationFriend.page.ts');
 const unspecifiedDefaultJudmentPage = require('./pages/defaultJudgment/requestDefaultJudgmentforUnspecifiedClaims');
 const unspecifiedEvidenceUpload = require('./pages/evidenceUpload/uploadDocument');
+const part36DocumentUpload = require('./pages/evidenceUpload/uploadPart36Document');
 const specifiedDefaultJudmentPage = require('./pages/defaultJudgment/requestDefaultJudgmentforSpecifiedClaims');
 
 const addUnavailableDatesPage = require('./pages/addUnavailableDates/unavailableDates.page');
@@ -1307,6 +1308,26 @@ module.exports = function () {
         () => unspecifiedEvidenceUpload.selectType(defendant, isBundle, mpScenario, scenario),
         () => unspecifiedEvidenceUpload.uploadYourDocument(TEST_FILE_PATH, defendant, isBundle, mpScenario),
         () => event.submit('Submit', 'Documents uploaded')
+      ]);
+    },
+
+    async uploadPart36DocumentAsLR(caseId, track = 'fast') {
+      eventName = 'EVIDENCE_UPLOAD_APPLICANT';
+      await this.triggerStepsWithScreenshot([
+        () => part36DocumentUpload.openEvidenceUpload(caseId),
+        () => part36DocumentUpload.selectPart36Rejection(track),
+        () => part36DocumentUpload.uploadPart36Rejection(TEST_FILE_PATH),
+        () => event.submit('Submit', 'Documents uploaded')
+      ]);
+    },
+
+    async uploadPart36DocumentAsCaseworker(caseId) {
+      eventName = 'MANAGE_DOCUMENTS';
+      await this.triggerStepsWithScreenshot([
+        () => part36DocumentUpload.openManageDocuments(caseId),
+        () => part36DocumentUpload.uploadPart36AsCaseworker(TEST_FILE_PATH),
+        () => event.submitWithoutHeader('Submit'),
+        () => this.waitForText('has been updated with event: Manage Documents', 60)
       ]);
     },
 

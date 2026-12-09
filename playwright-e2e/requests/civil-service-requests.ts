@@ -454,4 +454,26 @@ export default class CivilServiceRequests extends ServiceAuthProviderRequests(Ba
     await super.retryRequest(url, requestOptions);
     console.log(`Case data successfully updated, caseId: ${caseId}`);
   }
+
+  async fetchCaseFromCivilService(user: User, caseId: number): Promise<Record<string, any>> {
+    console.log(`Fetching case from civil-service, caseId: ${caseId}, user: ${user.name}`);
+    const url = `${urls.civilService}/cases/${caseId}`;
+    const requestOptions: RequestOptions = {
+      headers: await super.getRequestHeaders(user),
+    };
+    const responseJson = await super.retryRequestJson(url, requestOptions);
+    console.log(`Case fetched from civil-service, caseId: ${caseId}`);
+    return responseJson;
+  }
+
+  async downloadDocument(user: User, documentId: string, caseId: number) {
+    console.log(`Downloading document: ${documentId}, caseId: ${caseId}, user: ${user.name}`);
+    const url = `${urls.civilService}/case/document/downloadDocument/${documentId}?caseId=${caseId}`;
+    const requestOptions: RequestOptions = {
+      headers: await super.getRequestHeaders(user),
+    };
+    const response = await super.retryRequest(url, requestOptions);
+    console.log(`Document downloaded successfully: ${documentId}`);
+    return response;
+  }
 }
