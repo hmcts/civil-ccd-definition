@@ -26,6 +26,25 @@
   ],
   "packageRules": [
     {
+      "description": "Skip HMCTS feature-branch builds published with a ticket suffix (e.g. 4.1.0-CCD-8220, 9.2.13_CCD-7762). Maven versioning ranks unknown qualifiers above the release, so Renovate otherwise treats them as the newest stable version. Kept first so the package-specific allowedVersions rules below still override it",
+      "matchPackageNames": ["/^com\\.github\\.hmcts:/"],
+      "allowedVersions": "!/[-_][A-Z]{2,}-\\d+/"
+    },
+    {
+      "description": "Match the seven-day Yarn npm age gate for routine updates",
+      "matchDatasources": [
+        "npm"
+      ],
+      "minimumReleaseAge": "7 days",
+      "internalChecksFilter": "strict",
+      "prCreation": "not-pending"
+    },
+    {
+      "description": "Held below 7 (#7133). rest-assured 7 drops json-path and the Apache HTTP client from its dependencies, and befta-fw calls Response.jsonPath(), so it would fail at runtime with NoClassDefFoundError. Re-enable once befta-fw supports rest-assured 7",
+      "matchPackageNames": ["io.rest-assured:rest-assured"],
+      "allowedVersions": "<7.0.0"
+    },
+    {
       "matchUpdateTypes": ["minor", "patch"],
       "groupName": "All non-major updates",
       "groupSlug": "all-non-major",
@@ -58,14 +77,17 @@
       "automergeType": "pr"
     },
     {
+      "description": "Held at 2.x (#6484). Version 3 drops the outputFolder reporter option (it uses resultsDir), and playwright.config.ts and the allure generate scripts rely on outputFolder. Re-enable after moving the config and scripts to resultsDir",
       "matchPackageNames": ["allure-playwright"],
       "enabled": false
     },
     {
+      "description": "Held at ^15 after ^17 was rolled back in DTSCCI-000 Fix Pipelines (#6514); the reason was not recorded. lint-staged 17 needs Node >=22.22.1 and is ESM-only. Check the pre-commit hook and pipelines on a newer version before re-enabling",
       "matchPackageNames": ["lint-staged"],
       "enabled": false
     },
     {
+      "description": "Held below 12 after mocha 12 broke the full functional tests (#6981). mocha-multi loads reporters with require('mocha/lib/reporters/base') from the top-level mocha, and mocha 12 is ESM-only. CodeceptJS 4 uses its own nested mocha 12",
       "matchPackageNames": ["mocha"],
       "allowedVersions": "<12"
     },

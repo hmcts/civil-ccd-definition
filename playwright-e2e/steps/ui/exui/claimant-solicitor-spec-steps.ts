@@ -781,6 +781,23 @@ export default class ClaimantSolicitorSpecSteps extends BaseExui {
     );
   }
 
+  async EvidenceUploadPart36Fast() {
+    const { evidenceUploadApplicantActions } = this.claimantSolicitorActionsFactory;
+    await super.retryCCDEvent(
+      async () => {
+        await evidenceUploadApplicantActions.evidenceUpload();
+        await evidenceUploadApplicantActions.documentSelectionFastTrackPart36();
+        await evidenceUploadApplicantActions.documentUploadPart36();
+        await evidenceUploadApplicantActions.submitEvidenceUpload();
+      },
+      async () => {
+        await evidenceUploadApplicantActions.evidenceUploadConfirm();
+      },
+      ccdEvents.EVIDENCE_UPLOAD_APPLICANT,
+      { verifySuccessEvent: false, expectedState: CaseState.CASE_PROGRESSION },
+    );
+  }
+
   async EvidenceUploadSmall() {
     const { evidenceUploadApplicantActions } = this.claimantSolicitorActionsFactory;
     await super.retryCCDEvent(
@@ -934,6 +951,21 @@ export default class ClaimantSolicitorSpecSteps extends BaseExui {
       async () => {
         await queryManagementActions.confirmQuery();
       },
+    );
+  }
+
+  async CancelUnissuedClaim() {
+    const { cancelUnissuedClaimActions } = this.claimantSolicitorActionsFactory;
+    await super.retryCCDEvent(
+      async () => {
+        await cancelUnissuedClaimActions.cancelUnissuedClaimReason();
+        await cancelUnissuedClaimActions.submitCancelUnissuedClaim();
+      },
+      async () => {
+        await cancelUnissuedClaimActions.confirmCancelUnissuedClaim();
+      },
+      ccdEvents.CANCEL_UNISSUED_CLAIM,
+      { verifySuccessEvent: false, expectedState: CaseState.UNISSUED_CLAIM_CANCELLED },
     );
   }
 }

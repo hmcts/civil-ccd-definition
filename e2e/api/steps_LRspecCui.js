@@ -9,6 +9,7 @@ const {expect, assert} = chai;
 const {waitForFinishedBusinessProcess} = require('../api/testingSupport');
 const {assignCaseRoleToUser, addUserCaseMapping, unAssignAllUsers} = require('./caseRoleAssignmentHelper');
 const apiRequest = require('./apiRequest.js');
+const {verifyPart36DocumentUploaded, verifyPart36DocumentVisibleToCitizen} = require('./part36Helper.js');
 const claimData = require('../fixtures/events/createClaimSpec.js');
 const claimDataSpecFastLRvLiP = require('../fixtures/events/cui/createClaimSpecFastTrackCui.js');
 const claimDataSpecIntLRvLiP = require('../fixtures/events/cui/createClaimSpecIntermediateTrackCui.js');
@@ -39,6 +40,7 @@ const judgeDecisionToReconsiderationRequest = require('../fixtures/events/judgeD
 const stayCase = require('../fixtures/events/stayCase');
 const manageStay = require('../fixtures/events/manageStay');
 const dismissCase = require('../fixtures/events/dismissCase');
+const cancelUnissuedClaim = require('../fixtures/events/cancelUnissuedClaim');
 const { toJSON } = require('lodash/seq');
 const sendAndReplyMessage = require('../fixtures/events/sendAndReplyMessages');
 const judgmentMarkPaidInFull = require('../fixtures/events/cui/judgmentMarkPaidInFullCui');
@@ -47,10 +49,10 @@ const judgmentOnline1v1Spec = require('../fixtures/events/judgmentOnline1v1Spec'
 
 let caseId, eventName;
 let caseData = {};
-let bufferAmountSnapshot = {};
+let bufferRequestSnapshot = {};
 let lastGrantProcessInstanceId = null; // grant camunda process instance, captured during verifyJudgmentBufferIssued polling
 
-// Expected activeJudgment.orderedAmount (pence) the buffer freezes at DJ request; mirrors InterestCalculator.
+// Expected activeJudgment.orderedAmount (pence) calculated at judgment grant; mirrors InterestCalculator.
 // Deterministic only when the interest "to" date is fixed (UNTIL_CLAIM_SUBMIT_DATE).
 const daysBetween = (fromDate, toDate) => {
   const p = (s) => String(s).slice(0, 10).split('-').map(Number); // dates may arrive as full ISO timestamps
@@ -102,6 +104,7 @@ const data = {
   MANAGE_STAY_UPDATE: () => manageStay.manageStayRequestUpdate(),
   MANAGE_STAY_LIFT: () => manageStay.manageStayLiftStay(),
   DISMISS_CASE: () => dismissCase.dismissCase(),
+  CANCEL_UNISSUED_CLAIM: () => cancelUnissuedClaim.cancelUnissuedClaim(),
   SEND_MESSAGE: () => sendAndReplyMessage.sendMessageLr(),
   REPLY_MESSAGE: (messageCode, messageLabel) => sendAndReplyMessage.replyMessageLr(messageCode, messageLabel)
 };
@@ -145,6 +148,76 @@ const eventData = {
     }
   }
 };
+
+// Notification audit records are stored in pod-local ring buffers.
+// Collect records across requests because AAT has multiple replicas.
+const pollNotificationAudit = async (
+  user, legacyRef, hasExpectedNotifications
+) => {
+  const collected = new Map();
+  const maxAttempts = 20;
+
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    const entries = await apiRequest.fetchSentNotifications(user, legacyRef);
+
+    for (const entry of entries) {
+      const key = JSON.stringify([
+        entry.notificationId,
+        entry.reference,
+        entry.templateId,
+        entry.recipientEmail
+      ]);
+      collected.set(key, entry);
+    }
+
+    const notifications = [...collected.values()];
+
+    console.log(
+      `Notification audit attempt ${attempt}/${maxAttempts}: ` +
+      `legacyRef=${legacyRef}, returned=${entries.length}, ` +
+      `collected=${notifications.length}`
+    );
+
+    if (hasExpectedNotifications(notifications)) {
+      return notifications;
+    }
+
+    if (attempt < maxAttempts) {
+      await new Promise(resolve => setTimeout(resolve, 1000));
+    }
+  }
+
+  return [...collected.values()];
+};
+
+const collectRpaEvents = (node, found = []) => {
+  if (Array.isArray(node)) {
+    node.forEach(item => collectRpaEvents(item, found));
+  } else if (node && typeof node === 'object') {
+    if (node.eventCode !== undefined && node.eventCode !== null) {
+      found.push(node);
+    }
+    Object.values(node).forEach(value => collectRpaEvents(value, found));
+  }
+  return found;
+};
+
+const fetchRpaFeed = async (forCaseId, {unspec = false, activeJudgmentState, withoutActiveJudgment = false} = {}) => {
+  const response = await apiRequest.fetchCaseDetails(config.adminUser, forCaseId);
+  const cd = Object.assign({}, response.case_data, {ccdCaseReference: forCaseId, ccdState: response.state});
+  if (withoutActiveJudgment) {
+    delete cd.activeJudgment;
+  } else if (activeJudgmentState) {
+    cd.activeJudgment = Object.assign({}, cd.activeJudgment, {state: activeJudgmentState});
+  }
+  const rpa = unspec ? await testingSupport.getRpaJson(cd) : await testingSupport.getRpaJsonSpec(cd);
+  const events = collectRpaEvents(JSON.parse(rpa));
+  const judgmentState = cd.activeJudgment ? cd.activeJudgment.state : 'none';
+  console.log(`RPA event codes for case ${forCaseId} (state ${response.state}, activeJudgment.state ${judgmentState}): [${events.map(e => e.eventCode).join(',')}]`);
+  return {events, caseData: cd, judgmentState};
+};
+
+const londonDate = value => new Intl.DateTimeFormat('en-CA', {timeZone: 'Europe/London'}).format(new Date(value));
 
 module.exports = {
 
@@ -228,7 +301,7 @@ module.exports = {
     return apiRequest.taskActionByUser(user, taskId, 'claim');
   },
 
-  createSpecifiedClaimWithUnrepresentedRespondent: async (user, multipartyScenario, claimType, carmEnabled = false, withInterest = false) => {
+  createSpecifiedClaimWithUnrepresentedRespondent: async (user, multipartyScenario, claimType, carmEnabled = false, withInterest = false, payClaimFee = true) => {
     console.log(' Creating specified claim' + (withInterest ? ' WITH 8% interest' : ''));
     eventName = 'CREATE_CLAIM_SPEC';
     caseId = null;
@@ -256,6 +329,11 @@ module.exports = {
 
     await assertSubmittedEvent('PENDING_CASE_ISSUED');
     await waitForFinishedBusinessProcess(caseId);
+
+    if (!payClaimFee) {
+      // leave the claim unissued (PENDING_CASE_ISSUED), e.g. to cancel it
+      return caseId;
+    }
 
     await apiRequest.paymentUpdate(caseId, '/service-request-update-claim-issued',
     claimData.serviceUpdateDto(caseId, 'paid'));
@@ -362,7 +440,7 @@ module.exports = {
     console.log(`Judgment marked paid via API: paidDate=${today}, case ${caseId}`);
   },
 
-  // Backdate activeJudgment.issueDate (read-modify-PUT the whole object so the other frozen fields survive) so that
+  // Backdate activeJudgment.issueDate (read-modify-PUT the whole object so the other judgment fields survive) so that
   // a payment recorded today is more than a month after issue -> SATISFIED rather than CANCELLED.
   amendJudgmentIssueDate: async (daysAgo) => {
     const cd = (await apiRequest.fetchCaseDetails(config.adminUser, caseId)).case_data;
@@ -464,6 +542,79 @@ module.exports = {
     const rpa = String(await testingSupport.getRpaJsonSpec(cd));
     console.log(`RPA payload (first 600): ${rpa.slice(0, 600)}`);
     assert.isTrue(rpa.length > 100 && rpa.trim().startsWith('{'), 'expected a non-empty RPA robotics JSON payload');
+  },
+
+  verifyRpaEvent: async (eventCode, expectedInFeed, options = {}) => {
+    const forCaseId = options.caseId || caseId;
+    const {events, judgmentState} = await fetchRpaFeed(forCaseId, options);
+    const codes = events.map(e => String(e.eventCode));
+    if (expectedInFeed) {
+      assert.include(codes, eventCode,
+        `expected RPA event ${eventCode} for case ${forCaseId} (activeJudgment.state ${judgmentState}), got [${codes.join(',')}]`);
+    } else {
+      assert.notInclude(codes, eventCode,
+        `RPA event ${eventCode} must not be sent for case ${forCaseId} (activeJudgment.state ${judgmentState}), got [${codes.join(',')}]`);
+    }
+  },
+
+  verifyRpaMiscEvent: async (text, options = {}) => {
+    const forCaseId = options.caseId || caseId;
+    const {events} = await fetchRpaFeed(forCaseId, options);
+    const miscTexts = events.map(e => (e.eventDetails && e.eventDetails.miscText) || '');
+    assert.isTrue(miscTexts.some(t => t.endsWith(text)),
+      `expected RPA misc event "${text}" for case ${forCaseId}, got ${JSON.stringify(miscTexts)}`);
+  },
+
+  verifyRpaDefaultJudgmentNotReported: async () => {
+    const {events, judgmentState} = await fetchRpaFeed(caseId);
+    const codes = events.map(e => String(e.eventCode));
+    const judgmentRecorded = events.filter(e => e.eventDetails && e.eventDetails.miscText === 'Judgment recorded.');
+    assert.notInclude(codes, '230',
+      `default judgment must not be reported for case ${caseId} (activeJudgment.state ${judgmentState}), got [${codes.join(',')}]`);
+    assert.isEmpty(judgmentRecorded,
+      `"Judgment recorded." must not be sent for case ${caseId} (activeJudgment.state ${judgmentState})`);
+  },
+
+  verifyRpaDefaultJudgmentReported: async () => {
+    const {events, caseData} = await fetchRpaFeed(caseId);
+    const defaultJudgments = events.filter(e => String(e.eventCode) === '230');
+    assert.lengthOf(defaultJudgments, 1, `expected one default judgment (230) in the RPA feed for case ${caseId}`);
+    const judgment = caseData.activeJudgment || (caseData.historicJudgment || []).map(j => j.value).pop();
+    assert.ok(judgment && judgment.issueDate, `expected a granted judgment with an issue date on case ${caseId}`);
+    assert.equal(londonDate(defaultJudgments[0].dateReceived), judgment.issueDate,
+      `expected the default judgment (230) to be dated the issue date ${judgment.issueDate}, got ${defaultJudgments[0].dateReceived}`);
+  },
+
+  verifyDjRequestDataCleared: async () => {
+    const cd = (await apiRequest.fetchCaseDetails(config.adminUser, caseId)).case_data;
+    for (const field of ['defendantDetailsSpec', 'paymentTypePBASpec']) {
+      assert.isTrue(cd[field] === null || cd[field] === undefined, `expected ${field} cleared on case ${caseId}, got ${JSON.stringify(cd[field])}`);
+    }
+  },
+
+  addCaseNote: async (user) => {
+    await apiRequest.setupTokens(user);
+    eventName = 'ADD_CASE_NOTE';
+    caseData = await apiRequest.startEvent(eventName, caseId);
+    const caseNote = {userInput: require('../fixtures/events/addCaseNote.js').valid};
+    for (let pageId of Object.keys(caseNote.userInput)) {
+      await assertValidData(caseNote, pageId);
+    }
+    const state = (await apiRequest.fetchCaseDetails(config.adminUser, caseId)).state;
+    await assertSubmittedEvent(state);
+    await waitForFinishedBusinessProcess(caseId);
+  },
+
+  caseProceedsInCaseman: async (user) => {
+    await apiRequest.setupTokens(user);
+    eventName = 'CASE_PROCEEDS_IN_CASEMAN';
+    caseData = await apiRequest.startEvent(eventName, caseId);
+    const proceedsInCaseman = {userInput: require('../fixtures/events/caseProceedsInCasemanSpec.js').valid};
+    for (let pageId of Object.keys(proceedsInCaseman.userInput)) {
+      await assertValidData(proceedsInCaseman, pageId);
+    }
+    await assertSubmittedEvent('PROCEEDS_IN_HERITAGE_SYSTEM');
+    await waitForFinishedBusinessProcess(caseId);
   },
 
   verifyActiveJudgmentState: async (expectedState) => {
@@ -634,6 +785,38 @@ module.exports = {
 
     caseData = await apiRequest.startEventForCitizen(eventName, caseId, payload);
     await waitForFinishedBusinessProcess(caseId);
+  },
+
+  evidenceUploadApplicantLR: async (user, uploadPart36 = false) => {
+    await apiRequest.setupTokens(user);
+    eventName = 'EVIDENCE_UPLOAD_APPLICANT';
+    caseData = await apiRequest.startEvent(eventName, caseId);
+    const track = caseData.caseProgAllocatedTrack;
+    console.log('evidence upload LR claimant for case id ' + caseId + ', track ' + track);
+
+    let uploadData = track === 'SMALL_CLAIM'
+      ? evidenceUploadApplicant.createApplicantSmallClaimsEvidenceUpload('ONE_V_ONE')
+      : evidenceUploadApplicant.createApplicantFastClaimsEvidenceUpload('ONE_V_ONE', track);
+    if (uploadPart36) {
+      uploadData = evidenceUploadApplicant.addPart36RejectionUpload(uploadData);
+    }
+    uploadData = await updateCaseDataWithPlaceholders(uploadData, await uploadDocument());
+
+    for (let pageId of Object.keys(uploadData.valid)) {
+      await assertValidData(uploadData, pageId);
+    }
+    await assertSubmittedEvent('CASE_PROGRESSION', null, false);
+    await waitForFinishedBusinessProcess(caseId);
+  },
+
+  verifyPart36DocumentUploaded: async (user) => {
+    await apiRequest.setupTokens(user);
+    await verifyPart36DocumentUploaded(user, caseId);
+  },
+
+  verifyPart36DocumentVisibleToCitizen: async (citizenUser) => {
+    await apiRequest.setupTokens(citizenUser);
+    await verifyPart36DocumentVisibleToCitizen(citizenUser, caseId);
   },
 
   evidenceUploadDefendant: async (user) => {
@@ -837,33 +1020,28 @@ module.exports = {
       assert.ok(aj.instalmentDetails.paymentFrequency, 'expected instalmentDetails.paymentFrequency');
     }
 
-    // Amount fields + calculation check
-    assert.ok(aj.orderedAmount, 'expected orderedAmount populated');
-    assert.ok(aj.claimFeeAmount, 'expected claimFeeAmount populated');
-    assert.ok(aj.costs, 'expected costs populated');
-    assert.ok(aj.totalAmount, 'expected totalAmount populated');
-    const expectedTotal = parseInt(aj.orderedAmount) + parseInt(aj.claimFeeAmount) + parseInt(aj.costs);
-    assert.equal(parseInt(aj.totalAmount), expectedTotal,
-      `totalAmount calc: expected ${aj.orderedAmount}+${aj.claimFeeAmount}+${aj.costs}=${expectedTotal}, got ${aj.totalAmount}`);
+    // DTSCCI-3923: financial amounts are calculated
+    // when judgment is granted, not while pending issue.
+    for (const field of ['orderedAmount', 'claimFeeAmount', 'costs', 'totalAmount']) {
+      assert.isTrue(aj[field] === null || aj[field] === undefined,
+        `expected ${field} absent during PENDING_ISSUE, got ${aj[field]}`);
+    }
+
+    assert.isTrue(cd.totalInterest === null || cd.totalInterest === undefined,
+      'expected totalInterest absent during PENDING_ISSUE');
+
+    assert.isTrue(cd.joRepaymentSummaryObject === null || cd.joRepaymentSummaryObject === undefined,
+      'expected repayment summary absent during PENDING_ISSUE');
 
     assert.isTrue(cd.joIsLiveJudgmentExists === null || cd.joIsLiveJudgmentExists === undefined || cd.joIsLiveJudgmentExists === 'No',
       `expected joIsLiveJudgmentExists NOT yet 'Yes' at PENDING_ISSUE, got ${cd.joIsLiveJudgmentExists}`);
     assert.ok(cd.joDJCreatedDate, 'expected joDJCreatedDate populated (DJ request timestamp)');
     assert.isTrue(typeof cd.joDJCreatedDate === 'string' && cd.joDJCreatedDate.startsWith(aj.requestDate),
       `expected joDJCreatedDate (${cd.joDJCreatedDate}) to start with requestDate (${aj.requestDate})`);
-    console.log(`Request-time interest/breakdown captured: totalInterest=${cd.totalInterest}, joRepaymentSummaryObject=${JSON.stringify(cd.joRepaymentSummaryObject)}`);
 
-    bufferAmountSnapshot = {
+    bufferRequestSnapshot = {
       caseId,
-      orderedAmount: aj.orderedAmount,
-      claimFeeAmount: aj.claimFeeAmount,
-      costs: aj.costs,
-      totalAmount: aj.totalAmount,
-      totalInterest: cd.totalInterest,
-      joRepaymentSummaryObject: cd.joRepaymentSummaryObject,
       requestDate: aj.requestDate,
-      joDJCreatedDate: cd.joDJCreatedDate,
-      paymentPlanType: aj.paymentPlan.type,
     };
 
     console.log(`PENDING_ISSUE verified: state=${aj.state}, joIsLiveJudgmentExists=${cd.joIsLiveJudgmentExists}, type=${aj.type}, requestDate=${aj.requestDate}, paymentPlan=${aj.paymentPlan.type}, ordered=${aj.orderedAmount}, claimFee=${aj.claimFeeAmount}, costs=${aj.costs}, total=${aj.totalAmount}, totalInterest=${cd.totalInterest}, joDJCreatedDate=${cd.joDJCreatedDate}`);
@@ -886,13 +1064,22 @@ module.exports = {
   verifyDefendantResponseNotificationsSent: async (
     ccdCaseId,
     user = config.applicantSolicitorUser,
-    expectedApplicantTemplateId = '51fd3ba4-63ca-4ab7-b11a-0ceb8775de9f',
-    expectedRespondentTemplateId = 'e763e30d-ac6d-4d95-8dc9-1ed71dd1aa1b'
+    expectedApplicantTemplateId = '514aac50-2068-4d75-80c1-e3b8860626ef',
+    expectedRespondentTemplateId = 'ebe8b25c-1cc1-408b-830d-d3d0f15a7200'
   ) => {
     const response = await apiRequest.fetchCaseDetails(config.adminUser, ccdCaseId);
     const legacyRef = response.case_data ? response.case_data.legacyCaseReference : null;
     assert.ok(legacyRef, `Expected legacyCaseReference for ccdCaseId=${ccdCaseId}`);
-    const entries = await apiRequest.fetchSentNotifications(user, legacyRef);
+    const entries = await pollNotificationAudit(
+      user,
+      legacyRef,
+      notifications =>
+        notifications.some(e => e.reference &&
+          e.reference.includes('defendant-response-applicant-notification')) &&
+        notifications.some(e => e.reference &&
+          e.reference.includes('defendant-lip-response-respondent-notification'))
+    );
+
     console.log(`Notification audit for legacyRef=${legacyRef}: ${entries.length} entries`);
     entries.forEach(e => console.log(`  template=${e.templateId} recipient=${e.recipientEmail} ref=${e.reference}`));
 
@@ -933,6 +1120,34 @@ module.exports = {
     const backdated = `${p.year}-${p.month}-${p.day}T${hour}:${p.minute}:${p.second}`;
     await testingSupport.updateCaseData(caseId, {'joDJCreatedDate': backdated});
     console.log(`joDJCreatedDate backdated to ${backdated} (Europe/London, ${hoursAgo}h ago)`);
+  },
+
+  setJoDJCreatedDate: async (requestedAt) => {
+    await testingSupport.updateCaseData(caseId, {'joDJCreatedDate': requestedAt});
+    console.log(`joDJCreatedDate set to ${requestedAt} (Europe/London)`);
+  },
+
+  verifyJudgmentReleasedByScheduler: async (forCaseId, expectedReleased, maxAttempts = 24, intervalMs = 5000) => {
+    let state;
+    let judgmentState;
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      const response = await apiRequest.fetchCaseDetails(config.adminUser, forCaseId);
+      const cd = response.case_data || {};
+      state = response.state;
+      judgmentState = cd.activeJudgment && cd.activeJudgment.state;
+      if (!expectedReleased || (state === 'All_FINAL_ORDERS_ISSUED' && judgmentState === 'ISSUED')) {
+        break;
+      }
+      await new Promise(resolve => setTimeout(resolve, intervalMs));
+    }
+    if (expectedReleased) {
+      assert.equal(state, 'All_FINAL_ORDERS_ISSUED', `expected case ${forCaseId} released by the scheduler, got state ${state}`);
+      assert.equal(judgmentState, 'ISSUED', `expected activeJudgment ISSUED on case ${forCaseId}, got ${judgmentState}`);
+    } else {
+      assert.equal(state, 'JUDGMENT_REQUESTED', `expected case ${forCaseId} held in the buffer, got state ${state}`);
+      assert.equal(judgmentState, 'PENDING_ISSUE', `expected activeJudgment PENDING_ISSUE on case ${forCaseId}, got ${judgmentState}`);
+    }
+    console.log(`case ${forCaseId}: state=${state}, activeJudgment.state=${judgmentState}`);
   },
 
   listSchedulers: async (user = config.applicantSolicitorUser) => {
@@ -1005,10 +1220,10 @@ module.exports = {
           assert.ok(aj.instalmentDetails.amount, 'expected instalmentDetails.amount preserved');
           assert.ok(aj.instalmentDetails.paymentFrequency, 'expected instalmentDetails.paymentFrequency preserved');
         }
-        assert.ok(aj.orderedAmount, 'expected orderedAmount preserved');
-        assert.ok(aj.claimFeeAmount, 'expected claimFeeAmount preserved');
-        assert.ok(aj.costs, 'expected costs preserved');
-        assert.ok(aj.totalAmount, 'expected totalAmount preserved');
+        assert.match(String(aj.orderedAmount), /^\d+$/, 'expected orderedAmount populated at grant in pence');
+        assert.match(String(aj.claimFeeAmount), /^\d+$/, 'expected claimFeeAmount populated at grant in pence');
+        assert.match(String(aj.costs), /^\d+$/, 'expected costs populated at grant in pence');
+        assert.match(String(aj.totalAmount), /^\d+$/, 'expected totalAmount populated at grant in pence');
         const expectedTotal = parseInt(aj.orderedAmount) + parseInt(aj.claimFeeAmount) + parseInt(aj.costs);
         assert.equal(parseInt(aj.totalAmount), expectedTotal,
           `totalAmount calc: expected ${aj.orderedAmount}+${aj.claimFeeAmount}+${aj.costs}=${expectedTotal}, got ${aj.totalAmount}`);
@@ -1016,26 +1231,13 @@ module.exports = {
         // Case-level fields
         assert.ok(cdSnapshot.joDJCreatedDate, 'expected joDJCreatedDate preserved');
 
-        // Freeze check only: the stored activeJudgment amounts are unchanged request->grant. The order
-        // document's request-date interest cap itself is unit-tested in civil-service, not here.
-        assert.equal(bufferAmountSnapshot.caseId, caseId,
-          `Buffer snapshot missing or for a different case (snapshot=${bufferAmountSnapshot.caseId}, current=${caseId}) - capture verifyBufferStateInitialFields on this case before issuing`);
-        {
-          assert.equal(aj.orderedAmount, bufferAmountSnapshot.orderedAmount,
-            `Buffer freeze: orderedAmount changed during buffer (was ${bufferAmountSnapshot.orderedAmount}, now ${aj.orderedAmount})`);
-          assert.equal(aj.claimFeeAmount, bufferAmountSnapshot.claimFeeAmount,
-            `Buffer freeze: claimFeeAmount changed during buffer (was ${bufferAmountSnapshot.claimFeeAmount}, now ${aj.claimFeeAmount})`);
-          assert.equal(aj.costs, bufferAmountSnapshot.costs,
-            `Buffer freeze: costs changed during buffer (was ${bufferAmountSnapshot.costs}, now ${aj.costs})`);
-          assert.equal(aj.totalAmount, bufferAmountSnapshot.totalAmount,
-            `Buffer freeze: totalAmount changed during buffer (was ${bufferAmountSnapshot.totalAmount}, now ${aj.totalAmount})`);
-          assert.equal(String(cdSnapshot.totalInterest), String(bufferAmountSnapshot.totalInterest),
-            `Buffer freeze: totalInterest accrued during buffer (was ${bufferAmountSnapshot.totalInterest}, now ${cdSnapshot.totalInterest})`);
-          assert.equal(aj.requestDate, bufferAmountSnapshot.requestDate,
-            `requestDate changed during buffer (was ${bufferAmountSnapshot.requestDate}, now ${aj.requestDate})`);
-          assert.equal(JSON.stringify(cdSnapshot.joRepaymentSummaryObject), JSON.stringify(bufferAmountSnapshot.joRepaymentSummaryObject),
-            'Buffer freeze: joRepaymentSummaryObject (interest breakdown) changed during the buffer');
-        }
+        // DTSCCI-3923: amounts are calculated at grant time.
+        // Preserve the original request date across the buffer.
+        assert.equal(bufferRequestSnapshot.caseId, caseId,
+          'Expected pending judgment snapshot for the current case');
+
+        assert.equal(aj.requestDate, bufferRequestSnapshot.requestDate,
+          `requestDate changed during buffer (was ${bufferRequestSnapshot.requestDate}, now ${aj.requestDate})`);
 
         console.log(`ISSUED verified: state=${aj.state}, issueDate=${aj.issueDate}, joIsLiveJudgmentExists=${cdSnapshot.joIsLiveJudgmentExists}, rtlState=${aj.rtlState}, isRegisterWithRTL=${aj.isRegisterWithRTL}, requestDate=${aj.requestDate}, type=${aj.type}, paymentPlan=${aj.paymentPlan.type}, ordered=${aj.orderedAmount}, claimFee=${aj.claimFeeAmount}, costs=${aj.costs}, total=${aj.totalAmount}, totalInterest=${cdSnapshot.totalInterest}, camundaEvent=${last.bp && last.bp.camundaEvent}`);
         return aj;
@@ -1095,7 +1297,13 @@ module.exports = {
     const cd = (await apiRequest.fetchCaseDetails(config.adminUser, ccdCaseId)).case_data;
     const legacyRef = cd && cd.legacyCaseReference;
     assert.ok(legacyRef, `expected legacyCaseReference for ccdCaseId=${ccdCaseId}`);
-    const entries = await apiRequest.fetchSentNotifications(user, legacyRef);
+    const entries = await pollNotificationAudit(
+      user,
+      legacyRef,
+      notifications => notifications.some(e =>
+        e.reference && /dj|default.?judg|judgment/i.test(e.reference))
+    );
+
     entries.forEach(e => console.log(`  notif audit: ref=${e.reference} template=${e.templateId} recipient=${e.recipientEmail}`));
     const djNotifs = entries.filter(e => e.reference && /dj|default.?judg|judgment/i.test(e.reference));
     assert.isAtLeast(djNotifs.length, 1,
@@ -1308,6 +1516,26 @@ module.exports = {
     await waitForFinishedBusinessProcess(caseId);
   },
 
+  cancelUnissuedClaim: async (user) => {
+    console.log('Cancel unissued claim for case id ' + caseId);
+    await apiRequest.setupTokens(user);
+    eventName = 'CANCEL_UNISSUED_CLAIM';
+
+    let returnedCaseData = await apiRequest.startEvent(eventName, caseId);
+    delete returnedCaseData['SearchCriteria'];
+    caseData = returnedCaseData;
+    let cancelData = data.CANCEL_UNISSUED_CLAIM();
+    for (let pageId of Object.keys(cancelData.userInput)) {
+      await assertValidData(cancelData, pageId);
+    }
+    await assertSubmittedEvent('UNISSUED_CLAIM_CANCELLED', {
+      header: '# This claim has been cancelled',
+      body: ''
+    }, true);
+
+    await waitForFinishedBusinessProcess(caseId);
+  },
+
   dismissCase: async (user) => {
     console.log('Dismiss case for case id ' + caseId);
     await apiRequest.setupTokens(user);
@@ -1417,7 +1645,7 @@ const assertValidData = async (data, pageId) => {
   }
   let userData;
   if (eventName === 'CREATE_SDO' || eventName === 'NotSuitable_SDO' || eventName === 'HEARING_SCHEDULED'
-  || eventName === 'GENERATE_DIRECTIONS_ORDER') {
+  || eventName === 'GENERATE_DIRECTIONS_ORDER' || eventName === 'EVIDENCE_UPLOAD_APPLICANT') {
     userData = data.valid[pageId];
   } else {
     userData = data.userInput[pageId];

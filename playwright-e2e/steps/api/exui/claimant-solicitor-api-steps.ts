@@ -20,6 +20,7 @@ import TestData from '../../../models/test-utils/test-data';
 import RequestsFactory from '../../../requests/requests-factory';
 import ClaimantDefendantSolicitorSchemaBuilderFactory from '../../../schema-builders/exui/claimant-defendant-solicitor/claimant-defendant-solicitor-schema-builder-factory';
 import CreateClaimOptions from '../../../models/ccd-events/ccd-events/create-claim/create-claim-options';
+import Part36Helper from '../../../helpers/part36-helper';
 
 @AllMethodsStep()
 export default class ClaimantSolicitorApiSteps extends BaseApi {
@@ -974,6 +975,105 @@ export default class ClaimantSolicitorApiSteps extends BaseApi {
     UserAssignedCasesHelper.addAssignedCaseToUser(
       defendantSolicitor1User,
       super.getGaCCDCaseIdFromParentCase(),
+    );
+  }
+
+  async SettleClaimUnspec() {
+    await this.setupApiStep(claimantSolicitorUser);
+    const caseDataBeforeSubmission = structuredClone(this.ccdCaseData);
+
+    const { settleClaimUnspecDataBuilder } = this.claimantDefendantSolicitorDataBuilderFactory;
+    const settleClaimUnspecData = await settleClaimUnspecDataBuilder.build();
+    await super.submitCCDEvent(
+      claimantSolicitorUser,
+      ccdEvents.SETTLE_CLAIM_UNSPEC,
+      settleClaimUnspecData,
+      { expectedState: CaseState.CASE_STAYED },
+    );
+
+    await this.runZodValidation(async () => {
+      const { settleClaimUnspecSchemaBuilder } =
+        this.claimantDefendantSolicitorSchemaBuilderFactory;
+      const settleClaimUnspecSchema =
+        await settleClaimUnspecSchemaBuilder.build(caseDataBeforeSubmission);
+      ZodHelper.safeParse(settleClaimUnspecSchema, this.ccdCaseData);
+    });
+  }
+
+  async SettleClaimMarkPaidInFull() {
+    await this.setupApiStep(claimantSolicitorUser);
+    const caseDataBeforeSubmission = structuredClone(this.ccdCaseData);
+
+    const { settleClaimDataBuilder } = this.claimantDefendantSolicitorDataBuilderFactory;
+    const settleClaimData = await settleClaimDataBuilder.build();
+    await super.submitCCDEvent(
+      claimantSolicitorUser,
+      ccdEvents.SETTLE_CLAIM_MARK_PAID_FULL,
+      settleClaimData,
+      { expectedState: CaseState.CASE_STAYED },
+    );
+
+    await this.runZodValidation(async () => {
+      const { settleClaimSchemaBuilder } = this.claimantDefendantSolicitorSchemaBuilderFactory;
+      const settleClaimSchema = await settleClaimSchemaBuilder.build(caseDataBeforeSubmission);
+      ZodHelper.safeParse(settleClaimSchema, this.ccdCaseData);
+    });
+  }
+
+  async CancelUnissuedClaim() {
+    await this.setupApiStep(claimantSolicitorUser);
+    const caseDataBeforeSubmission = structuredClone(this.ccdCaseData);
+
+    const { cancelUnissuedClaimDataBuilder } = this.claimantDefendantSolicitorDataBuilderFactory;
+    const cancelUnissuedClaimData = await cancelUnissuedClaimDataBuilder.build();
+    await super.submitCCDEvent(
+      claimantSolicitorUser,
+      ccdEvents.CANCEL_UNISSUED_CLAIM,
+      cancelUnissuedClaimData,
+      { expectedState: CaseState.UNISSUED_CLAIM_CANCELLED },
+    );
+
+    await this.runZodValidation(async () => {
+      const { cancelUnissuedClaimSchemaBuilder } =
+        this.claimantDefendantSolicitorSchemaBuilderFactory;
+      const cancelUnissuedClaimSchema =
+        await cancelUnissuedClaimSchemaBuilder.build(caseDataBeforeSubmission);
+      ZodHelper.safeParse(cancelUnissuedClaimSchema, this.ccdCaseData);
+    });
+  }
+
+  async EvidenceUploadPart36Fast() {
+    await this.setupApiStep(claimantSolicitorUser);
+    const { evidenceUploadApplicantDataBuilder } =
+      this.claimantDefendantSolicitorDataBuilderFactory;
+    const evidenceUploadApplicantData = await evidenceUploadApplicantDataBuilder.buildPart36Fast();
+    await super.submitCCDEvent(
+      claimantSolicitorUser,
+      ccdEvents.EVIDENCE_UPLOAD_APPLICANT,
+      evidenceUploadApplicantData,
+      { expectedState: CaseState.CASE_PROGRESSION },
+    );
+  }
+
+  async EvidenceUploadPart36Small() {
+    await this.setupApiStep(claimantSolicitorUser);
+    const { evidenceUploadApplicantDataBuilder } =
+      this.claimantDefendantSolicitorDataBuilderFactory;
+    const evidenceUploadApplicantData = await evidenceUploadApplicantDataBuilder.buildPart36Small();
+    await super.submitCCDEvent(
+      claimantSolicitorUser,
+      ccdEvents.EVIDENCE_UPLOAD_APPLICANT,
+      evidenceUploadApplicantData,
+      { expectedState: CaseState.CASE_PROGRESSION },
+    );
+  }
+
+  async VerifyPart36DocumentUploaded() {
+    await this.setupApiStep(claimantSolicitorUser);
+    await Part36Helper.verifyUploaded(
+      this.requestsFactory,
+      claimantSolicitorUser,
+      this.ccdCaseData.id,
     );
   }
 }

@@ -11,6 +11,8 @@ const {waitForFinishedBusinessProcess, checkOtherRemedyEnabled} = require('../ap
 const {assignCaseRoleToUser, addUserCaseMapping, unAssignAllUsers} = require('./caseRoleAssignmentHelper');
 const {retry} = require('./retryHelper');
 const apiRequest = require('./apiRequest.js');
+const {verifyPart36DocumentUploaded, uploadPart36DocumentAsCaseworker,
+  verifyPart36DocumentUploadedByCaseworker, verifyPart36DocumentViewableBy} = require('./part36Helper.js');
 const claimData = require('../fixtures/events/createClaimSpec.js');
 const expectedEvents = require('../fixtures/ccd/expectedEventsLRSpec.js');
 const nonProdExpectedEvents = require('../fixtures/ccd/nonProdExpectedEventsLRSpec.js');
@@ -35,6 +37,7 @@ const evidenceUploadApplicant = require('../fixtures/events/evidenceUploadApplic
 const evidenceUploadRespondent = require('../fixtures/events/evidenceUploadRespondent');
 const settleClaim1v1Spec = require('../fixtures/events/settleClaim1v1Spec');
 const discontinueClaimSpec = require('../fixtures/events/discontinueClaimSpec');
+const cancelUnissuedClaimSpec = require('../fixtures/events/cancelUnissuedClaimSpec');
 const enterIntoBreathingSpace = require('../fixtures/events/enterIntoBreathingSpace');
 const validateDiscontinueClaimClaimantSpec = require('../fixtures/events/validateDiscontinueClaimClaimantSpec');
 const {cloneDeep} = require('lodash');
@@ -99,6 +102,7 @@ const data = {
   SETTLE_CLAIM_MARK_PAID_FULL: (addApplicant2) => settleClaim1v1Spec.settleClaim(addApplicant2),
   SETTLE_CLAIM_MARK_PAID_FULL_SELECT_CLAIMANT: (addApplicant2) => settleClaim1v1Spec.claimantDetails(addApplicant2),
   DISCONTINUE_CLAIM: (mpScenario) => discontinueClaimSpec.discontinueClaim(mpScenario),
+  CANCEL_UNISSUED_CLAIM: () => cancelUnissuedClaimSpec.cancelUnissuedClaim(),
   ENTER_INTO_BS: (mpScenario, breathingSpaceDetails) => enterIntoBreathingSpace.enterIntoBS(mpScenario, breathingSpaceDetails),
   LIFT_BS: (mpScenario, breathingSpaceDetails) => liftBreathingSpace.liftBS(mpScenario, breathingSpaceDetails),
   VALIDATE_DISCONTINUE_CLAIM_CLAIMANT: (permission) => validateDiscontinueClaimClaimantSpec.validateDiscontinueClaimClaimant(permission),
@@ -877,6 +881,25 @@ module.exports = {
     return caseId;
   },
 
+  createClaimWithoutPayment: async (user, scenario = 'ONE_V_ONE', carmEnabled = false,
+                                               isMintiCase = false, mintiClaimAmount = '00000') => {
+    eventName = 'CREATE_CLAIM_SPEC';
+    caseId = null;
+    caseData = {};
+
+    let createClaimData;
+    createClaimData = data.CREATE_CLAIM(scenario, isMintiCase, mintiClaimAmount);
+
+    await apiRequest.setupTokens(user);
+    await apiRequest.startEvent(eventName);
+    for (let pageId of Object.keys(createClaimData.userInput)) {
+      await assertValidData(createClaimData, pageId);
+    }
+    await assertSubmittedEvent('PENDING_CASE_ISSUED');
+    await waitForFinishedBusinessProcess(caseId);
+    return caseId;
+  },
+
   createClaimSpecFlightDelay: async (user, scenario = 'ONE_V_ONE_FLIGHT_DELAY', carmEnabled = false) => {
     eventName = 'CREATE_CLAIM_SPEC';
     caseId = null;
@@ -1350,25 +1373,43 @@ module.exports = {
 
   },
 
-  evidenceUploadApplicant: async (user, mpScenario='') => {
+  evidenceUploadApplicant: async (user, mpScenario='', uploadPart36 = false) => {
     await apiRequest.setupTokens(user);
     eventName = 'EVIDENCE_UPLOAD_APPLICANT';
     caseData = await apiRequest.startEvent(eventName, caseId);
+    const withPart36 = (eventData) => uploadPart36 ? evidenceUploadApplicant.addPart36RejectionUpload(eventData) : eventData;
 
     console.log('caseData.caseProgAllocatedTrack ..', caseData.caseProgAllocatedTrack );
 
     if(caseData.caseProgAllocatedTrack === 'SMALL_CLAIM') {
       console.log('evidence upload small claim applicant for case id ' + caseId);
       let ApplicantEvidenceSmallClaimData = data.EVIDENCE_UPLOAD_APPLICANT_SMALL(mpScenario);
-      await validateEventPagesFlightDelay(ApplicantEvidenceSmallClaimData);
+      await validateEventPagesFlightDelay(withPart36(ApplicantEvidenceSmallClaimData));
     }
     if(caseData.caseProgAllocatedTrack === 'FAST_CLAIM' || caseData.caseProgAllocatedTrack === 'MULTI_CLAIM' || caseData.caseProgAllocatedTrack === 'INTERMEDIATE_CLAIM') {
       console.log('evidence upload applicant fast track for case id ' + caseId);
       let ApplicantEvidenceFastClaimData = data.EVIDENCE_UPLOAD_APPLICANT_FAST(mpScenario, caseData.caseProgAllocatedTrack);
-      await validateEventPagesMinti(ApplicantEvidenceFastClaimData);
+      await validateEventPagesMinti(withPart36(ApplicantEvidenceFastClaimData));
     }
     await assertSubmittedEvent('CASE_PROGRESSION', null, false);
     await waitForFinishedBusinessProcess(caseId);
+  },
+
+  verifyPart36DocumentUploaded: async (user) => {
+    await apiRequest.setupTokens(user);
+    await verifyPart36DocumentUploaded(user, caseId);
+  },
+
+  uploadPart36DocumentAsCaseworker: async (caseworkerUser) => {
+    await uploadPart36DocumentAsCaseworker(caseworkerUser, caseId);
+  },
+
+  verifyPart36DocumentUploadedByCaseworker: async (caseworkerUser) => {
+    await verifyPart36DocumentUploadedByCaseworker(caseworkerUser, caseId);
+  },
+
+  verifyPart36DocumentViewableBy: async (user, uploadedBy = 'LR') => {
+    await verifyPart36DocumentViewableBy(user, caseId, uploadedBy);
   },
 
   evidenceUploadRespondent: async (user, multipartyScenario) => {
@@ -1826,6 +1867,30 @@ module.exports = {
       }, true);
       await waitForFinishedBusinessProcess(caseId);
     }
+  },
+
+  cancelUnissuedClaim: async (user) => {
+    console.log('Cancel Unissued claim for case id ' + caseId);
+    await apiRequest.setupTokens(user);
+    eventName = 'CANCEL_UNISSUED_CLAIM';
+
+    let returnedCaseData = await apiRequest.startEvent(eventName, caseId);
+    delete returnedCaseData['SearchCriteria'];
+    caseData = returnedCaseData;
+
+    assertContainsPopulatedFields(returnedCaseData);
+
+    let disposalData = data.CANCEL_UNISSUED_CLAIM();
+    for (let pageId of Object.keys(disposalData.userInput)) {
+      await assertValidData(disposalData, pageId);
+    }
+
+    await assertSubmittedEvent('UNISSUED_CLAIM_CANCELLED', {
+      header: '# This claim has been cancelled',
+      body: ''
+    }, true);
+
+    await waitForFinishedBusinessProcess(caseId);
   },
 
   stayCase: async (user) => {
