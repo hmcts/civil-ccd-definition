@@ -24,4 +24,16 @@ export default class ManageDocumentsActions extends BaseTestData {
     await manageDocumentsSubmitPage.enterEventDetails();
     await manageDocumentsSubmitPage.submit();
   }
+
+  async addPart36Document() {
+    const { manageDocumentsPage } = this.manageDocumentsPageFactory;
+    await manageDocumentsPage.verifyContent(this.ccdCaseData);
+    await manageDocumentsPage.addPart36Document(this.ccdCaseData);
+    await manageDocumentsPage.submit();
+
+    const { manageDocumentsSubmitPage } = this.manageDocumentsPageFactory;
+    await manageDocumentsSubmitPage.verifyContent(this.ccdCaseData);
+    await manageDocumentsSubmitPage.enterEventDetails();
+    await manageDocumentsSubmitPage.submit();
+  }
 }
