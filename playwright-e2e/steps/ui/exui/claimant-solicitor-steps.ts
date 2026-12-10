@@ -815,6 +815,40 @@ export default class ClaimantSolicitorSteps extends BaseExui {
     );
   }
 
+  async EvidenceUploadPart36Fast() {
+    const { evidenceUploadApplicantActions } = this.claimantSolicitorActionsFactory;
+    await super.retryCCDEvent(
+      async () => {
+        await evidenceUploadApplicantActions.evidenceUpload();
+        await evidenceUploadApplicantActions.documentSelectionFastTrackPart36();
+        await evidenceUploadApplicantActions.documentUploadPart36();
+        await evidenceUploadApplicantActions.submitEvidenceUpload();
+      },
+      async () => {
+        await evidenceUploadApplicantActions.evidenceUploadConfirm();
+      },
+      ccdEvents.EVIDENCE_UPLOAD_APPLICANT,
+      { verifySuccessEvent: false, expectedState: CaseState.CASE_PROGRESSION },
+    );
+  }
+
+  async EvidenceUploadPart36Small() {
+    const { evidenceUploadApplicantActions } = this.claimantSolicitorActionsFactory;
+    await super.retryCCDEvent(
+      async () => {
+        await evidenceUploadApplicantActions.evidenceUpload();
+        await evidenceUploadApplicantActions.documentSelectionSmallClaimPart36();
+        await evidenceUploadApplicantActions.documentUploadPart36();
+        await evidenceUploadApplicantActions.submitEvidenceUpload();
+      },
+      async () => {
+        await evidenceUploadApplicantActions.evidenceUploadConfirm();
+      },
+      ccdEvents.EVIDENCE_UPLOAD_APPLICANT,
+      { verifySuccessEvent: false, expectedState: CaseState.CASE_PROGRESSION },
+    );
+  }
+
   async EvidenceUploadBundle() {
     const { evidenceUploadApplicantActions } = this.claimantSolicitorActionsFactory;
     await super.retryCCDEvent(
