@@ -1,5 +1,6 @@
 import BaseRequest from '../base/base-request';
 import urls from '../config/urls';
+import config from '../config/config';
 import { AllMethodsStep } from '../decorators/test-steps';
 import RequestOptions from '../models/api/request-options';
 import IdamUser from '../models/users/idam-user';
@@ -16,6 +17,7 @@ export default class IdamRequests extends BaseRequest {
 
   async createCitizenUser(citizenUser: User, exuiUser: User): Promise<IdamUser> {
     console.log(`Creating user with email: ${citizenUser.email}`);
+    if (config.idamSimulator) return this.createSimulatorUser(citizenUser);
     const url = `${urls.idamTestSupportApi}/test/idam/users`;
     const requestOptions: RequestOptions = {
       method: 'POST',
@@ -38,8 +40,31 @@ export default class IdamRequests extends BaseRequest {
     return await responseJson;
   }
 
+  // The IDAM simulator takes a new user at its own endpoint, in its own shape, and has no IDAM testing support API.
+  private async createSimulatorUser(citizenUser: User): Promise<IdamUser> {
+    const { uuid } = await super.requestJson(
+      `${urls.idamTestSupportApi}/testing-support/accounts`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: {
+          email: citizenUser.email,
+          forename: citizenUser.key,
+          surname: citizenUser.role,
+          password: citizenUser.password,
+          roles: [{ code: citizenUser.role.toString() }],
+        },
+      },
+      { expectedStatus: 200 },
+    );
+    console.log(`User with email: ${citizenUser.email} created in the Idam simulator`);
+    return { id: uuid, email: citizenUser.email } as IdamUser;
+  }
+
   async deleteUser({ email }: User, exuiUser: User): Promise<void> {
     console.log(`Delete user: ${email}`);
+    // The simulator has nothing to remove a user with; it forgets them when its stack is wiped.
+    if (config.idamSimulator) return;
     const url = `${urls.idamTestSupportApi}/test/idam/users/${email}`;
     const requestOptions: RequestOptions = {
       headers: await this.getRequestHeaders(exuiUser),
