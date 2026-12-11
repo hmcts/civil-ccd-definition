@@ -36,7 +36,7 @@ The rules that hold the framework together:
 
 ## 2. Find out how the event works
 
-Start with `yarn event:info`. It reads the CCD definition in this repository and the journeys, and changes nothing.
+Start with `yarn event:info`. It reads the CCD definition and the journeys, and changes nothing. The CCD definitions are in civil-service (`ccd-definition/civil`), so it reads a civil-service checkout: `civil-service` next to this repository, or the folder `CIVIL_SERVICE_DIR` names. It prints the folder and the civil-service branch it read first. Pull civil-service master before you use it, as this repository's own `ccd-definition/` stopped when the definitions moved.
 
 With no event ID, it lists the Next step events an XUI user can do that the journeys don't cover yet, with who can do each, and when XUI offers it where that depends on the claim:
 
@@ -529,17 +529,15 @@ ENV=aat WORKERS=2 CHANGE_SOLICITOR_EMAIL=Yes STOP_AFTER_TEST=CHANGE_SOLICITOR_EM
 
 An event that isn't on AAT yet, because it is added by your PR, only exists on that PR's preview until the PR is merged and deployed. Run it there instead of on AAT:
 
-- `yarn event:info <EVENT_ID>` still works for it (section 2). It reads the CCD definition in your checkout (`ccd-definition/civil`, the claim's case type), not AAT, so it shows the event as your branch defines it. The environment it is run with is only used to list the journeys' steps, so any will do.
-- The event is in your civil-ccd-definition PR, and its callback handler is usually in a civil-service PR. Add the label `civilServicePr:<civil-service PR number>` to the civil-ccd-definition PR, so its preview runs that civil-service PR's image, and let the PR build deploy the preview.
-- Run the same commands with `ENV=preview PREVIEW_SERVICE=ccd PR_NUMBER=<civil-ccd-definition PR number>` in place of `ENV=aat`:
+- `yarn event:info <EVENT_ID>` still works for it (section 2). Check out the civil-service PR's branch in your civil-service checkout first: it reads the CCD definition there (`ccd-definition/civil`, the claim's case type), not AAT, so it shows the event as that branch defines it. The environment it is run with is only used to list the journeys' steps, so any will do.
+- The event's definition and its callback handler are in the same civil-service PR. Run it on that PR's preview with `ENV=preview PREVIEW_SERVICE=service PR_NUMBER=<civil-service PR number>` in place of `ENV=aat`.
+- Or run it on a civil-ccd-definition PR's preview, for example the one with your new journey step: add the label `civilServicePr:<civil-service PR number>` to it, so its preview takes that civil-service PR's definitions and runs its image, and let the PR build deploy the preview. Then run the same commands with `ENV=preview PREVIEW_SERVICE=ccd PR_NUMBER=<civil-ccd-definition PR number>`:
 
 ```bash
 ENV=preview PREVIEW_SERVICE=ccd PR_NUMBER=1234 CHANGE_SOLICITOR_EMAIL=Yes STOP_AFTER_TEST=CHANGE_SOLICITOR_EMAIL npx playwright test playwright-tests/e2e/tests/SpecifiedSS.test.ts --project chromium --headed
 ```
 
-- Where the event only needs civil-service (no definition change), run it on the civil-service PR's preview with `PREVIEW_SERVICE=service PR_NUMBER=<civil-service PR number>`.
-
-Once both PRs are merged and deployed to AAT, run it on AAT as above before it goes into a master or nightly scenario (section 8).
+Once the civil-service PR is merged and deployed to AAT, run it on AAT as above before it goes into a master or nightly scenario (section 8).
 
 Things to check:
 
@@ -598,7 +596,7 @@ Steps the two journeys share are written once, in `playwright-tests/e2e/journey/
 - [ ] API class in `flows/events/api`, answering the same pages the same way
 - [ ] Event file in `playwright-tests/eventFiles`, with no TODOs left, with `after` (or `closesClaim`), the facts it needs in `onlyWhen`, `expect` and a `check` of what it saves
 - [ ] New case states added to `enums/caseStates.ts`
-- [ ] UI and API versions both passed on AAT (a brand new event: on your PR's preview, with `civilServicePr:<number>` where it needs a civil-service PR), in each journey and claim type the event applies to
+- [ ] UI and API versions both passed on AAT (a brand new event: on the civil-service PR's preview, or a civil-ccd-definition PR's preview labelled `civilServicePr:<number>`), in each journey and claim type the event applies to
 - [ ] Setting added to a scenario with the right pipeline tag (a brand new event: not in a master or nightly scenario until it is on AAT)
 - [ ] Event listed in the RUNNING guides, `yarn guides:generate` run, and `MISSING_EVENTS.md` updated
 - [ ] Staged diff checked for tokens, `.auth` files and local-only files before committing

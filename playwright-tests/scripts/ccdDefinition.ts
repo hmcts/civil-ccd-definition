@@ -1,10 +1,31 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
-// Reads the CIVIL case type's CCD definition, which is in this repository, for new-event.ts: the events, the pages and
-// fields of each, and each field's type and label
+// Reads the CIVIL case type's CCD definition for event-info.ts: the events, the pages and fields of each, and each
+// field's type and label.
+// The definitions are in civil-service (ccd-definition/civil), their source of truth since civil-service PR 8801
+// (December 2026). This repository's ccd-definition/ stopped then, so it is not read. It reads a civil-service
+// checkout: CIVIL_SERVICE_DIR, or civil-service next to this repository. Pull it, or check out a civil-service PR's
+// branch to see an event that PR adds.
+const civilServiceFolder = path.resolve(process.env.CIVIL_SERVICE_DIR ?? path.resolve(__dirname, '../../../civil-service'));
+const definitionFolder = path.join(civilServiceFolder, 'ccd-definition', 'civil');
 
-const definitionFolder = path.resolve(__dirname, '../../ccd-definition/civil');
+// Where the definition is read from, and the civil-service branch checked out there, to print before the results
+export function definitionSource(): string {
+  if (!existsSync(definitionFolder)) {
+    console.error(`No CCD definition at ${definitionFolder}. The definitions are in civil-service: clone `
+      + 'https://github.com/hmcts/civil-service next to this repository, or set CIVIL_SERVICE_DIR to your checkout.');
+    process.exit(1);
+  }
+  let branch = 'unknown branch';
+  try {
+    branch = execFileSync('git', ['-C', civilServiceFolder, 'rev-parse', '--abbrev-ref', 'HEAD'], { encoding: 'utf8' }).trim();
+  } catch {
+    // Not a git checkout: the folder is still read
+  }
+  return `${definitionFolder} (civil-service branch ${branch})`;
+}
 
 export interface CcdEvent {
   ID: string;

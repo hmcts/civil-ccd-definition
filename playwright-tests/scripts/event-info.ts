@@ -1,10 +1,11 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import caseStates from '../enums/caseStates.ts';
-import { CcdEvent, EventPage, EventPageField, eventPages, eventRoles, hiddenFromXui, userEvents } from './ccdDefinition.ts';
+import { CcdEvent, definitionSource, EventPage, EventPageField, eventPages, eventRoles, hiddenFromXui, userEvents } from './ccdDefinition.ts';
 
-// What you need to know to add an event, from the CCD definition and the journeys, so you can copy an existing UI
-// class, API class and event file (playwright-tests/eventFiles) and change them:
+// What you need to know to add an event, from the CCD definition (in civil-service, see ccdDefinition.ts) and the
+// journeys, so you can copy an existing UI class, API class and event file (playwright-tests/eventFiles) and change
+// them:
 //   yarn event:info <EVENT_ID>   the event's Next step name, who can do it, the states it is offered in and moves the
 //                                claim to, its pages and fields, and each journey's steps to choose "after" from
 //   yarn event:info              the Next step events with no UI class yet
@@ -414,6 +415,7 @@ function writeSkeleton(event: CcdEvent) {
 const args = process.argv.slice(2);
 const eventId = args.find((arg) => !arg.startsWith('--'));
 const skeleton = args.includes('--skeleton');
+console.log(`CCD definition: ${definitionSource()}`);
 const events = userEvents();
 if (eventId === undefined) {
   if (skeleton) {

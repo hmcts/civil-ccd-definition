@@ -1,4 +1,4 @@
-// Case states from ccd-definition/State.json that the unspecified journey checks
+// Case states from civil-service's ccd-definition/civil/State.json that the unspecified journey checks
 enum CaseStates {
   // A submitted claim whose fee has not been paid yet
   PENDING_CASE_ISSUED = 'PENDING_CASE_ISSUED',
