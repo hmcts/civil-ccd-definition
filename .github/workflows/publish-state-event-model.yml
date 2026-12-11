@@ -11,7 +11,7 @@ on:
       - master
       - main
   schedule:
-    - cron: '0 6 * * 1'  # Every Monday at 6am UTC — catches changes in civil-service / civil-camunda-bpmn-definition
+    - cron: '0 6 * * *'  # Daily at 6am UTC: picks up definition and handler changes in civil-service / civil-camunda-bpmn-definition
 
 jobs:
   build-state-event-model:
@@ -49,7 +49,8 @@ jobs:
 
       - name: Generate state-event model
         working-directory: civil-ccd-definition
-        run: yarn generate:state-event-model
+        # civil-service holds the Civil CCD definitions (civil-service#8801)
+        run: node bin/utils/generate-state-event-model.js build/state-event-model.json ../civil-service
 
       - name: Enrich model with resolved state transitions
         working-directory: civil-ccd-definition

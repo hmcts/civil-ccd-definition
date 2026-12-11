@@ -3,7 +3,12 @@
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+// Usage: node generate-state-event-model.js [output.json] [definition-repo]
+// definition-repo is the repo whose ccd-definition/ is read. It defaults to this repo;
+// civil-service is the source of truth for the Civil definitions since civil-service#8801.
+const ROOT = process.argv[3]
+  ? path.resolve(process.cwd(), process.argv[3])
+  : path.resolve(__dirname, '..', '..');
 
 function resolveDefinitionRoot() {
   const civilRoot = path.join(ROOT, 'ccd-definition', 'civil');
@@ -178,7 +183,7 @@ function computeSummary(states, events, edges) {
 function main() {
   const outputPath = process.argv[2]
     ? path.resolve(process.cwd(), process.argv[2])
-    : path.join(ROOT, 'build', 'state-event-model.json');
+    : path.join(__dirname, '..', '..', 'build', 'state-event-model.json');
 
   const states = parseStates();
   const events = readEventFiles();
@@ -193,6 +198,7 @@ function main() {
   const model = {
     generatedAt: new Date().toISOString(),
     source: {
+      repo: path.basename(ROOT),
       stateFile: path.relative(ROOT, STATE_FILE),
       caseEventDir: path.relative(ROOT, CASE_EVENT_DIR),
     },
