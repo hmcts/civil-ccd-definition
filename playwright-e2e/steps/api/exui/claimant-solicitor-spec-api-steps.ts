@@ -25,6 +25,7 @@ import TestData from '../../../models/test-utils/test-data';
 import RequestsFactory from '../../../requests/requests-factory';
 import ClaimantDefendantSolicitorSchemaBuilderFactory from '../../../schema-builders/exui/claimant-defendant-solicitor/claimant-defendant-solicitor-schema-builder-factory';
 import CreateClaimSpecOptions from '../../../models/ccd-events/ccd-events/create-claim-spec/create-claim-spec-options';
+import Part36Helper from '../../../helpers/part36-helper';
 
 @AllMethodsStep()
 export default class ClaimantSolicitorSpecApiSteps extends BaseApi {
@@ -1205,5 +1206,23 @@ export default class ClaimantSolicitorSpecApiSteps extends BaseApi {
         await cancelUnissuedClaimSchemaBuilder.build(caseDataBeforeSubmission);
       ZodHelper.safeParse(cancelUnissuedClaimSchema, this.ccdCaseData);
     });
+  }
+
+  async EvidenceUploadPart36Fast() {
+    await this.setupApiStep(claimantSolicitorUser);
+    const { evidenceUploadApplicantDataBuilder } =
+      this.claimantDefendantSolicitorDataBuilderFactory;
+    const evidenceUploadApplicantData = await evidenceUploadApplicantDataBuilder.buildPart36Fast();
+    await super.submitCCDEvent(
+      claimantSolicitorUser,
+      ccdEvents.EVIDENCE_UPLOAD_APPLICANT,
+      evidenceUploadApplicantData,
+      { expectedState: CaseState.CASE_PROGRESSION },
+    );
+  }
+
+  async VerifyPart36DocumentUploaded() {
+    await this.setupApiStep(claimantSolicitorUser);
+    await Part36Helper.verifyUploaded(this.requestsFactory, claimantSolicitorUser, this.ccdCaseData.id);
   }
 }

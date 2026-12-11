@@ -3,7 +3,8 @@ import ExuiPage from '../../../mixin-pages/exui-page/exui-page.ts';
 import { AllMethodsStep } from '../../../../../decorators/test-steps.ts';
 import filePaths from '../../../../../config/file-paths.ts';
 import DateHelper from '../../../../../helpers/date-helper.ts';
-import { buttons, inputs, containers } from './document-upload-content.ts';
+import { buttons, inputs, containers, part36Rejection } from './document-upload-content.ts';
+import part36Document from '../../../../../constants/cases/part36-document.ts';
 import { Page } from 'playwright-core';
 import { Party } from '../../../../../models/users/partys.ts';
 import DateFragment from '../../../fragments/date/date-fragment.ts';
@@ -104,6 +105,14 @@ export default class DocumentUploadPage extends ExuiPage(BasePage) {
         containerSelector: containers.bundle.selector,
       },
     );
+  }
+
+  async addPart36Rejection() {
+    await super.clickButtonByName(part36Rejection.addNew.label, {
+      containerSelector: part36Rejection.container.selector,
+    });
+    await super.inputText(part36Document.description, part36Rejection.description.selector(0));
+    await super.retryUploadFile(filePaths.testPdfFile, part36Rejection.file.selector(0));
   }
 
   async submit() {
