@@ -5,7 +5,7 @@
     "TabLabel": "Summary",
     "TabDisplayOrder": 1,
     "CaseFieldID": "settleReason",
-    "TabFieldDisplayOrder": 29
+    "TabFieldDisplayOrder": 19
   },
   {
     "CaseTypeID": "CIVIL",
@@ -13,7 +13,7 @@
     "TabLabel": "Summary",
     "TabDisplayOrder": 1,
     "CaseFieldID": "markPaidForAllClaimants",
-    "TabFieldDisplayOrder": 30
+    "TabFieldDisplayOrder": 20
   },
   {
     "CaseTypeID": "CIVIL",
@@ -22,7 +22,7 @@
     "TabDisplayOrder": 1,
     "CaseFieldID": "claimantWhoIsSettling",
     "FieldShowCondition": "markPaidForAllClaimants = \"No\"",
-    "TabFieldDisplayOrder": 31
+    "TabFieldDisplayOrder": 21
   },
   {
     "CaseTypeID": "CIVIL",
@@ -30,6 +30,6 @@
     "TabLabel": "Summary",
     "TabDisplayOrder": 1,
     "CaseFieldID": "markPaidConsent",
-    "TabFieldDisplayOrder": 32
+    "TabFieldDisplayOrder": 22
   }
 ]

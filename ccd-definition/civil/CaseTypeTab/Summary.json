@@ -118,7 +118,7 @@
     "TabLabel": "Summary",
     "TabDisplayOrder": 1,
     "CaseFieldID": "transferCaseDetails",
-    "TabFieldDisplayOrder": 25
+    "TabFieldDisplayOrder": 19
   },
   {
     "CaseTypeID": "CIVIL",
@@ -126,7 +126,7 @@
     "TabLabel": "Summary",
     "TabDisplayOrder": 1,
     "CaseFieldID": "reasonForTransfer",
-    "TabFieldDisplayOrder": 26
+    "TabFieldDisplayOrder": 20
   },
   {
     "CaseTypeID": "CIVIL",
@@ -188,7 +188,7 @@
     "TabLabel": "Summary",
     "TabDisplayOrder": 1,
     "CaseFieldID": "breathingSpaceDefendant1Details",
-    "TabFieldDisplayOrder": 27,
+    "TabFieldDisplayOrder": 21,
     "FieldShowCondition": "breathingSpaceDefendant1Details=\"*\""
   },
   {
@@ -197,7 +197,7 @@
     "TabLabel": "Summary",
     "TabDisplayOrder": 1,
     "CaseFieldID": "breathingSpaceDefendant2Details",
-    "TabFieldDisplayOrder": 28,
+    "TabFieldDisplayOrder": 22,
     "FieldShowCondition": "breathingSpaceDefendant2Details=\"*\""
   }
 ]
