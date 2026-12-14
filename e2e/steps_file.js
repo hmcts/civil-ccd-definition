@@ -403,10 +403,10 @@ module.exports = function () {
       let urlBefore = await this.grabCurrentUrl();
       console.log('openServiceRequestTab urlBefore ..', urlBefore);
       this.refreshPage();
-      this.waitForVisible(locate('div.mat-tab-label-content').withText('Service Request'), 60);
+      this.waitForVisible(locate('[role="tab"]').withText('Service Request'), 60);
 
       await this.retryUntilUrlChanges(async () => {
-        this.forceClick(locate('div.mat-tab-label-content').withText('Service Request'));
+        this.forceClick(locate('[role="tab"]').withText('Service Request'));
         this.waitForInvisible('.spinner-container', 60);
       }, urlBefore);
     },
