@@ -26,17 +26,6 @@
   {
     "CaseTypeID": "GENERALAPPLICATION",
     "CaseEventID": "RESPOND_TO_APPLICATION",
-    "CaseFieldID": "respondent2SameLegalRepresentative",
-    "DisplayContext": "MANDATORY",
-    "PageID": "GARespondentRespScreen",
-    "PageDisplayOrder": 1,
-    "PageFieldDisplayOrder": 3,
-    "PageColumnNumber": 1,
-    "ShowSummaryChangeOption": "N"
-  },
-  {
-    "CaseTypeID": "GENERALAPPLICATION",
-    "CaseEventID": "RESPOND_TO_APPLICATION",
     "CaseFieldID": "gaRespondentDebtorOffer",
     "DisplayContext": "COMPLEX",
     "PageID": "GARespondentDebtorOffer",
@@ -74,47 +63,11 @@
   {
     "CaseTypeID": "GENERALAPPLICATION",
     "CaseEventID": "RESPOND_TO_APPLICATION",
-    "CaseFieldID": "gaRespondentConsentLabel1v2SS",
-    "DisplayContext": "READONLY",
-    "PageID": "GARespondentConsent",
-    "PageDisplayOrder": 3,
-    "PageFieldDisplayOrder": 1,
-    "PageColumnNumber": 1,
-    "FieldShowCondition": "respondent2SameLegalRepresentative = \"Yes\" AND generalAppType.types != \"VARY_PAYMENT_TERMS_OF_JUDGMENT\"",
-    "ShowSummaryChangeOption": "Y"
-  },
-  {
-    "CaseTypeID": "GENERALAPPLICATION",
-    "CaseEventID": "RESPOND_TO_APPLICATION",
-    "CaseFieldID": "gaRespondentConsentLabel1v2SSVaryJudgement",
-    "DisplayContext": "READONLY",
-    "PageID": "GARespondentConsent",
-    "PageDisplayOrder": 3,
-    "PageFieldDisplayOrder": 1,
-    "PageColumnNumber": 1,
-    "FieldShowCondition": "respondent2SameLegalRepresentative = \"Yes\" AND generalAppType.types CONTAINS \"VARY_PAYMENT_TERMS_OF_JUDGMENT\"",
-    "ShowSummaryChangeOption": "Y"
-  },
-  {
-    "CaseTypeID": "GENERALAPPLICATION",
-    "CaseEventID": "RESPOND_TO_APPLICATION",
-    "CaseFieldID": "gaRespondentConsentLabelDefault",
-    "DisplayContext": "READONLY",
-    "PageID": "GARespondentConsent",
-    "PageDisplayOrder": 3,
-    "PageFieldDisplayOrder": 1,
-    "PageColumnNumber": 1,
-    "FieldShowCondition": "respondent2SameLegalRepresentative != \"Yes\"",
-    "ShowSummaryChangeOption": "N"
-  },
-  {
-    "CaseTypeID": "GENERALAPPLICATION",
-    "CaseEventID": "RESPOND_TO_APPLICATION",
     "CaseFieldID": "gaRespondentConsent",
     "DisplayContext": "MANDATORY",
     "PageID": "GARespondentConsent",
     "PageDisplayOrder": 3,
-    "PageFieldDisplayOrder": 2,
+    "PageFieldDisplayOrder": 1,
     "PageColumnNumber": 1,
     "PageShowCondition": "generalAppConsentOrder != \"\"",
     "ShowSummaryChangeOption": "Y"
@@ -126,7 +79,7 @@
     "DisplayContext": "MANDATORY",
     "PageID": "GARespondentConsent",
     "PageDisplayOrder": 3,
-    "PageFieldDisplayOrder": 3,
+    "PageFieldDisplayOrder": 2,
     "PageColumnNumber": 1,
     "FieldShowCondition": "gaRespondentConsent=\"No\"",
     "ShowSummaryChangeOption": "Y"
@@ -138,7 +91,7 @@
     "DisplayContext": "READONLY",
     "PageID": "GARespondentConsent",
     "PageDisplayOrder": 3,
-    "PageFieldDisplayOrder": 4,
+    "PageFieldDisplayOrder": 3,
     "PageColumnNumber": 1,
     "FieldShowCondition": "gaRespondentConsent=\"No\"",
     "ShowSummaryChangeOption": "N"
@@ -150,46 +103,10 @@
     "DisplayContext": "OPTIONAL",
     "PageID": "GARespondentConsent",
     "PageDisplayOrder": 3,
-    "PageFieldDisplayOrder": 5,
+    "PageFieldDisplayOrder": 4,
     "PageColumnNumber": 1,
     "FieldShowCondition": "gaRespondentConsent=\"No\"",
     "ShowSummaryChangeOption": "Y"
-  },
-  {
-    "CaseTypeID": "GENERALAPPLICATION",
-    "CaseEventID": "RESPOND_TO_APPLICATION",
-    "CaseFieldID": "generalAppRespondent1RepresentativeLabel1v2SS",
-    "DisplayContext": "READONLY",
-    "PageID": "GARespondent1RespScreen",
-    "PageDisplayOrder": 4,
-    "PageFieldDisplayOrder": 1,
-    "PageColumnNumber": 1,
-    "FieldShowCondition": "respondent2SameLegalRepresentative = \"Yes\" AND generalAppType.types != \"VARY_PAYMENT_TERMS_OF_JUDGMENT\"",
-    "ShowSummaryChangeOption": "Y"
-  },
-  {
-    "CaseTypeID": "GENERALAPPLICATION",
-    "CaseEventID": "RESPOND_TO_APPLICATION",
-    "CaseFieldID": "generalAppRespondent1RepresentativeLabel1v2SSVaryJudgement",
-    "DisplayContext": "READONLY",
-    "PageID": "GARespondent1RespScreen",
-    "PageDisplayOrder": 4,
-    "PageFieldDisplayOrder": 1,
-    "PageColumnNumber": 1,
-    "FieldShowCondition": "respondent2SameLegalRepresentative = \"Yes\" AND generalAppType.types CONTAINS \"VARY_PAYMENT_TERMS_OF_JUDGMENT\"",
-    "ShowSummaryChangeOption": "Y"
-  },
-  {
-    "CaseTypeID": "GENERALAPPLICATION",
-    "CaseEventID": "RESPOND_TO_APPLICATION",
-    "CaseFieldID": "generalAppRespondent1RepresentativeLabelDefault",
-    "DisplayContext": "READONLY",
-    "PageID": "GARespondent1RespScreen",
-    "PageDisplayOrder": 4,
-    "PageFieldDisplayOrder": 1,
-    "PageColumnNumber": 1,
-    "FieldShowCondition": "respondent2SameLegalRepresentative != \"Yes\"",
-    "ShowSummaryChangeOption": "N"
   },
   {
     "CaseTypeID": "GENERALAPPLICATION",
@@ -198,7 +115,7 @@
     "DisplayContext": "MANDATORY",
     "PageID": "GARespondent1RespScreen",
     "PageDisplayOrder": 4,
-    "PageFieldDisplayOrder": 2,
+    "PageFieldDisplayOrder": 1,
     "PageColumnNumber": 1,
     "PageShowCondition": "generalAppVaryJudgementType = \"No\" AND generalAppConsentOrder = \"\"",
     "ShowSummaryChangeOption": "Y"
@@ -210,7 +127,7 @@
     "DisplayContext": "MANDATORY",
     "PageID": "GARespondent1RespScreen",
     "PageDisplayOrder": 4,
-    "PageFieldDisplayOrder": 3,
+    "PageFieldDisplayOrder": 2,
     "PageColumnNumber": 1,
     "FieldShowCondition": "generalAppRespondent1Representative.hasAgreed=\"No\"",
     "ShowSummaryChangeOption": "Y"
@@ -222,7 +139,7 @@
     "DisplayContext": "READONLY",
     "PageID": "GARespondent1RespScreen",
     "PageDisplayOrder": 4,
-    "PageFieldDisplayOrder": 4,
+    "PageFieldDisplayOrder": 3,
     "PageColumnNumber": 1,
     "FieldShowCondition": "generalAppRespondent1Representative.hasAgreed=\"No\"",
     "ShowSummaryChangeOption": "N"
@@ -234,7 +151,7 @@
     "DisplayContext": "OPTIONAL",
     "PageID": "GARespondent1RespScreen",
     "PageDisplayOrder": 4,
-    "PageFieldDisplayOrder": 5,
+    "PageFieldDisplayOrder": 4,
     "PageColumnNumber": 1,
     "FieldShowCondition": "generalAppRespondent1Representative.hasAgreed=\"No\"",
     "ShowSummaryChangeOption": "Y"
