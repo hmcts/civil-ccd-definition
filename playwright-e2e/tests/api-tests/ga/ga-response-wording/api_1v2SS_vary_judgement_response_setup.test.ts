@@ -29,5 +29,29 @@ test.describe(
       await ClaimantSolicitorApiSteps.InitiateGAVaryJudgementWithNotice();
       await ClaimantSolicitorGaApiSteps.MakePaymentForClaimIssued();
     });
+
+    test('creates a defendant-applied Vary Payment Terms GA awaiting claimant response', async ({
+      ClaimantSolicitorApiSteps,
+      CaseRoleAssignmentApiSteps,
+      DefendantSolicitor1ApiSteps,
+      DefendantSolicitor1GaApiSteps,
+    }) => {
+      await ClaimantSolicitorApiSteps.CreateClaim({
+        claimType: ClaimType.ONE_VS_TWO_SAME_SOL,
+        claimTrack: ClaimTrack.FAST_CLAIM,
+      });
+      await ClaimantSolicitorApiSteps.MakePaymentForClaimIssue();
+      await ClaimantSolicitorApiSteps.NotifyClaim();
+      await CaseRoleAssignmentApiSteps.AssignCaseRoleToDS1();
+      await ClaimantSolicitorApiSteps.NotifyClaimDetails();
+      await DefendantSolicitor1ApiSteps.DefendantResponse({
+        claimTrack: ClaimTrack.FAST_CLAIM,
+        claimType: ClaimType.ONE_VS_TWO_SAME_SOL,
+      });
+      await ClaimantSolicitorApiSteps.RespondFastProceed1v2SS();
+
+      await DefendantSolicitor1ApiSteps.InitiateGeneralApplicationVaryJudgementWithNotice();
+      await DefendantSolicitor1GaApiSteps.MakePaymentForClaimIssued();
+    });
   },
 );
