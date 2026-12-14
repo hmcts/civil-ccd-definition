@@ -12,6 +12,7 @@ import {
   legalAdviserCredentials,
   nbcAdminCredentials,
   ctscAdminCredentials,
+  ctscTeamLeaderCredentials,
 } from '../civilConfig.ts';
 import { IdamPage } from '../e2e/page-objects/pages/idam.po.ts';
 import { PageHelper } from './PageHelper.ts';
@@ -42,8 +43,10 @@ export const sessionUsers = {
   hearingCentreAdmin: { credentials: hearingCentreAdminCredentials, authFile: `${authDir}/HearingCentreAdminUser.json` },
   legalAdviser: { credentials: legalAdviserCredentials, authFile: `${authDir}/LegalAdviserUser.json` },
   nbcAdmin: { credentials: nbcAdminCredentials, authFile: `${authDir}/NbcAdminUser.json` },
-  // Answers the queries solicitors raise (QUERY_MANAGEMENT)
+  // Answers the queries solicitors raise (QUERY_MANAGEMENT) and asks for refunds (REFUND)
   ctscAdmin: { credentials: ctscAdminCredentials, authFile: `${authDir}/CtscAdminUser.json` },
+  // Approves, rejects or returns the refunds the CTSC admin asks for (REFUND)
+  ctscTeamLeader: { credentials: ctscTeamLeaderCredentials, authFile: `${authDir}/CtscTeamLeaderUser.json` },
 };
 
 // Shown on every XUI page once a user is signed in. Solicitors land on the case list and judges and court staff on their work list,

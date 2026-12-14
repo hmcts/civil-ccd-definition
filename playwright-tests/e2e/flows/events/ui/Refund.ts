@@ -65,7 +65,7 @@ export class Refund {
     await expect(this.page.getByRole('heading', { name: confirmationHeading[action] })).toBeVisible();
   }
 
-  // The claimant's solicitor changes a returned refund's reason to "System/technical error" and sends it again
+  // The requester (the CTSC admin) changes a returned refund's reason to "System/technical error" and sends it again
   async resubmit(caseId: string, refundReference: string) {
     await this.openFromRefundList(caseId, 'Review refund');
     await expect(this.page.getByText(refundReference)).toBeVisible();
@@ -80,26 +80,40 @@ export class Refund {
     await this.refundSubmitted();
   }
 
-  // The refund list (/refunds) shows a user the refunds waiting for them, in tables of 10 rows a page. Every approver
-  // and requester on the environment shares them (AAT has around a hundred waiting), oldest first, so each table is
-  // sorted by Last updated twice to put the newest first, as the case's refund is. New ones can take a moment to show,
-  // so the list is reloaded until the case's row does. The case reference is shown with dashes (1234-5678-...).
+  // The refund list (/refunds) shows a user the refunds waiting for them: one table to approve and one returned to the
+  // caseworker, each a few rows a page. Every approver and requester on the environment shares them (AAT has over a
+  // hundred waiting), in no useful order, and sorting by Last updated does not reliably put the newest first, so each
+  // table is paged through until the case's row shows. New ones can take a moment to show, so the list is reloaded
+  // until the case's row does. The case reference is shown with dashes (1234-5678-...).
   private async openFromRefundList(caseId: string, linkName: string) {
     const shownCaseId = caseId.replace(/(\d{4})(?=\d)/g, '$1-');
-    const row = this.page.locator('mat-row', { hasText: shownCaseId });
+    const link = this.page.locator('mat-row', { hasText: shownCaseId }).getByRole('link', { name: linkName });
     await expect(async () => {
       await this.pageHelper.gotoAndWaitForXui(`${envUrl}/refunds`);
       await expect(this.page.getByRole('heading', { name: 'Refund list' })).toBeVisible();
       // The tables fill in once the refunds service answers
       await expect(this.page.locator('mat-row').first()).toBeVisible({ timeout: 30000 });
-      const sortHeaders = this.page.locator('mat-header-cell.cdk-column-date_updated [role="button"]');
-      for (let index = 0; index < await sortHeaders.count(); index++) {
-        await sortHeaders.nth(index).click();
-        await sortHeaders.nth(index).click();
-      }
-      await expect(row.getByRole('link', { name: linkName })).toBeVisible({ timeout: 10000 });
+      expect(await this.pageToRow(link), `No ${linkName} link for case ${shownCaseId} in the refund list yet`).toBe(true);
     }).toPass({ intervals: [5000], timeout: 120000 });
-    await row.getByRole('link', { name: linkName }).click();
+    await link.click();
+  }
+
+  // Pages through each table of the refund list until the link shows. Returns whether it was found.
+  private async pageToRow(link: ReturnType<Page['locator']>): Promise<boolean> {
+    const nextPageButtons = this.page.getByRole('button', { name: 'Next page' });
+    for (let table = 0; table < await nextPageButtons.count(); table++) {
+      const nextPage = nextPageButtons.nth(table);
+      while (true) {
+        if (await link.isVisible()) {
+          return true;
+        }
+        if (await nextPage.isDisabled()) {
+          break;
+        }
+        await nextPage.click();
+      }
+    }
+    return link.isVisible();
   }
 
   private async refundSubmitted(): Promise<string> {

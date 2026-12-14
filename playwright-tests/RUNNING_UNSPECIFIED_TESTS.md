@@ -380,14 +380,14 @@ Refunds are not a CCD event. They are XUI's payment screens, backed by the payme
 REFUND says what the refund approver does with it:
 
 - REFUND_OVERPAYMENT: the claimant's solicitor pays the claim fee again from their PBA account, through the payment API, and the payment is moved back 25 days, as the refunds service only refunds a payment once it has had time to clear.
-- REFUND_REQUEST: the claimant's solicitor opens the overpayment from the Service Request tab (Review), chooses Issue refund, picks the fee, gives "Amended claim" as the reason and an email address for the contact, and submits it. The test notes the refund's reference (RF-...).
-- REFUND_RETURN (REFUND=RETURN): the approver returns it to the caseworker with a reason.
-- REFUND_RESUBMIT (REFUND=RETURN): the claimant's solicitor opens it from the refund list (Review refund), changes the reason to "System/technical error" and sends it again.
-- REFUND_DECISION: the approver approves it (REFUND=APPROVE or RETURN) or rejects it (REFUND=REJECT, no associated payment).
+- REFUND_REQUEST: the CTSC admin opens the overpayment from the Service Request tab (Review), chooses Issue refund, picks the fee, gives "Amended claim" as the reason and an email address for the contact, and submits it. The test notes the refund's reference (RF-...).
+- REFUND_RETURN (REFUND=RETURN): the CTSC team leader returns it to the caseworker with a reason.
+- REFUND_RESUBMIT (REFUND=RETURN): the CTSC admin opens it from the refund list (Review refund), changes the reason to "System/technical error" and sends it again.
+- REFUND_DECISION: the CTSC team leader approves it (REFUND=APPROVE or RETURN) or rejects it (REFUND=REJECT, no associated payment).
 
-The approver works from the refund list (/refunds), where each refund has a Process refund link. The list is shared by everyone on the environment (around a hundred refunds wait for approval on AAT), so its tables are sorted newest first before the case's refund is looked for.
+The approver works from the refund list (/refunds), where each refund has a Process refund link. The list is shared by everyone on the environment (around a hundred refunds wait for approval on AAT), in no useful order (sorting by Last updated does not reliably put the newest first), so the test pages through its tables until the case's refund shows.
 
-On AAT the claimant's solicitor has the refund requester roles (payments-refund) and Defendant 1's solicitor the approver roles (payments-refund-approver), so Defendant 1's solicitor is the approver. The approver cannot be the user who asked for the refund. The court staff test users have neither role.
+The CTSC admin (ctsc_admin@justice.gov.uk) has the refund requester roles (payments-refund) and the CTSC team leader (ctsc_team_leader@justice.gov.uk, CTSC Salford) the approver roles (payments-refund-approver), on AAT, demo and ITHC. The approver cannot be the user who asked for the refund. An environment whose CTSC team leaders differ sets CTSC_TEAM_LEADER_USERNAME and CTSC_TEAM_LEADER_PASSWORD.
 
 The refund comes straight after the claim is issued, or after the step REFUND_AFTER names. It does not change the claim's state.
 
@@ -610,7 +610,7 @@ Defaults apply when a parameter is not set. Every on/off parameter takes Yes or 
 | `QUERY_MANAGEMENT_AFTER` | A step name | RESPOND_TO_DEFENCE | The step the queries follow. A defendant's solicitor can only raise one once they have acknowledged the claim. |
 | `QUERY_MANAGEMENT_HEARING_RELATED` | Yes, No | No | The queries are about a hearing, ten days from today. |
 | `QUERY_MANAGEMENT_FOLLOW_UP` | Yes, No | No | Each solicitor asks a follow-up question once CTSC has answered, which CTSC answers too. |
-| `REFUND` | APPROVE, REJECT, RETURN | None | Optional steps: the claim fee is paid again and the claimant's solicitor asks for it back; the approver approves, rejects, or returns it to be changed and sent again before approving it (see section 7). Always in the UI, apart from the second payment. |
+| `REFUND` | APPROVE, REJECT, RETURN | None | Optional steps: the claim fee is paid again and the CTSC admin asks for it back; the CTSC team leader approves, rejects, or returns it to be changed and sent again before approving it (see section 7). Always in the UI, apart from the second payment. |
 | `REFUND_AFTER` | A step name | CREATE_CLAIM | The step the refund follows. |
 | `BREATHING_SPACE` | STANDARD, MENTAL_HEALTH, BOTH | None | Optional steps: the claim enters breathing space (a standard breathing space or a mental health crisis moratorium) with "Enter Breathing Space", and it is lifted with "Lift Breathing Space". BOTH enters a standard one, lifts it today, then enters a mental health one and lifts that; it needs two defendants, as civil-service allows one breathing space for each. The claim's state does not change. Cannot be used with DEFAULT_JUDGMENT=Yes. Has an API version. |
 | `BREATHING_SPACE_LIFT` | TODAY, FUTURE | TODAY | When the (last) breathing space is lifted. TODAY lifts it straight away. FUTURE gives an end a week from today, which leaves it active with the lift pending, so the rest of the journey runs in breathing space. |

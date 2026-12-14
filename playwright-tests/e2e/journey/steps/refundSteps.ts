@@ -4,8 +4,8 @@ import { PaymentHelper } from '../../../helpers/PaymentHelper.ts';
 import * as ui from '../../flows/events/ui/index.ts';
 import { JourneyContext, JourneyStep, insertAfterStep } from '../journeyRunner.ts';
 
-// What the refund approver does with the refund (REFUND): approve it, reject it, or return it to the claimant's solicitor,
-// who changes the reason and sends it again, after which it is approved
+// What the refund approver does with the refund (REFUND): approve it, reject it, or return it to the CTSC admin, who
+// changes the reason and sends it again, after which it is approved
 export const refundOutcomes = ['APPROVE', 'REJECT', 'RETURN'] as const;
 export type RefundOutcome = typeof refundOutcomes[number];
 
@@ -28,18 +28,17 @@ export function refundProblem(c: RefundClaim): string | undefined {
 
 // Adds a refund to a journey's steps, after the REFUND_AFTER step, in group REFUND. Refunds are not a CCD event: they
 // are XUI's payment screens, backed by the payment and refunds services. A refund needs a payment to refund, so the
-// claimant's solicitor first pays the claim fee a second time, through the payment API (REFUND_OVERPAYMENT). They then
-// ask for it back from the Service Request tab (REFUND_REQUEST), and the refund approver deals with it from the refund
-// list. On AAT the claimant's solicitor has the refund requester roles (payments-refund) and Defendant 1's solicitor the
-// approver roles (payments-refund-approver), so the approver is Respondent1 Solicitor. A refund does not change the
-// claim's state. The steps always use the UI, like paying the hearing fee, apart from the overpayment. Without REFUND
+// claimant's solicitor first pays the claim fee a second time, through the payment API (REFUND_OVERPAYMENT). A CTSC
+// admin, who has the refund requester roles (payments-refund), then asks for it back from the Service Request tab
+// (REFUND_REQUEST), and a CTSC team leader, who has the approver roles (payments-refund-approver), deals with it from the
+// refund list. A refund does not change the claim's state. The steps always use the UI, like paying the hearing fee, apart from the overpayment. Without REFUND
 // the journey still lists one REFUND step, skipped with the reason, as it does for other switched-off steps.
 export function withRefund(c: RefundClaim, ctx: JourneyContext, steps: JourneyStep[]): JourneyStep[] {
   const outcome = c.refundSetting as RefundOutcome | undefined;
   return insertAfterStep(steps, {
     setting: 'REFUND_AFTER',
     after: c.refundAfter,
-    placeholder: { name: 'REFUND', title: 'The claimant\'s solicitor asks for a refund of an overpayment.', user: 'claimantSolicitor' },
+    placeholder: { name: 'REFUND', title: 'A CTSC admin asks for a refund of an overpayment.', user: 'ctscAdmin' },
     on: outcome !== undefined,
     off: 'Refunds are switched off (set REFUND to APPROVE, REJECT or RETURN to run one)',
     build: (anchor) => refundSteps(ctx, outcome!, anchor),
@@ -47,7 +46,6 @@ export function withRefund(c: RefundClaim, ctx: JourneyContext, steps: JourneySt
 }
 
 function refundSteps(ctx: JourneyContext, outcome: RefundOutcome, anchor: JourneyStep): JourneyStep[] {
-  const approver = sessionUsers.respondent1Solicitor.credentials.name;
   const returned = outcome === 'RETURN';
   const notReturned: [boolean, string] = [!returned, `Skipping as the approver does not return the refund (REFUND=${outcome})`];
   // The refund's reference (RF-....), once it has been asked for
@@ -80,8 +78,8 @@ function refundSteps(ctx: JourneyContext, outcome: RefundOutcome, anchor: Journe
     {
       name: 'REFUND_REQUEST',
       group: 'REFUND',
-      title: 'Claimant Solicitor asks for the overpayment to be refunded.',
-      user: 'claimantSolicitor',
+      title: 'CTSC Admin asks for the overpayment to be refunded.',
+      user: 'ctscAdmin',
       skipIf: anchor.skipIf,
       run: async ({ page, storageState }) => {
         await ctx.runEvent(page, storageState, async () => {
@@ -93,8 +91,8 @@ function refundSteps(ctx: JourneyContext, outcome: RefundOutcome, anchor: Journe
     {
       name: 'REFUND_RETURN',
       group: 'REFUND',
-      title: `Refund approver (${approver}) returns the refund to the claimant's solicitor.`,
-      user: 'respondent1Solicitor',
+      title: 'CTSC Team Leader returns the refund to the CTSC admin.',
+      user: 'ctscTeamLeader',
       skipIf: [...(anchor.skipIf ?? []), notReturned],
       run: async ({ page, storageState }) => {
         const reference = requested();
@@ -107,8 +105,8 @@ function refundSteps(ctx: JourneyContext, outcome: RefundOutcome, anchor: Journe
     {
       name: 'REFUND_RESUBMIT',
       group: 'REFUND',
-      title: 'Claimant Solicitor changes the returned refund\'s reason and sends it again.',
-      user: 'claimantSolicitor',
+      title: 'CTSC Admin changes the returned refund\'s reason and sends it again.',
+      user: 'ctscAdmin',
       skipIf: [...(anchor.skipIf ?? []), notReturned],
       run: async ({ page, storageState }) => {
         const reference = requested();
@@ -121,8 +119,8 @@ function refundSteps(ctx: JourneyContext, outcome: RefundOutcome, anchor: Journe
     {
       name: 'REFUND_DECISION',
       group: 'REFUND',
-      title: `Refund approver (${approver}) ${outcome === 'REJECT' ? 'rejects' : 'approves'} the refund.`,
-      user: 'respondent1Solicitor',
+      title: `CTSC Team Leader ${outcome === 'REJECT' ? 'rejects' : 'approves'} the refund.`,
+      user: 'ctscTeamLeader',
       skipIf: anchor.skipIf,
       run: async ({ page, storageState }) => {
         const reference = requested();

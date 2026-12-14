@@ -157,6 +157,15 @@ export const ctscAdminCredentials = {
   password: process.env.CTSC_ADMIN_PASSWORD || defaultPassword,
 }
 
+// A CTSC team leader (CTSC Salford, region 4), who approves, rejects or returns the refunds the CTSC admin asks for: they
+// have the refund approver roles (payments-refund-approver), which the CTSC admin, a requester, does not. An environment
+// whose CTSC team leaders differ sets CTSC_TEAM_LEADER_USERNAME and CTSC_TEAM_LEADER_PASSWORD.
+export const ctscTeamLeaderCredentials = {
+  name: 'CTSC Team Leader',
+  username: process.env.CTSC_TEAM_LEADER_USERNAME || 'ctsc_team_leader@justice.gov.uk',
+  password: process.env.CTSC_TEAM_LEADER_PASSWORD || defaultPassword,
+}
+
 // The civil system update user, which runs the events civil-service's schedulers run (such as the trial ready check)
 export const civilSystemUpdate = {
   username: 'civil-system-update@mailnesia.com',
