@@ -401,6 +401,11 @@ withPipeline(type, product, component) {
     env.PLAYWRIGHT_PR_FT_GROUPS = getPlaywrightFunctionalTestsGroups()
     env.PLAYWRIGHT_SKIP_FUNCTIONAL_TESTS = checkForSkipFunctionalTests(env.BRANCH_NAME)
     env.PLAYWRIGHT_RUN_ALL_FUNCTIONAL_TESTS = checkForRunAllFunctionalTests(env.BRANCH_NAME)
+    // With WA deployed, the tests find, claim and complete each event's task in this preview's Task Management.
+    if (checkForPrValuesLabel(env.BRANCH_NAME, "enableWA")) {
+      env.PLAYWRIGHT_WA_ENABLED = true
+      env.WA_TASK_MGMT_URL = "https://wa-task-management-api-civil-ccd-pr-${CHANGE_ID}.preview.platform.hmcts.net"
+    }
   }
 
   // onPR {
