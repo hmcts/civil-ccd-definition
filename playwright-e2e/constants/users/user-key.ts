@@ -24,6 +24,7 @@ enum UserKey {
   TRIBUNAL_CASEWORKER_REGION_1 = 'tribunal-caseworker-region-1',
   TRIBUNAL_CASEWORKER_REGION_4 = 'tribunal-caseworker-region-4',
   CTSC_ADMIN = 'ctsc-admin',
+  CTSC_TEAM_LEADER = 'ctsc-team-leader',
   CIVIL_SYSTEM_UPDATE = 'system_update',
 }
 

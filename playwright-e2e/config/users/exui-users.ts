@@ -212,6 +212,15 @@ export const ctscAdminUser: User = getUser({
   wa: true,
 });
 
+export const ctscTeamLeaderUser: User = getUser({
+  name: 'CTSC Team Leader',
+  email: 'ctsc_team_leader@justice.gov.uk',
+  password: config.users.defaultPassword,
+  role: UserRole.CASEWORKER,
+  key: UserKey.CTSC_TEAM_LEADER,
+  wa: true,
+});
+
 export const civilSystemUpdate: User = getUser({
   name: 'Civil System Update',
   email: 'civil-system-update@mailnesia.com',
@@ -241,6 +250,7 @@ export const exuiUserDataSetupUsers = [
   defendantSolicitor2User,
   civilAdminUser,
   ctscAdminUser,
+  ctscTeamLeaderUser,
   judgeRegion1User,
   judgeRegion4User,
   hearingCenterAdminRegion1User,
@@ -265,6 +275,7 @@ const exuiUsers = {
   hearingCenterAdminRegion4User,
   tribunalCaseworkerRegion4User,
   ctscAdminUser,
+  ctscTeamLeaderUser,
 };
 
 export default exuiUsers;

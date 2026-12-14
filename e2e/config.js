@@ -208,6 +208,12 @@ module.exports = {
     roleCategory: 'CTSC',
     regionId: '1'
   },
+  ctscRefundApproverUser: {
+    email: 'ctsc_team_leader@justice.gov.uk',
+    password: defaultPassword,
+    type: 'ctsc-team-leader',
+    roleCategory: 'CTSC'
+  },
   tribunalCaseworkerWithRegionId1Local: {
     email: 'tribunal-caseworker-01@example.com',
     password: defaultPassword,
