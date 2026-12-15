@@ -14,13 +14,13 @@ Scenario('Request and Approval of a Refund after a return to Requestor by the Ap
     await api.notifyClaimDetails(config.applicantSolicitorUser);
     await apiRequest.createAPBAPayment(config.applicantSolicitorUser, caseId, 550, 'FEE0209', 3, 1);
     await apiRequest.rollbackPaymentDate(config.applicantSolicitorUser, caseId);
-    await I.navigateToServiceRequest(config.applicantSolicitorUser, caseId);
+    await I.navigateToServiceRequest(config.ctscAdminUser, caseId);
     RequestRefundSteps.performRefunds();
-    await I.navigateToRefundsList(config.defendantSolicitorUser);
+    await I.navigateToRefundsList(config.ctscRefundApproverUser);
     RequestRefundSteps.returnRefunds(caseId);
-    await I.navigateToRefundsList(config.applicantSolicitorUser);
+    await I.navigateToRefundsList(config.ctscAdminUser);
     RequestRefundSteps.reviewRefunds(caseId);
-    await I.navigateToRefundsList(config.defendantSolicitorUser);
+    await I.navigateToRefundsList(config.ctscRefundApproverUser);
     RequestRefundSteps.approveRefund(caseId);
 }).retry(2);
 
@@ -33,13 +33,13 @@ Scenario('Request and Rejection of a Refund after a return to Requestor by the A
     await api.notifyClaimDetails(config.applicantSolicitorUser);
     await apiRequest.createAPBAPayment(config.applicantSolicitorUser, caseId, 550, 'FEE0209', 3, 1);
     await apiRequest.rollbackPaymentDate(config.applicantSolicitorUser, caseId);
-    await I.navigateToServiceRequest(config.applicantSolicitorUser, caseId);
+    await I.navigateToServiceRequest(config.ctscAdminUser, caseId);
     RequestRefundSteps.performRefunds();
-    await I.navigateToRefundsList(config.defendantSolicitorUser);
+    await I.navigateToRefundsList(config.ctscRefundApproverUser);
     RequestRefundSteps.returnRefunds(caseId);
-    await I.navigateToRefundsList(config.applicantSolicitorUser);
+    await I.navigateToRefundsList(config.ctscAdminUser);
     RequestRefundSteps.reviewRefunds(caseId);
-    await I.navigateToRefundsList(config.defendantSolicitorUser);
+    await I.navigateToRefundsList(config.ctscRefundApproverUser);
     RequestRefundSteps.rejectRefund(caseId);
 }).retry(2);
 

@@ -365,42 +365,4 @@ export default class DefendantSolicitor1Steps extends BaseExui {
     );
   }
 
-  async ReturnRefund() {
-    const { refundActions } = this.defendantActionsFactory;
-    await super.retryRefundEvent(
-      async () => {
-        await refundActions.processRefund();
-        await refundActions.returnToCaseworker();
-      },
-      async () => {
-        await refundActions.refundConfirmReturnedPage();
-      },
-    );
-  }
-
-  async ApproveRefund() {
-    const { refundActions } = this.defendantActionsFactory;
-    await super.retryRefundEvent(
-      async () => {
-        await refundActions.processRefund();
-        await refundActions.approve();
-      },
-      async () => {
-        await refundActions.refundConfirmApprovedPage();
-      },
-    );
-  }
-
-  async RejectRefund() {
-    const { refundActions } = this.defendantActionsFactory;
-    await super.retryRefundEvent(
-      async () => {
-        await refundActions.processRefund();
-        await refundActions.reject();
-      },
-      async () => {
-        await refundActions.refundConfirmRejectedPage();
-      },
-    );
-  }
 }
