@@ -1,6 +1,7 @@
 import { Page } from '@playwright/test';
 import moment from 'moment-business-days';
 import { PageHelper } from '../../../../helpers/PageHelper';
+import { testDocument } from '../../../../helpers/TestDocuments.ts';
 
 // Court staff recording that mediation settled a specified small claim (event MEDIATION_SUCCESSFUL, "Mediation
 // Successful"), which is only offered in IN_MEDIATION. civil-service moves the claim to CASE_STAYED, starts the
@@ -31,7 +32,7 @@ export class MediationSuccessful {
         // The mediation agreement
         await agreementName.fill('Mediation agreement');
         await this.page.locator('#mediationAgreement_documentType').selectOption({ label: 'Mediation Agreement' });
-        await this.pageHelper.uploadFile(this.page.locator('#mediationAgreement_document'), './playwright-tests/documents/TEST_DOCUMENT_1.pdf');
+        await this.pageHelper.uploadFile(this.page.locator('#mediationAgreement_document'), testDocument('TEST_DOCUMENT_1.pdf'));
         agreementDone = true;
       }
       await this.pageHelper.continueToNextPage();

@@ -3,8 +3,9 @@ import { PageHelper } from '../../../../helpers/PageHelper';
 import {
   documentDate, mediationPartyCode, referredDocumentType, statementName,
 } from '../shared_api_ui/uploadMediationDocumentsSpecs.ts';
+import { testDocument } from '../../../../helpers/TestDocuments.ts';
 
-const testDocument = './playwright-tests/documents/TEST_DOCUMENT_1.pdf';
+const mediationDocument = testDocument('TEST_DOCUMENT_1.pdf');
 
 // A solicitor uploading mediation documents (event UPLOAD_MEDIATION_DOCUMENTS, "Upload mediation documents"), offered on
 // a specified small claim once mediation is over: for every party they act for (see mediationPartyCode), a
@@ -42,13 +43,13 @@ export class UploadMediationDocuments {
     await this.addEntry(statement, this.page.locator('#nonAttendanceStatementForm_0_yourName'));
     await this.page.locator('#nonAttendanceStatementForm_0_yourName').fill(statementName);
     await this.fillDate(statement, date);
-    await this.pageHelper.uploadFile(this.page.locator('#nonAttendanceStatementForm_0_document'), testDocument);
+    await this.pageHelper.uploadFile(this.page.locator('#nonAttendanceStatementForm_0_document'), mediationDocument);
 
     const referred = this.page.locator('#documentsReferredForm');
     await this.addEntry(referred, this.page.locator('#documentsReferredForm_0_documentType'));
     await this.page.locator('#documentsReferredForm_0_documentType').fill(referredDocumentType);
     await this.fillDate(referred, date);
-    await this.pageHelper.uploadFile(this.page.locator('#documentsReferredForm_0_document'), testDocument);
+    await this.pageHelper.uploadFile(this.page.locator('#documentsReferredForm_0_document'), mediationDocument);
     await this.pageHelper.continueToNextPage();
 
     // Check your answers and submit

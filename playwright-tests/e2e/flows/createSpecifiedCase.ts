@@ -7,6 +7,7 @@ import claimTrack from '../../enums/track.ts';
 import Timeline from '../../enums/timeline.ts';
 import { CreateUnspecifiedCase } from './createUnspecifiedCase.ts';
 import { InterestFrom, InterestType, InterestUntil } from '../journey/specified/specifiedConfig.ts';
+import { testDocument } from '../../helpers/TestDocuments.ts';
 
 // The amount claimed, in pounds, that puts a specified claim on the track: small claims up to £10,000, fast track up to
 // £25,000, intermediate track up to £100,000 and multi track above that. Used by the UI and the API to create claims.
@@ -152,7 +153,7 @@ export class CreateSpecifiedCase {
       await this.page.locator('#timelineDate-year').fill(this.monthAgo.year().toString());
       await this.page.locator('#timelineOfEvents_0_timelineDescription').fill(specClaimText.timeline);
     } else {
-      await this.page.locator('#specClaimTemplateDocumentFiles').setInputFiles('./playwright-tests/documents/TEST_DOCUMENT_2.pdf');
+      await this.page.locator('#specClaimTemplateDocumentFiles').setInputFiles(testDocument('TEST_DOCUMENT_2.pdf'));
       await this.page.waitForSelector('.error-message', { state: 'hidden' });
     }
     await this.pageHelper.continueToNextPage();

@@ -11,6 +11,7 @@ import unspecClaimTypes from '../../enums/unspecClaimTypes.ts';
 import personalInjuryTypes from '../../enums/personalInjuryTypes.ts';
 import claimTrack from '../../enums/track.ts';
 import { organisationSearchWaitSeconds, xuiLoadRetries } from '../../civilConfig.ts';
+import { testDocument } from '../../helpers/TestDocuments.ts';
 
 // The claim value, in pounds, that puts a claim of this type on the track. Used by the UI and the API to create claims.
 export function claimAmountInPounds(track, typeOfClaim): string {
@@ -250,7 +251,7 @@ export class CreateUnspecifiedCase {
       await this.buttonHelper.addNewButton.click();
       await this.pageHelper.uploadFile(
         this.page.locator(`#applicant${claimantNumber}LitigationFriend_certificateOfSuitability_0_document`),
-        './playwright-tests/documents/TEST_DOCUMENT_1.pdf',
+        testDocument('TEST_DOCUMENT_1.pdf'),
       );
     }
 

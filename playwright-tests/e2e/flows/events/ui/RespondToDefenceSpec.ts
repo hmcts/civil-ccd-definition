@@ -6,6 +6,7 @@ import claimTypes from '../../../../enums/claim-types.ts';
 import ClaimantSuggestedPayment from '../../../../enums/claimantSuggestedPayment.ts';
 import { courts } from '../../../../fixtures/courts.ts';
 import { claimantSolicitorCredentials } from '../../../../civilConfig.ts';
+import { testDocument } from '../../../../helpers/TestDocuments.ts';
 
 const eventId = 'CLAIMANT_RESPONSE_SPEC';
 
@@ -95,7 +96,7 @@ export class RespondToDefenceSpec {
       // The claimant's response to the defence, as a document
       ApplicantDefenceResponseDocument: () => this.pageHelper.uploadFile(
         this.page.locator('#applicant1DefenceResponseDocumentSpec_file'),
-        './playwright-tests/documents/TEST_DOCUMENT_3.pdf',
+        testDocument('TEST_DOCUMENT_3.pdf'),
       ),
 
       // Small claims: mediation (with CARM, contact details and availability; without it, a yes or no) and the small
@@ -138,7 +139,7 @@ export class RespondToDefenceSpec {
       },
       Experts: () => yes('#applicant1DQExperts_expertRequired_No'),
       Witnesses: () => yes('#applicant1DQWitnesses_witnessesToAppear_No'),
-      DraftDirections: () => this.pageHelper.uploadFile(this.page.locator('#applicant1DQDraftDirections'), './playwright-tests/documents/TEST_DOCUMENT_4.pdf'),
+      DraftDirections: () => this.pageHelper.uploadFile(this.page.locator('#applicant1DQDraftDirections'), testDocument('TEST_DOCUMENT_4.pdf')),
       Applications: () => yes('#applicant1DQFutureApplications_intentionToMakeFutureApplications_No'),
 
       // Every track

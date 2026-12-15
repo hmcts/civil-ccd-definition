@@ -3,6 +3,7 @@ import moment from 'moment-business-days';
 import { PageHelper } from '../../../../helpers/PageHelper';
 import { ButtonHelper } from '../../../../helpers/ButtonHelper.ts';
 import trackType from '../../../../enums/track.ts';
+import { testDocument } from '../../../../helpers/TestDocuments.ts';
 
 // A solicitor's evidence upload once the case is in CASE_PROGRESSION ("Upload Your Documents": EVIDENCE_UPLOAD_APPLICANT
 // for the claimant, EVIDENCE_UPLOAD_RESPONDENT for a defendant). It uploads a disclosure list, which the fast,
@@ -59,7 +60,7 @@ export class UploadEvidence {
     await this.buttonHelper.addNewButton.first().click();
     await this.pageHelper.uploadFile(
       this.page.locator('input[type=file][id^="documentDisclosureList"][id$="_0_documentUpload"]').first(),
-      './playwright-tests/documents/TEST_DOCUMENT_1.pdf',
+      testDocument('TEST_DOCUMENT_1.pdf'),
     );
     await this.pageHelper.continueToNextPage();
   }
@@ -76,7 +77,7 @@ export class UploadEvidence {
     const entry = (name: string) => this.page.locator(`[id^="documentEvidenceForTrial"][id$="_0_${name}"]`).first();
     await entry('typeOfDocument').fill('Invoice');
     await this.pageHelper.fillDate('documentIssuedDate', moment().subtract(1, 'month'));
-    await this.pageHelper.uploadFile(entry('documentUpload'), './playwright-tests/documents/TEST_DOCUMENT_1.pdf');
+    await this.pageHelper.uploadFile(entry('documentUpload'), testDocument('TEST_DOCUMENT_1.pdf'));
     await this.pageHelper.continueToNextPage();
   }
 }

@@ -2,6 +2,7 @@ import { Page } from '@playwright/test';
 import { PageHelper } from '../../../../helpers/PageHelper.ts';
 import { ButtonHelper } from '../../../../helpers/ButtonHelper.ts';
 import { GeneralApplication } from './GeneralApplication.ts';
+import { testDocument } from '../../../../helpers/TestDocuments.ts';
 
 // The other side's solicitor responds to a general application made with notice ("Respond to application",
 // RESPOND_TO_APPLICATION, on the application), with the same answers as the API version: to an application the
@@ -31,7 +32,7 @@ export class RespondToApplication {
       await notAgreed.check();
       await this.page.locator('#generalAppRespondReason').fill('The respondent does not agree, a reason given by playwright-tests');
       await this.buttonHelper.addNewButton.click();
-      await this.pageHelper.uploadFile(this.page.locator('#generalAppRespondDocument_value'), './playwright-tests/documents/TEST_DOCUMENT_1.pdf');
+      await this.pageHelper.uploadFile(this.page.locator('#generalAppRespondDocument_value'), testDocument('TEST_DOCUMENT_1.pdf'));
     }
     await this.pageHelper.continueToNextPage();
 

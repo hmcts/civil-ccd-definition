@@ -26,7 +26,8 @@ export type CaseUserRecord = {
 
 type StoredRecord = CaseUserRecord & { file: string };
 
-const registryDir = path.resolve('./playwright-tests/e2e/.cases');
+// Relative to this file, not the current folder, so a script run from inside playwright-tests/ uses the same records
+const registryDir = path.resolve(__dirname, '..', 'e2e', '.cases');
 const caseIdPattern = /^\d{16}$/;
 
 // Set once in playwright.config.ts by the runner process and inherited by every worker, so all workers

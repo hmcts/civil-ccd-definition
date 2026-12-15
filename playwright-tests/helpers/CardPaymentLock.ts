@@ -8,8 +8,9 @@ import path from 'path';
 //
 // The lock is a file created with the "wx" flag, which fails if the file already exists, so only one worker can
 // create it. It holds the pid of the worker that has it. It is shared by every run in this checkout, so runs started
-// side by side (a specified and an unspecified journey in two terminals) also take turns.
-const lockDir = path.resolve('./playwright-tests/e2e/.locks');
+// side by side (a specified and an unspecified journey in two terminals) also take turns. The path is relative to this file, not the current folder, so a script run from inside
+// playwright-tests/ uses the same lock.
+const lockDir = path.resolve(__dirname, '..', 'e2e', '.locks');
 const lockFile = path.join(lockDir, 'card-payment.lock');
 // A lock older than this is from a worker that stopped without releasing it, as a card payment takes well under it
 const staleAfterMs = 5 * 60 * 1000;

@@ -1,5 +1,6 @@
 import { expect, Page } from '@playwright/test';
 import { PageHelper } from '../../../../helpers/PageHelper';
+import { testDocument } from '../../../../helpers/TestDocuments.ts';
 
 const eventId = 'GENERATE_DIRECTIONS_ORDER';
 
@@ -26,7 +27,7 @@ export class MakeDirectionsOrder {
       },
       // The template civil-service generated for download
       DownloadTemplate: async () => {},
-      UploadOrder: () => this.pageHelper.uploadFile(this.page.locator('#uploadOrderDocumentFromTemplate'), './playwright-tests/documents/TEST_ORDER.docx'),
+      UploadOrder: () => this.pageHelper.uploadFile(this.page.locator('#uploadOrderDocumentFromTemplate'), testDocument('TEST_ORDER.docx')),
     };
 
     await this.pageHelper.selectNextStep('Make an order');

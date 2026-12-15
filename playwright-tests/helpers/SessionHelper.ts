@@ -20,8 +20,9 @@ import { SessionEndedError, setSessionUser } from './SessionEndedError.ts';
 import { signInToXuiOverHttp, XuiStorageState } from './XuiSignInHelper.ts';
 
 // Sessions are saved in a folder per environment, named after its XUI host (e.g. manage-case.aat.platform.hmcts.net, or
-// one per preview PR), so runs against different environments at the same time don't overwrite each other's sessions
-const authDir = `./playwright-tests/e2e/.auth/${envHost()}`;
+// one per preview PR), so runs against different environments at the same time don't overwrite each other's sessions.
+// The path is relative to this file, not the current folder, so a script run from inside playwright-tests/ uses it too.
+const authDir = path.resolve(__dirname, '..', 'e2e', '.auth', envHost());
 
 // The XUI host, or "no-url" when URL is not set, so importing this file never fails
 function envHost(): string {

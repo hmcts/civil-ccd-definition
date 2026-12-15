@@ -8,6 +8,7 @@ import CoSLocationTypes from '../enums/CoSLocationTypes.ts';
 import { ButtonHelper } from './ButtonHelper.ts';
 import { PageHelper } from './PageHelper.ts';
 import { workingDaysAfter } from './WorkingDayHelper.ts';
+import { testDocument } from './TestDocuments.ts';
 
 export class CoSHelper {
   private whatDocumentsServed: string = 'Test description of documents served - LiP defendant:';
@@ -67,7 +68,7 @@ export class CoSHelper {
     if (event === 'NotifyClaimDetails') {
       await this.page.locator(`#cos${event}${LiPDefendantNumber}_cosServedDocumentFiles`).fill(`${this.whatDocumentsServed} ${LiPDefendantNumber}`);
       await this.buttonHelper.addNewButton.click();
-      await this.pageHelper.uploadFile(this.page.locator(`#cos${event}${LiPDefendantNumber}_cosEvidenceDocument_value`), './playwright-tests/documents/TEST_DOCUMENT_1.pdf');
+      await this.pageHelper.uploadFile(this.page.locator(`#cos${event}${LiPDefendantNumber}_cosEvidenceDocument_value`), testDocument('TEST_DOCUMENT_1.pdf'));
       await this.page.locator(`#cos${event}${LiPDefendantNumber}_cosServedDocumentFiles`).fill(`${this.whatDocumentsServed} ${LiPDefendantNumber}`);
       await this.page.locator(`#cos${event}${LiPDefendantNumber}_cosRecipient`).fill(`${this.whoClaimWasServedTo} ${LiPDefendantNumber}`);
       await this.page.locator(`#cos${event}${LiPDefendantNumber}_cosRecipientServeType`).selectOption(await EnumsHelper.randomEnumValue(CoSDelivery));

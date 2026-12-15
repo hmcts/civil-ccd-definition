@@ -13,6 +13,7 @@ import {
   respondent1SolicitorCredentials,
   respondent2SolicitorCredentials,
 } from '../../../../civilConfig.ts';
+import { testDocument } from '../../../../helpers/TestDocuments.ts';
 
 export class RespondToClaim {
   private pageHelper: PageHelper;
@@ -103,7 +104,7 @@ export class RespondToClaim {
     // Response document
     if (pages.responseDocuments.length > 0) {
       for (const defendant of pages.responseDocuments) {
-        await this.pageHelper.uploadFile(this.page.locator(`#respondent${defendant}ClaimResponseDocument_file`), './playwright-tests/documents/TEST_DOCUMENT_3.pdf');
+        await this.pageHelper.uploadFile(this.page.locator(`#respondent${defendant}ClaimResponseDocument_file`), testDocument('TEST_DOCUMENT_3.pdf'));
       }
       await this.pageHelper.continueToNextPage();
     }

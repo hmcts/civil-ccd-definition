@@ -6,6 +6,7 @@ import {
   litigationFriendDetails,
   litigationFriendField,
 } from '../shared_api_ui/defendantLitigationFriendSpecs.ts';
+import { testDocument } from '../../../../helpers/TestDocuments.ts';
 
 // A defendant's solicitor adding a litigation friend for the defendant they represent on an unspecified claim (event
 // ADD_DEFENDANT_LITIGATION_FRIEND, "Add litigation friend"). It is offered from the claim being issued until the
@@ -42,7 +43,7 @@ export class AddDefendantLitigationFriend {
     await this.buttonHelper.addNewButton.click();
     await this.pageHelper.uploadFile(
       this.page.locator(`#${field}_certificateOfSuitability_0_document`),
-      './playwright-tests/documents/TEST_DOCUMENT_1.pdf',
+      testDocument('TEST_DOCUMENT_1.pdf'),
     );
     await this.pageHelper.continueToNextPage();
 

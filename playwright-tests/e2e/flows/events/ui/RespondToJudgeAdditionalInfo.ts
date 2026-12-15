@@ -1,6 +1,7 @@
 import { Page } from '@playwright/test';
 import { PageHelper } from '../../../../helpers/PageHelper.ts';
 import { GeneralApplication } from './GeneralApplication.ts';
+import { testDocument } from '../../../../helpers/TestDocuments.ts';
 
 // The applicant's solicitor gives the more information a judge or legal adviser asked for on a general application
 // ("Respond to judges addn info", RESPOND_TO_JUDGE_ADDITIONAL_INFO, on the application), by uploading a document, as the
@@ -20,7 +21,7 @@ export class RespondToJudgeAdditionalInfo {
     await this.page.getByRole('button', { name: 'Add new' }).first().click();
     await this.pageHelper.uploadFile(
       this.page.locator('#generalAppAddlnInfoUpload_value'),
-      './playwright-tests/documents/TEST_DOCUMENT_1.pdf',
+      testDocument('TEST_DOCUMENT_1.pdf'),
     );
     await this.pageHelper.continueToNextPage();
 

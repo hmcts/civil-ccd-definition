@@ -3,6 +3,7 @@ import { judgeCredentials } from '../../../../civilConfig.ts';
 import FinalOrder from '../../../../enums/finalOrders.ts';
 import { CcdApiHelper, EventPage } from '../../../../helpers/CcdApiHelper.ts';
 import { uploadDocumentThroughXui } from '../../../../helpers/XuiDocumentHelper.ts';
+import { testDocument } from '../../../../helpers/TestDocuments.ts';
 
 // The template each intermediate and multi track order is made from, as the judge picks it from the list
 const templateLabels: Partial<Record<FinalOrder, string>> = {
@@ -81,7 +82,7 @@ export class MakeFinalOrder {
   }
 
   private async templateOrderPages(order: FinalOrder): Promise<EventPage[]> {
-    const completedOrder = await uploadDocumentThroughXui('judge', './playwright-tests/documents/TEST_ORDER.docx');
+    const completedOrder = await uploadDocumentThroughXui('judge', testDocument('TEST_ORDER.docx'));
     return [
       {
         page: 'SelectTemplate',

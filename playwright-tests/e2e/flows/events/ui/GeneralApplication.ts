@@ -4,6 +4,7 @@ import { ButtonHelper } from '../../../../helpers/ButtonHelper.ts';
 import yesNo from '../../../../enums/yesNo.ts';
 import moment from 'moment-business-days';
 import { GeneralApplicationAnswers, urgencyReason, urgentConsiderationDate } from '../api/GeneralApplication.ts';
+import { testDocument } from '../../../../helpers/TestDocuments.ts';
 
 // The claimant's solicitor makes a general application on the claim ("Make an application",
 // INITIATE_GENERAL_APPLICATION), with the same answers as the API version: the application types, whether the other side
@@ -68,7 +69,7 @@ export class GeneralApplication {
     await this.page.locator('#generalAppDetailsOfOrder').fill(`The order sought: ${answers.types.join(', ')}`);
     await this.page.locator('#generalAppReasonsOfOrder').fill('Reasons given by playwright-tests');
     await this.buttonHelper.addNewButton.click();
-    await this.pageHelper.uploadFile(this.page.locator('#generalAppEvidenceDocument_value'), './playwright-tests/documents/TEST_DOCUMENT_1.pdf');
+    await this.pageHelper.uploadFile(this.page.locator('#generalAppEvidenceDocument_value'), testDocument('TEST_DOCUMENT_1.pdf'));
     await this.page.locator('#generalAppStatementOfTruthConsent-ConsentAgreementCheckBox').check();
     await this.page.locator('#generalAppStatementOfTruth_name').fill(solicitorName);
     await this.page.locator('#generalAppStatementOfTruth_role').fill('Solicitor');

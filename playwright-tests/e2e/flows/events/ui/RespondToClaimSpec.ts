@@ -8,6 +8,7 @@ import DefendantEmployment from '../../../../enums/defendantEmployment.ts';
 import claimTypes from '../../../../enums/claim-types.ts';
 import { courts } from '../../../../fixtures/courts.ts';
 import { respondent1SolicitorCredentials, respondent2SolicitorCredentials } from '../../../../civilConfig.ts';
+import { testDocument } from '../../../../helpers/TestDocuments.ts';
 
 const eventId = 'DEFENDANT_RESPONSE_SPEC';
 
@@ -168,7 +169,7 @@ export class RespondToClaimSpec {
       },
       HowToAddTimelineUpload: () => this.pageHelper.uploadFile(
         this.page.locator(defendantNumber === 1 ? '#specResponseTimelineDocumentFiles' : '#specResponsTimelineDocumentFiles2'),
-        './playwright-tests/documents/TEST_DOCUMENT_2.pdf',
+        testDocument('TEST_DOCUMENT_2.pdf'),
       ),
 
       // Small claims: mediation (with CARM, contact details and availability; without it, a yes or no) and the small
@@ -221,7 +222,7 @@ export class RespondToClaimSpec {
       // Defendant 1's witnesses are a yes or no and a list; Defendant 2's own solicitor answers the shared witnesses field
       Witnesses: () => yes(defendantNumber === 1 ? '#respondent1DQWitnessesRequiredSpec_No' : '#respondent2DQWitnesses_witnessesToAppear_No'),
       HearingLRspec: () => yes(`#${respondent}DQHearingFastClaim_unavailableDatesRequired_No`),
-      DraftDirections: () => this.pageHelper.uploadFile(this.page.locator(`#${respondent}DQDraftDirections`), './playwright-tests/documents/TEST_DOCUMENT_4.pdf'),
+      DraftDirections: () => this.pageHelper.uploadFile(this.page.locator(`#${respondent}DQDraftDirections`), testDocument('TEST_DOCUMENT_4.pdf')),
       Applications: () => yes(`#${respondent}DQFutureApplications_intentionToMakeFutureApplications_No`),
 
       // Every track

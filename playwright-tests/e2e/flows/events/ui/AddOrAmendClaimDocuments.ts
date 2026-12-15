@@ -1,5 +1,6 @@
 import { Page } from '@playwright/test';
 import { PageHelper } from '../../../../helpers/PageHelper';
+import { testDocument } from '../../../../helpers/TestDocuments.ts';
 
 // The claimant's solicitor uploading the particulars of claim after the claim is issued (event
 // ADD_OR_AMEND_CLAIM_DOCUMENTS, "Add or amend claim documents"), which is only offered on an unspecified claim until the
@@ -20,7 +21,7 @@ export class AddOrAmendClaimDocuments {
     await this.page.locator(':nth-match(:text("Add new"), 1)').click();
     await this.pageHelper.uploadFile(
       this.page.locator('#servedDocumentFiles_particularsOfClaimDocument_value'),
-      './playwright-tests/documents/TEST_DOCUMENT_1.pdf',
+      testDocument('TEST_DOCUMENT_1.pdf'),
     );
     await this.pageHelper.continueToNextPage();
 

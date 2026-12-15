@@ -2,6 +2,7 @@ import { expect, Page } from '@playwright/test';
 import { envUrl } from '../../../../civilConfig.ts';
 import { PageHelper } from '../../../../helpers/PageHelper.ts';
 import { NewQuery } from '../shared_api_ui/queryManagementSpecs.ts';
+import { testDocument } from '../../../../helpers/TestDocuments.ts';
 
 // A solicitor raising a query with the court (event queryManagementRaiseQuery, "Raise a new query"), or asking a
 // follow-up question on one CTSC has answered, which is the same event. The event's pages are XUI's own query
@@ -39,7 +40,7 @@ export class RaiseQuery {
       await this.page.locator('#isHearingRelated-no').check();
     }
     await this.page.getByRole('button', { name: 'Add new' }).click();
-    await this.pageHelper.uploadFile(this.page.locator('#documentCollection_value'), './playwright-tests/documents/TEST_DOCUMENT_2.pdf');
+    await this.pageHelper.uploadFile(this.page.locator('#documentCollection_value'), testDocument('TEST_DOCUMENT_2.pdf'));
     await this.continueTo('Review query details');
 
     await this.submit();

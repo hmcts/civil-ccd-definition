@@ -2,6 +2,7 @@ import { expect, Page } from '@playwright/test';
 import moment from 'moment-business-days';
 import { PageHelper } from '../../../../helpers/PageHelper';
 import FinalOrder from '../../../../enums/finalOrders.ts';
+import { testDocument } from '../../../../helpers/TestDocuments.ts';
 
 const eventId = 'GENERATE_DIRECTIONS_ORDER';
 
@@ -70,7 +71,7 @@ export class MakeFinalOrder {
       },
       // The template civil-service generated for download
       DownloadTemplate: async () => {},
-      UploadOrder: () => this.pageHelper.uploadFile(this.page.locator('#uploadOrderDocumentFromTemplate'), './playwright-tests/documents/TEST_ORDER.docx'),
+      UploadOrder: () => this.pageHelper.uploadFile(this.page.locator('#uploadOrderDocumentFromTemplate'), testDocument('TEST_ORDER.docx')),
     };
 
     const pagesAnswered: string[] = [];

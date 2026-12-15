@@ -8,6 +8,7 @@ import UnspecClaimTypes from '../../../../enums/unspecClaimTypes.ts';
 import LanguageSpokenAndDocuments from '../../../../enums/languageSpokenAndDocuments.ts';
 import moment from 'moment-business-days';
 import { courts } from '../../../../fixtures/courts.ts';
+import { testDocument } from '../../../../helpers/TestDocuments.ts';
 
 // The party answering the directions questionnaire (DQ). The defendant's and claimant's responses use the same DQ
 // field types, so only the case field names differ (e.g. respondent1DQExperts and applicant1DQExperts).
@@ -170,7 +171,7 @@ export class DirectionsQuestionnaire {
     await this.pageHelper.continueUntilVisible(draftDirections);
 
     // Draft directions
-    await this.pageHelper.uploadFile(draftDirections, './playwright-tests/documents/TEST_DOCUMENT_4.pdf');
+    await this.pageHelper.uploadFile(draftDirections, testDocument('TEST_DOCUMENT_4.pdf'));
     await this.pageHelper.continueToNextPage();
 
     // Court location and remote hearing (defendant's response only)

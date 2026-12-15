@@ -4,6 +4,7 @@ import { ButtonHelper } from '../../../../helpers/ButtonHelper.ts';
 import claimTypes from '../../../../enums/claim-types.ts';
 import notifyClaimOptions from '../../../../enums/notifyClaimOptions.ts';
 import { CoSHelper } from '../../../../helpers/CoSHelper.ts';
+import { testDocument } from '../../../../helpers/TestDocuments.ts';
 
 export class NotifyClaimDetails {
 
@@ -77,12 +78,12 @@ export class NotifyClaimDetails {
       if (documentType === 'particularsOfClaim') {
         await this.pageHelper.uploadFile(
           this.page.locator(`#servedDocumentFiles_${documentType}Document_value`),
-          './playwright-tests/documents/TEST_DOCUMENT_1.pdf',
+          testDocument('TEST_DOCUMENT_1.pdf'),
         );
       } else {
         await this.pageHelper.uploadFile(
           this.page.locator(`#servedDocumentFiles_${documentType}_0_document`),
-          './playwright-tests/documents/TEST_DOCUMENT_2.pdf',
+          testDocument('TEST_DOCUMENT_2.pdf'),
         );
       }
     }
