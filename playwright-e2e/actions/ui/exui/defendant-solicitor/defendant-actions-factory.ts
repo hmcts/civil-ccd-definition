@@ -17,8 +17,6 @@ import UploadMediationDocumentsActions from '../claimant-solicitor/upload-mediat
 import UploadMediationDocumentsPageFactory from '../../../../pages/exui/claimant-defendant-solicitor/upload-mediation-documents/upload-mediation-documents-page-factory';
 import QueryManagementActions from '../common/query-management/query-management-actions.ts';
 import QueryManagementPageFactory from '../../../../pages/exui/common/query-management/query-management-page-factory.ts';
-import RefundActions from '../common/refunds/refund-actions';
-import RefundPageFactory from '../../../../pages/exui/common/refunds/refund-page-factory';
 import InitiateGeneralApplicationActions from './initiate-general-application-actions';
 import GeneralApplicationPageFactory from '../../../../pages/exui/claimant-defendant-solicitor/general-application/general-application-page-factory';
 
@@ -83,10 +81,6 @@ export default class DefendantActionsFactory extends BasePageActionsFactory {
 
   get queryManagementActions() {
     return new QueryManagementActions(new QueryManagementPageFactory(this.page), this.testData);
-  }
-
-  get refundActions() {
-    return new RefundActions(new RefundPageFactory(this.page), this.testData);
   }
 
   get initiateGeneralApplicationActions() {
