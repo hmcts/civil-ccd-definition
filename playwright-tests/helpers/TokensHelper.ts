@@ -13,8 +13,9 @@ import fs from 'fs';
 import path from 'path';
 
 // IDAM access tokens, S2S tokens and user IDs are saved to a file so they are reused across test runs (and worker
-// restarts) until the tokens are close to expiring, instead of being fetched again for every API call
-const tokenCacheFile = './playwright-tests/e2e/.auth/api-tokens.json';
+// restarts) until the tokens are close to expiring, instead of being fetched again for every API call. The path is
+// relative to this file, not the current folder, so a script run from inside playwright-tests/ uses the same file
+const tokenCacheFile = path.resolve(__dirname, '..', 'e2e', '.auth', 'api-tokens.json');
 const tokenValidityBufferSeconds = 60 * 60;
 // AAT's IDAM rejects an access token about six hours after it was issued, although the token itself says it lasts for
 // eight, so a saved token is not reused once it is this old
