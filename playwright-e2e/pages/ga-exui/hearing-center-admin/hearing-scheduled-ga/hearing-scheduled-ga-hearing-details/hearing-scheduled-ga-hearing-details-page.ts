@@ -11,7 +11,8 @@ export default class HearingScheduledGaHearingDetailsPage extends GaExuiPage(Bas
     await super.runVerifications([
       super.verifyHeadings(gaCaseData),
       super.expectLabel(dropdowns.location.label),
-      super.expectLabel(radioButtons.channel.label),
+      // ccd-case-ui-toolkit 7.4.29 renders a fixed radio list title in a fieldset legend, not a label.
+      super.expectLegend(radioButtons.channel.label),
       super.expectSelector(inputs.hearingDate.day.selector),
       super.expectSelector(inputs.hearingDate.month.selector),
       super.expectSelector(inputs.hearingDate.year.selector),
