@@ -12,6 +12,9 @@ export function moveToDecisionOutcome(c: JourneyConfig, ctx: JourneyContext): Jo
     user: 'judge',
     needs: [c.facts.reachesCaseProgression],
     run: async () => {
+      // civil-service refuses the event while a business process is still running on the case (such as the trial
+      // bundle's notifications, which retry if CCD is slow), so wait for it to finish first
+      await ctx.testingEndpointHelper.waitForNoOngoingBusinessProcess(ctx.caseId);
       await ctx.testingEndpointHelper.moveToDecisionOutcome(ctx.caseId);
       await ctx.assertCaseState(caseStates.DECISION_OUTCOME);
     },
