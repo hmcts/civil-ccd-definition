@@ -142,6 +142,25 @@ module.exports = {
   },
 
   fetchCaseDetails,
+  fetchCaseFromCivilService: async (user, caseId) => {
+    const userAuth = await idamHelper.accessToken(user);
+    return await restHelper.retriedRequest(
+      `${config.url.civilService}/cases/${caseId}`, getRequestHeaders(userAuth), null, 'GET', 200)
+      .then(response => response.json());
+  },
+  downloadDocumentFromCivilService: async (user, documentId, caseId) => {
+    const userAuth = await idamHelper.accessToken(user);
+    return await restHelper.retriedRequest(
+      `${config.url.civilService}/case/document/downloadDocument/${documentId}?caseId=${caseId}`,
+      getRequestHeaders(userAuth), null, 'GET', 200);
+  },
+  fetchCategoriesAndDocuments: async (user, caseId) => {
+    const userAuth = await idamHelper.accessToken(user);
+    return await restHelper.retriedRequest(
+      `${config.url.ccdDataStore}/categoriesAndDocuments/${caseId}`,
+      {...getRequestHeaders(userAuth), 'experimental': 'true'}, null, 'GET', 200)
+      .then(response => response.json());
+  },
   fetchSentNotifications,
   triggerScheduler,
   listSchedulers,

@@ -4,6 +4,7 @@ import { AllMethodsStep } from '../../../../../decorators/test-steps.ts';
 import CCDCaseData from '../../../../../models/ccd-case-data.ts';
 import ExuiPage from '../../../mixin-pages/exui-page/exui-page.ts';
 import { subheadings, inputs, dropdowns, buttons } from './manage-documents-content.ts';
+import part36Document from '../../../../../constants/cases/part36-document.ts';
 
 @AllMethodsStep()
 export default class ManageDocumentsPage extends ExuiPage(BasePage) {
@@ -33,6 +34,23 @@ export default class ManageDocumentsPage extends ExuiPage(BasePage) {
     );
     await super.inputText('Other reason', inputs.document.other.selector(2));
     await super.retryUploadFile(filePaths.testPdfFile, inputs.document.name.selector(2));
+  }
+
+  async addPart36Document(ccdCaseData: CCDCaseData) {
+    const documentNumber = ((ccdCaseData as any).manageDocuments ?? []).length;
+    await super.clickBySelector(buttons.addNewTop.selector);
+    await super.inputText(
+      part36Document.caseworkerDocumentName,
+      inputs.document.name.selector(documentNumber),
+    );
+    await super.selectFromDropdown(
+      part36Document.manageDocumentTypeLabel,
+      dropdowns.documentType.selector(documentNumber),
+    );
+    await super.retryUploadFile(
+      filePaths.testPdfFile,
+      inputs.document.uploadDoc.selector(documentNumber),
+    );
   }
 
   async submit() {
