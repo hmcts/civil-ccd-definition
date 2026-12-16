@@ -25,7 +25,7 @@ Other settings for the specified journey:
    1) CLAIMANT_TYPE         Any other value is treated as INDIVIDUAL.
   ...
 Add another setting: its number, l to list them again, or Enter to finish >
-Where to stop: 1) at a state  2) after a step  3) run to the end  [run to the end] > 1
+Where to stop: 1) at a state  2) after an event  3) run to the end  [run to the end] > 1
   State: ... 7) IN_MEDIATION ... > 7
 Use the API up to IN_MEDIATION? [Y/n] >
 Keep the solicitors assigned to the case after the run? [Y/n] >
@@ -75,10 +75,10 @@ A setting's value is asked in one of three ways:
 ### Where to stop
 
 - **At a state:** choose the state. "Use the API up to there?" (default yes) adds `API_UNTIL` for the same state. If you answer no, you're offered the states before it, in the order a claim goes through them, to use the API until one of those, or Enter for none. The list can include states this journey doesn't pass through, such as `IN_MEDIATION` on the unspecified journey.
-- **After a step:** choose from the steps the journey runs with your settings. Steps that run together as one test, such as a general application's, are one choice by their group name, such as `GENERAL_APPLICATION`.
+- **After an event:** choose from the events the journey runs with your settings, by their names in XUI's Next step list, such as "Notify claim" or "Respond to claim (Defendant 1 Solicitor)". Events that run together as one test, such as a general application's, are one choice. Steps that aren't a Next step event say what they do, such as "Pay the hearing fee (Service Request tab, not an event)". The command gets `STOP_AFTER_TEST` with the step's name, such as `RESPOND_TO_CLAIM_DEFENDANT1`, or its group's, such as `GENERAL_APPLICATION`. The names shown come from `scripts/stepEvents.ts`: when you add a step, add its event there, or it's shown by its step name.
 - **Run to the end:** no stop settings.
 
-After a step or to the end, "Use the API for the early steps until" adds `API_UNTIL` for any state, or none.
+After an event or to the end, "Use the API for the early steps until" adds `API_UNTIL` for any state, or none. When you stop after an event with `API_UNTIL` set, a note under the step list reminds you that `API_UNTIL` only switches to the UI if the claim reaches that state before the run stops. If it doesn't, every step with an API version uses the API. The generator can't check this, as the state the claim is in by then depends on your settings and is only known while the journey runs.
 
 **Keeping the solicitors assigned:** "Keep the solicitors assigned to the case after the run?" adds `KEEP_CASE_ASSIGNMENTS=Yes`, so the solicitors stay on the case and you can carry on with it by hand. Without it, the run's clean-up takes them off the case however the run ends. It's asked every time: the default is yes when the run stops early, and no when it runs to the end.
 

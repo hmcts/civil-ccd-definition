@@ -14,6 +14,7 @@ import * as readline from 'node:readline';
 import { planJourney } from '../e2e/journey/journeyRunner.ts';
 import { allSettings, Journey, settingDefault, settingJourneys, settingValues } from '../e2e/journey/settings.ts';
 import { journeys, problemsWith } from './journeys.ts';
+import { eventLabels } from './stepEvents.ts';
 
 const testFiles: Record<Journey, string> = {
   SPECIFIED: 'playwright-tests/e2e/tests/SpecifiedSS.test.ts',
@@ -109,13 +110,14 @@ async function yesOrNo(question: string, defaultYes: boolean): Promise<boolean> 
 
 // Where the run stops, and how far it uses the API, as settings:
 //  - at a state: STOP_AT_STATE, and API_UNTIL the same state, or if you say no, an earlier state or none
-//  - after a step: STOP_AFTER_TEST, from the steps the journey runs with the settings chosen. Steps that share a group,
-//    such as a general application's, are one choice by the group's name, as they run as one test.
+//  - after an event: STOP_AFTER_TEST, from the steps the journey runs with the settings chosen, each shown by its event's
+//    Next step name (stepEvents.ts). Steps that share a group, such as a general application's, are one choice by the
+//    group's name, as they run as one test.
 //  - run to the end: no stop
 // After a step or to the end, API_UNTIL can be any state, or none. KEEP_CASE_ASSIGNMENTS=Yes keeps the solicitors on
 // the case after the run, so you can carry on by hand.
 async function whereToStop(journey: Journey, chosen: Map<string, string>): Promise<void> {
-  const stop = (await choose('Where to stop', ['at a state', 'after a step', 'run to the end'], 'run to the end')) || 'run to the end';
+  const stop = (await choose('Where to stop', ['at a state', 'after an event', 'run to the end'], 'run to the end')) || 'run to the end';
   if (stop === 'at a state') {
     const state = await choose('  State', settingValues('STOP_AT_STATE', journey) ?? []);
     chosen.set('STOP_AT_STATE', state);
@@ -133,7 +135,7 @@ async function whereToStop(journey: Journey, chosen: Map<string, string>): Promi
       }
     }
   } else {
-    if (stop === 'after a step') {
+    if (stop === 'after an event') {
       const choices: string[] = [];
       for (const step of runningSteps(journey, Object.fromEntries(chosen))) {
         const choice = step.group ?? step.name;
@@ -141,7 +143,9 @@ async function whereToStop(journey: Journey, chosen: Map<string, string>): Promi
           choices.push(choice);
         }
       }
-      chosen.set('STOP_AFTER_TEST', await choose('  Step', choices));
+      const labels = eventLabels(choices);
+      const label = await choose('  Event', labels);
+      chosen.set('STOP_AFTER_TEST', choices[labels.indexOf(label)]);
     }
     const apiUntil = await choose('Use the API for the early steps until', settingValues('API_UNTIL', journey) ?? [], 'none');
     if (apiUntil !== '') {
@@ -240,6 +244,15 @@ function printSteps(journey: Journey, chosen: Map<string, string>): void {
   const stopAtState = chosen.get('STOP_AT_STATE');
   if (stopAtState !== undefined) {
     console.log(`The run stops when the claim reaches ${stopAtState}, so any of these steps after that are skipped.`);
+  }
+  // Stopping after an event, the state the claim is in by then is only known while the journey runs (it depends on the
+  // settings), so API_UNTIL can't be checked against it here
+  const stopAfterTest = chosen.get('STOP_AFTER_TEST');
+  const apiUntil = chosen.get('API_UNTIL');
+  if (stopAfterTest !== undefined && apiUntil !== undefined) {
+    console.log(`\nNote: API_UNTIL only switches to the UI if the claim reaches ${apiUntil} before the run stops after ${stopAfterTest}. `
+      + 'If it doesn\'t, every step with an API version uses the API, and the run warns at the end that '
+      + `API_UNTIL ${apiUntil} was never reached.`);
   }
 }
 
