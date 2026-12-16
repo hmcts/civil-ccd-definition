@@ -11,7 +11,7 @@ on:
       - master
       - main
   schedule:
-    - cron: '0 6 * * 1'  # Every Monday at 6am UTC — catches changes in civil-service / civil-camunda-bpmn-definition
+    - cron: '0 6 * * 1'  # Every Monday at 6am UTC — catches changes in civil-service, which holds the CCD definitions
 
 jobs:
   build-state-event-model:
@@ -35,6 +35,13 @@ jobs:
         with:
           repository: hmcts/civil-camunda-bpmn-definition
           path: civil-camunda-bpmn-definition
+
+      # The model is generated from ccd-definition/civil, which lives in civil-service, not in this repo.
+      - name: Copy the CCD definitions from civil-service
+        run: |
+          mkdir -p civil-ccd-definition/ccd-definition
+          cp -R civil-service/ccd-definition/civil civil-service/ccd-definition/generalapplication \
+            civil-ccd-definition/ccd-definition/
 
       - name: Use Node.js 24
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7

@@ -1,6 +1,10 @@
 # civil-ccd-definition
 
-Civil CCD Definition and E2E tests
+Civil E2E tests and the pipeline that runs them.
+
+The Civil CCD definitions are not in this repo. They moved to
+[civil-service](https://github.com/hmcts/civil-service/tree/master/ccd-definition) on 2026-12-10: make definition
+changes in a civil-service PR, and keep the matching test changes here with a `civilServicePr:<number>` label.
 
 
 ### Contents:
@@ -21,10 +25,22 @@ Civil CCD Definition and E2E tests
 
 The project is dependent on other Civil repositories:
 
-- [civil-service](https://github.com/hmcts/civil-service)
-- [civil-camunda-bpmn-definition](https://github.com/hmcts/civil-camunda-bpmn-definition)
+- [civil-service](https://github.com/hmcts/civil-service), which also holds the CCD definitions and the Camunda BPMNs
 
-To set up complete local environment for Civil check [civil-sdk](https://github.com/hmcts/civil-sdk)
+### CCD definitions
+
+Jenkins copies `ccd-definition/civil` and `ccd-definition/generalapplication` from civil-service before it builds
+and imports them into this repo's own stacks: from the PR named by a `civilServicePr:<number>` label, or from
+civil-service master. This repo imports only into its PR previews and its AAT staging stack. civil-service imports
+into AAT, prod, demo, perftest and ithc.
+
+`ccd-definition/` is gitignored, and the `CCD definition guard` check fails any PR that changes it. To build the
+spreadsheets locally, copy the definitions in first:
+
+```bash
+./bin/pull-ccd-definitions-from-source-of-truth.sh [civil-service branch, tag or pr-N]
+./bin/build-release-ccd-definition.sh preview
+```
 
 ### Local Setup
 
@@ -42,8 +58,9 @@ This downloads the shared IDAM/CCD helper scripts to `bin/shared/`. You can opti
 
 ### Preview environment
 
-Preview environment will be created when opening new PR. Camunda BPMN definitions will be pulled from the latest GitHub
-release. Service instance will be running the latest image version deployed to ACR.
+Preview environment will be created when opening new PR. The CCD definitions and Camunda BPMNs come from civil-service:
+the PR named by a `civilServicePr:<number>` label, otherwise master. Service instance will be running the latest image
+version deployed to ACR, or that PR's image.
 
 To access XUI visit url (make sure that it starts with `https`, otherwise IDAM won't let you log in):
 
@@ -96,8 +113,6 @@ The repo uses codeceptjs framework for e2e tests.
 Duplicate UI coverage in `civil-ccd-definition` for CUI/LiP journeys is minimized in favor of API-level testing or coverage in `civil-citizen-ui`.
 
 To install dependencies enter `yarn install`.
-
-To run e2e tests enter `yarn test` in the command line.
 
 ### Optional configuration
 
@@ -794,17 +809,11 @@ For now any Hearings related PRs, i.e. that requires HMC/ILA must undergo some m
 3 - When in XUI/CUI the case type will have an extension to your PR number added to it.
 
 
-## Introduction of *-testing.json file convention for CCD definitions
+## CCD definition file conventions
 
-A new convention for the CCD definitions files has been introduced.
-The new convention is to use the -testing.json suffix for definitions that are not to be used in production but will be used in AAT and Preview environments.
-
-| Pattern | Local | Preview | AAT | Production |
-| --- | --- | --- | --- | --- |
-| Base files | Yes | Yes | Yes | Yes |
-| *-prod.json | No | No | Yes | Yes |
-| *-testing.json | Yes | Yes | Yes | No |
-| *-nonprod.json | Yes | Yes | No | No |
+The `-prod.json`, `-nonprod.json` and `-testing.json` file conventions, and which environments leave each out, are
+described with the definitions in civil-service's
+[`ccd-definition/README.md`](https://github.com/hmcts/civil-service/blob/master/ccd-definition/README.md).
 
 
 ## License

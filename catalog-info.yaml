@@ -2,6 +2,7 @@ apiVersion: backstage.io/v1alpha1
 kind: Component
 metadata:
   name: "civil-ccd"
+  description: "Civil end-to-end tests and their pipeline. The Civil CCD definitions are in civil-service."
   annotations:
     # This must match folder-name/job-name in Jenkins.
     jenkins.io/job-full-name: cft:HMCTS_a_to_c/civil-ccd-definition
