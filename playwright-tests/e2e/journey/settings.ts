@@ -666,8 +666,8 @@ export const settings = {
   REFUND: {
     values: refundOutcomes,
     notes: {
-      SPECIFIED: 'Optional steps: a refund of a second payment of the claim fee, which the approver approves, rejects, or returns to be changed before approving it (section 13). Always in the UI, apart from the second payment.',
-      UNSPECIFIED: "Optional steps: the claim fee is paid again and the claimant's solicitor asks for it back; the approver approves, rejects, or returns it to be changed and sent again before approving it (see section 7). Always in the UI, apart from the second payment.",
+      SPECIFIED: 'Optional steps: a refund of a second payment of the claim fee, which the CTSC admin asks for and the CTSC team leader approves, rejects, or returns to be changed before approving it (section 13). Always in the UI, apart from the second payment.',
+      UNSPECIFIED: "Optional steps: the claim fee is paid again and the CTSC admin asks for it back; the CTSC team leader approves, rejects, or returns it to be changed and sent again before approving it (see section 7). Always in the UI, apart from the second payment.",
     },
   },
   REFUND_AFTER: {

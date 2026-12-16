@@ -4,7 +4,7 @@ Example command lines for the playwright-tests specified journey (playwright-tes
 
 Each command starts the journey from scratch: it creates a new specified (money) claim and takes it through the steps in order. A step that is switched off, that the claim type does not have, or that comes after STOP_AFTER_TEST is left out of the run, so the report only lists the steps that run. A step that turns out not to apply while the journey runs, such as one after STOP_AT_STATE, is skipped. The journey currently ends with court staff confirming the judge's final order, which moves the claim to All_FINAL_ORDERS_ISSUED. A small claim goes to mediation, then after unsuccessful mediation gets a legal adviser's small claims Standard Direction Order, the solicitors' evidence uploads and a small claims hearing notice, the claimant's solicitor pays the hearing fee and the trial bundle is created. After the hearing the judge's final order and the order review take it to All_FINAL_ORDERS_ISSUED, as on the other tracks.
 
-To build a command without writing it by hand, run yarn run:command. It asks which journey, environment and settings you want, offering the allowed values as numbered choices, checks them as the run would, then prints the command and the steps it will run. It runs nothing. [playwright-tests/scripts/run-command.md](scripts/run-command.md) explains the questions.
+To build a command without writing it by hand, run yarn run:command. It asks which journey, environment and settings you want, offering the allowed values as numbered choices, checks them as the run would, then prints the command and the steps it will run. It runs nothing. [playwright-tests/scripts/run-command.md](../scripts/run-command.md) explains the questions.
 
 ## 1. Environments
 
@@ -20,7 +20,7 @@ ENV=preview PREVIEW_SERVICE=ccd PR_NUMBER=8265 npx playwright test playwright-te
 
 ## 2. Steps
 
-To see the steps a scenario or your settings run, in order, with the reason for each one left out, use yarn list:steps. It runs nothing and needs no environment. Add --running to show only the steps that run. [playwright-tests/scripts/list-steps.md](scripts/list-steps.md) explains its output:
+To see the steps a scenario or your settings run, in order, with the reason for each one left out, use yarn list:steps. It runs nothing and needs no environment. Add --running to show only the steps that run. [playwright-tests/scripts/list-steps.md](../scripts/list-steps.md) explains its output:
 
 ```bash
 yarn list:steps SPEC_1v1_FAST
@@ -470,7 +470,7 @@ Defaults apply when a parameter is not set. Every on/off parameter takes Yes or 
 | `QUERY_MANAGEMENT_AFTER` | A step name | RESPOND_TO_DEFENCE | The step the queries follow. A defendant's solicitor can only raise one after ASSIGN_DEFENDANT_SOLICITORS. |
 | `QUERY_MANAGEMENT_HEARING_RELATED` | Yes, No | No | The queries are about a hearing, ten days from today. |
 | `QUERY_MANAGEMENT_FOLLOW_UP` | Yes, No | No | Each solicitor asks a follow-up question once CTSC has answered, which CTSC answers too. |
-| `REFUND` | APPROVE, REJECT, RETURN | None | Optional steps: a refund of a second payment of the claim fee, which the approver approves, rejects, or returns to be changed before approving it (section 13). Always in the UI, apart from the second payment. |
+| `REFUND` | APPROVE, REJECT, RETURN | None | Optional steps: a refund of a second payment of the claim fee, which the CTSC admin asks for and the CTSC team leader approves, rejects, or returns to be changed before approving it (section 13). Always in the UI, apart from the second payment. |
 | `REFUND_AFTER` | A step name | CREATE_CLAIM | The step the refund follows. |
 | `BREATHING_SPACE` | STANDARD, MENTAL_HEALTH, BOTH | None | Optional steps: the claim enters breathing space (a standard breathing space or a mental health crisis moratorium) with "Enter Breathing Space", and it is lifted with "Lift Breathing Space". BOTH enters a standard one, lifts it today, then enters a mental health one and lifts that; it needs two defendants, as civil-service allows one breathing space for each. The claim's state does not change. Cannot be used with DEFAULT_JUDGMENT=Yes. Has an API version. |
 | `BREATHING_SPACE_LIFT` | TODAY, FUTURE | TODAY | When the (last) breathing space is lifted. TODAY lifts it straight away. FUTURE gives an end a week from today, which leaves it active with the lift pending, so the rest of the journey runs in breathing space. |

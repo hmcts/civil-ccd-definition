@@ -499,7 +499,7 @@ If the event moves the claim to a state the framework hasn't seen before, add it
 
 ## 7. Run it
 
-Check where the step lands first. `yarn list:steps` shows the journey's steps in order without running anything, with the reason for each one left out ([playwright-tests/scripts/list-steps.md](scripts/list-steps.md) explains its output):
+Check where the step lands first. `yarn list:steps` shows the journey's steps in order without running anything, with the reason for each one left out ([playwright-tests/scripts/list-steps.md](../scripts/list-steps.md) explains its output):
 
 ```bash
 CHANGE_SOLICITOR_EMAIL=Yes yarn list:steps SPECIFIED
@@ -572,7 +572,7 @@ The master and nightly sets run on AAT, so a brand new event must not be in a sc
 
 In the same commit:
 
-- `playwright-tests/RUNNING_SPECIFIED_TESTS.md` and/or `RUNNING_UNSPECIFIED_TESTS.md`: add the event to the list of steps in section 2, in the order it runs, with an example command where it helps.
+- `playwright-tests/guides/RUNNING_SPECIFIED_TESTS.md` and/or `RUNNING_UNSPECIFIED_TESTS.md`: add the event to the list of steps in section 2, in the order it runs, with an example command where it helps.
 - Run `yarn guides:generate`. It adds the event's setting to each guide's claim parameters table, from its `description`, and writes the `.docx` version of every guide whose text changed. Don't edit the tables by hand: the next run puts them back. `yarn guides:generate --check` lists anything out of date without changing it.
 - `playwright-tests/MISSING_EVENTS.md`: move the event to "Done since", with which scenarios passed on AAT (or, for a brand new event, on which PR's preview) and when.
 

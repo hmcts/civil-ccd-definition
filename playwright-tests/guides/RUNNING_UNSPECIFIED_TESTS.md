@@ -4,7 +4,7 @@ Example command lines for the playwright-tests unspecified journey (playwright-t
 
 Each command starts the journey from scratch: it creates a new claim and takes it through the steps in order. A step that is switched off, that the claim type does not have, or that comes after STOP_AFTER_TEST is left out of the run, so the report only lists the steps that run. A step that turns out not to apply while the journey runs, such as one after STOP_AT_STATE, is skipped.
 
-To build a command without writing it by hand, run yarn run:command. It asks which journey, environment and settings you want, offering the allowed values as numbered choices, checks them as the run would, then prints the command and the steps it will run. It runs nothing. [playwright-tests/scripts/run-command.md](scripts/run-command.md) explains the questions.
+To build a command without writing it by hand, run yarn run:command. It asks which journey, environment and settings you want, offering the allowed values as numbered choices, checks them as the run would, then prints the command and the steps it will run. It runs nothing. [playwright-tests/scripts/run-command.md](../scripts/run-command.md) explains the questions.
 
 ## 1. Environments
 
@@ -129,7 +129,7 @@ ENV=preview PREVIEW_SERVICE=ccd PR_NUMBER=<PR> API_UNTIL=AWAITING_CASE_DETAILS_N
 
 An invalid combination of settings fails the run before the first test, with every problem listed: for example more than one of SETTLE_CLAIM, DISCONTINUE_CLAIM, CASE_PROCEEDS_IN_CASEMAN, DISMISS_CASE, CANCEL_UNISSUED_CLAIM and SETTLE_CLAIM_UNSPEC, settling or discontinuing as the claimant's solicitor against two defendants where one is a LIP, or closing the claim where the journey ends in a state the event is not offered in (such as DISCONTINUE_CLAIM on a journey that runs to All_FINAL_ORDERS_ISSUED without STOP_AT_STATE).
 
-To see the steps a scenario or your settings run, in order, with the reason for each one left out, use yarn list:steps. It runs nothing and needs no environment. Add --running to show only the steps that run. [playwright-tests/scripts/list-steps.md](scripts/list-steps.md) explains its output:
+To see the steps a scenario or your settings run, in order, with the reason for each one left out, use yarn list:steps. It runs nothing and needs no environment. Add --running to show only the steps that run. [playwright-tests/scripts/list-steps.md](../scripts/list-steps.md) explains its output:
 
 ```bash
 yarn list:steps UNSPEC_1v1_FAST

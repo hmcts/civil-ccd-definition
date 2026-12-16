@@ -14,9 +14,9 @@ import { markdownToDocx } from './md2docx.ts';
 const root = path.resolve(__dirname, '..');
 
 const guides: Array<{ file: string; journey?: Journey }> = [
-  { file: 'RUNNING_SPECIFIED_TESTS.md', journey: 'SPECIFIED' },
-  { file: 'RUNNING_UNSPECIFIED_TESTS.md', journey: 'UNSPECIFIED' },
-  { file: 'ADDING_AN_EVENT.md' },
+  { file: 'guides/RUNNING_SPECIFIED_TESTS.md', journey: 'SPECIFIED' },
+  { file: 'guides/RUNNING_UNSPECIFIED_TESTS.md', journey: 'UNSPECIFIED' },
+  { file: 'guides/ADDING_AN_EVENT.md' },
   { file: 'scripts/list-steps.md' },
   { file: 'scripts/run-command.md' },
 ];
