@@ -557,20 +557,20 @@ __metadata:
   linkType: hard
 
 "@types/node@npm:*, @types/node@npm:^26.0.0":
-  version: 26.6.11
-  resolution: "@types/node@npm:26.6.11"
+  version: 26.6.12
+  resolution: "@types/node@npm:26.6.12"
   dependencies:
     undici-types: "npm:~8.9.0"
-  checksum: 10/684887f6f6d1fec32605d9707a11614ededc482b270708d7da0aad6ef2a8641d3aad52c060178450373f88d770743cd43f0d43f9d977da6813b020639e800f58
+  checksum: 10/118a36a9f5d69ca8b2d4e7ced7ea3c79d283f6be064da4775235c7bc0917cb44257be1d4e75811da494a7434e52a7c687a0c1513b01ddd4197385e2ce1f40fe2
   languageName: node
   linkType: hard
 
 "@types/node@npm:^22.20.4":
-  version: 22.20.7
-  resolution: "@types/node@npm:22.20.7"
+  version: 22.20.8
+  resolution: "@types/node@npm:22.20.8"
   dependencies:
     undici-types: "npm:~6.21.0"
-  checksum: 10/e10901e63a8d07687e28d333a9c9025c4a45021ce6ac1462107d9330de06cb19232f6c9206fa416fe535ed6e331664b3a584793d81fe3021911df00337044a86
+  checksum: 10/14145a7ba5fc440d851ea0a25f4608a82a2e090625753a361273a24354d58a795c752b4acc8329aaedc107daf571fa07467dad5026c114b389edb7f87aa91682
   languageName: node
   linkType: hard
 
@@ -2285,9 +2285,9 @@ __metadata:
   linkType: hard
 
 "electron-to-chromium@npm:^1.5.439":
-  version: 1.5.504
-  resolution: "electron-to-chromium@npm:1.5.504"
-  checksum: 10/eb3138269888d55aca16d4509772c0b1e3d14c7e7ff44960f798004ba8a773c4b0312c1bafb85a8ac890a9ff7b78321d71b8e26feec8fc5152e2d72dccbf3500
+  version: 1.5.505
+  resolution: "electron-to-chromium@npm:1.5.505"
+  checksum: 10/550cabf982740ce2bfe2105c773f363cee63b84e7b698d4e188a3200a2b14389b23086e033b445ae02f783491b2c9e387ea88df8befc097266563f48b3ad51c4
   languageName: node
   linkType: hard
 
@@ -2641,14 +2641,14 @@ __metadata:
   linkType: hard
 
 "express-rate-limit@npm:^8.2.1":
-  version: 8.7.5
-  resolution: "express-rate-limit@npm:8.7.5"
+  version: 8.7.6
+  resolution: "express-rate-limit@npm:8.7.6"
   dependencies:
     debug: "npm:^4.4.3"
     ip-address: "npm:^10.2.0"
   peerDependencies:
     express: ">= 4.11"
-  checksum: 10/c34a1d17e57081ac11b0d039fc4b29cbab83b7e10c7ae0ebe2504412959186106c291044b3f7b06575956765912acb43c86cb42d70a90a20f2c1bdbb2c24daef
+  checksum: 10/e87fd4c19ef9f1c8fa45290babc801920cf1f713977ff34930fa5ed45e402d1048d9c512178bceb61136adc4bc1dfa1dd865b1558165bb688a3c882b0e8236c3
   languageName: node
   linkType: hard
 
@@ -3916,9 +3916,9 @@ __metadata:
   linkType: hard
 
 "lru-cache@npm:^11.0.0":
-  version: 11.5.4
-  resolution: "lru-cache@npm:11.5.4"
-  checksum: 10/a70413a0d8da497320a3a74fe3080d3dc2cd59dfe76db8cee921ee6d36fe820a0f27fc3fda765fb34aa6d11271d7acb0df337f17ff60581a611301d95d713e12
+  version: 11.6.0
+  resolution: "lru-cache@npm:11.6.0"
+  checksum: 10/83755dc4cd3b983833decbc117b5e060cb29dd0c5aaeebdee8087b57bb82e5ec39decffa48d611467ee4f2763b4267e222ac53e752a9b20262958294af4c90be
   languageName: node
   linkType: hard
 
@@ -4836,12 +4836,12 @@ __metadata:
   linkType: hard
 
 "qs@npm:^6.16.0, qs@npm:^6.16.1":
-  version: 6.17.1
-  resolution: "qs@npm:6.17.1"
+  version: 6.17.2
+  resolution: "qs@npm:6.17.2"
   dependencies:
     es-define-property: "npm:^1.0.1"
     side-channel: "npm:^1.1.1"
-  checksum: 10/032a642c783fa93277c703591643734519c1e96ed2a9ea83a371fda4187dd9d6c2e5b66a69378a77e5a824bf8c4d1d0654295c069a9ff6c55509c0112c459a28
+  checksum: 10/69c1d895da8c85e7463fd49df2ab23f98a2f4efda19d91949d47e88e1b99be92336fcd1d268d1f771387ea7ce7a824767192519a2e9a486fdb69d7c58ea761c0
   languageName: node
   linkType: hard
 
@@ -6066,8 +6066,8 @@ __metadata:
   linkType: hard
 
 "ws@npm:^8.21.0, ws@npm:^8.21.2":
-  version: 8.23.1
-  resolution: "ws@npm:8.23.1"
+  version: 8.23.2
+  resolution: "ws@npm:8.23.2"
   peerDependencies:
     bufferutil: ^4.0.1
     utf-8-validate: ">=5.0.2"
@@ -6076,7 +6076,7 @@ __metadata:
       optional: true
     utf-8-validate:
       optional: true
-  checksum: 10/298cbfe36403a85d5bba2fc1dbf389c32d30b206450bfebd27ae3d2b3f137d5d67c35615e8cc027391ce7238669f0883bce32c8489c7c2f7fe724c38023d66c2
+  checksum: 10/e18478a4d09a1d8a273dd28ee71919ac7385ca9868bd82a34d804d43717362664ea9f62031f1b4d2e7d02713f73e90b6a72bab74e896b8519a193a24bc3d1c5a
   languageName: node
   linkType: hard
 
