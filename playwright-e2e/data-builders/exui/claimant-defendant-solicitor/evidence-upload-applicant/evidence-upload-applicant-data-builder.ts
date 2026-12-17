@@ -18,6 +18,25 @@ export default class EvidenceUploadApplicantDataBuilder extends BaseDataBuilder 
     return this.buildData({ claimTrack: ClaimTrack.SMALL_CLAIM });
   }
 
+  async buildPart36Fast() {
+    return this.buildPart36Data(ClaimTrack.FAST_CLAIM);
+  }
+
+  async buildPart36Small() {
+    return this.buildPart36Data(ClaimTrack.SMALL_CLAIM);
+  }
+
+  private async buildPart36Data(claimTrack: ClaimTrack) {
+    const { civilServiceRequests } = this.requestsFactory;
+    return {
+      ...evidenceUploadApplicantDataBuilderComponents.evidenceUpload(claimTrack),
+      ...evidenceUploadApplicantDataBuilderComponents.documentSelectionPart36(claimTrack),
+      ...(await evidenceUploadApplicantDataBuilderComponents.documentUploadPart36(
+        civilServiceRequests,
+      )),
+    };
+  }
+
   protected async buildData(
     {
       claimTrack = ClaimTrack.FAST_CLAIM,

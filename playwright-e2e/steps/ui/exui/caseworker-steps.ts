@@ -64,6 +64,18 @@ export default class CaseworkerSteps extends BaseExui {
     );
   }
 
+  async ManageDocumentsPart36() {
+    const { manageDocumentsActions } = this.caseworkerActionsFactory;
+    await super.retryCCDEvent(
+      async () => {
+        await manageDocumentsActions.addPart36Document();
+      },
+      async () => {},
+      ccdEvents.MANAGE_DOCUMENTS,
+      { verifySuccessEvent: false },
+    );
+  }
+
   async ManageContactInformation() {
     const { manageContactInformationActions } = this.caseworkerActionsFactory;
 

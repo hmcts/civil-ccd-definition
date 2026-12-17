@@ -815,6 +815,40 @@ export default class ClaimantSolicitorSteps extends BaseExui {
     );
   }
 
+  async EvidenceUploadPart36Fast() {
+    const { evidenceUploadApplicantActions } = this.claimantSolicitorActionsFactory;
+    await super.retryCCDEvent(
+      async () => {
+        await evidenceUploadApplicantActions.evidenceUpload();
+        await evidenceUploadApplicantActions.documentSelectionFastTrackPart36();
+        await evidenceUploadApplicantActions.documentUploadPart36();
+        await evidenceUploadApplicantActions.submitEvidenceUpload();
+      },
+      async () => {
+        await evidenceUploadApplicantActions.evidenceUploadConfirm();
+      },
+      ccdEvents.EVIDENCE_UPLOAD_APPLICANT,
+      { verifySuccessEvent: false, expectedState: CaseState.CASE_PROGRESSION },
+    );
+  }
+
+  async EvidenceUploadPart36Small() {
+    const { evidenceUploadApplicantActions } = this.claimantSolicitorActionsFactory;
+    await super.retryCCDEvent(
+      async () => {
+        await evidenceUploadApplicantActions.evidenceUpload();
+        await evidenceUploadApplicantActions.documentSelectionSmallClaimPart36();
+        await evidenceUploadApplicantActions.documentUploadPart36();
+        await evidenceUploadApplicantActions.submitEvidenceUpload();
+      },
+      async () => {
+        await evidenceUploadApplicantActions.evidenceUploadConfirm();
+      },
+      ccdEvents.EVIDENCE_UPLOAD_APPLICANT,
+      { verifySuccessEvent: false, expectedState: CaseState.CASE_PROGRESSION },
+    );
+  }
+
   async EvidenceUploadBundle() {
     const { evidenceUploadApplicantActions } = this.claimantSolicitorActionsFactory;
     await super.retryCCDEvent(
@@ -885,36 +919,48 @@ export default class ClaimantSolicitorSteps extends BaseExui {
     );
   }
 
-  async RequestRefund() {
-    const { refundActions } = this.claimantSolicitorActionsFactory;
-    await super.retryRequestRefundEvent(
+  async SettleClaimUnspec() {
+    const { settleClaimMarkPaidFullActions } = this.claimantSolicitorActionsFactory;
+    await super.retryCCDEvent(
       async () => {
-        await refundActions.review();
-        await refundActions.issueRefund();
-        await refundActions.selectFee();
-        await refundActions.selectAmendedClaim();
-        await refundActions.enterContactInformation();
-        await refundActions.refundRequestSubmit();
+        await settleClaimMarkPaidFullActions.singleClaimant();
+        await settleClaimMarkPaidFullActions.submitSettleClaim();
       },
       async () => {
-        await refundActions.refundConfirmSubmittedPage();
+        await settleClaimMarkPaidFullActions.confirmSettleClaimMarkPaidFull();
       },
+      ccdEvents.SETTLE_CLAIM_UNSPEC,
+      { verifySuccessEvent: false, expectedState: CaseState.CASE_STAYED },
     );
   }
 
-  async AmendReturnedRefund() {
-    const { refundActions } = this.claimantSolicitorActionsFactory;
-    await super.retryRefundEvent(
+  async SettleClaimMarkPaidInFull() {
+    const { settleClaimMarkPaidFullActions } = this.claimantSolicitorActionsFactory;
+    await super.retryCCDEvent(
       async () => {
-        await refundActions.reviewRefund();
-        await refundActions.changeRefundDetails();
-        await refundActions.changeReason();
-        await refundActions.selectSystemTechnicalError();
-        await refundActions.refundRequestSubmit();
+        await settleClaimMarkPaidFullActions.singleClaimant();
+        await settleClaimMarkPaidFullActions.submitSettleClaim();
       },
       async () => {
-        await refundActions.refundConfirmSubmittedPage();
+        await settleClaimMarkPaidFullActions.confirmSettleClaimMarkPaidFull();
       },
+      ccdEvents.SETTLE_CLAIM_MARK_PAID_FULL,
+      { verifySuccessEvent: false, expectedState: CaseState.CASE_STAYED },
+    );
+  }
+
+  async CancelUnissuedClaim() {
+    const { cancelUnissuedClaimActions } = this.claimantSolicitorActionsFactory;
+    await super.retryCCDEvent(
+      async () => {
+        await cancelUnissuedClaimActions.cancelUnissuedClaimReason();
+        await cancelUnissuedClaimActions.submitCancelUnissuedClaim();
+      },
+      async () => {
+        await cancelUnissuedClaimActions.confirmCancelUnissuedClaim();
+      },
+      ccdEvents.CANCEL_UNISSUED_CLAIM,
+      { verifySuccessEvent: false, expectedState: CaseState.UNISSUED_CLAIM_CANCELLED },
     );
   }
 }

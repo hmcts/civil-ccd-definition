@@ -64,6 +64,30 @@ export default class EvidenceUploadApplicantActions extends BaseTestData {
   }
 
   @Step(classKey)
+  async documentSelectionFastTrackPart36() {
+    const { documentSelectionFastTrackClaimantPage } = this.evidenceUploadPageFactory;
+    await documentSelectionFastTrackClaimantPage.verifyContent();
+    await documentSelectionFastTrackClaimantPage.selectPart36Rejection();
+    await documentSelectionFastTrackClaimantPage.submit();
+  }
+
+  @Step(classKey)
+  async documentSelectionSmallClaimPart36() {
+    const { documentSelectionSmallClaimClaimantPage } = this.evidenceUploadPageFactory;
+    await documentSelectionSmallClaimClaimantPage.verifyContent();
+    await documentSelectionSmallClaimClaimantPage.selectPart36Rejection();
+    await documentSelectionSmallClaimClaimantPage.submit();
+  }
+
+  @Step(classKey)
+  async documentUploadPart36() {
+    const { documentUploadClaimantPage } = this.evidenceUploadPageFactory;
+    await documentUploadClaimantPage.verifyContent();
+    await documentUploadClaimantPage.addPart36Rejection();
+    await documentUploadClaimantPage.submit();
+  }
+
+  @Step(classKey)
   async submitEvidenceUpload() {
     const { evidenceUploadSubmitPage } = this.evidenceUploadPageFactory;
     await evidenceUploadSubmitPage.verifyContent();

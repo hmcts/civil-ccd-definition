@@ -5,6 +5,7 @@ import CaseworkerActionsFactory from '../../actions/ui/exui/caseworker/caseworke
 import ClaimantSolicitorActionsFactory from '../../actions/ui/exui/claimant-solicitor/claimant-solcitor-actions-factory';
 import ClaimantSolicitorGaActionsFactory from '../../actions/ui/ga-exui/claimant-solicitor/claimant-solicitor-ga-actions-factory';
 import CtscAdminActionsFactory from '../../actions/ui/exui/ctsc-admin/ctsc-admin-actions-factory';
+import CtscTeamLeaderActionsFactory from '../../actions/ui/exui/ctsc-team-leader/ctsc-team-leader-actions-factory';
 import ExuiDashboardActions from '../../actions/ui/exui/common/exui-dashboard-actions';
 import GaExuiDashboardActions from '../../actions/ui/ga-exui/common/ga-exui-dashboard-actions';
 import DefendantActionsFactory from '../../actions/ui/exui/defendant-solicitor/defendant-actions-factory';
@@ -27,6 +28,7 @@ type UiActionsFixtures = {
   _claimantSolicitorActionsFactory: ClaimantSolicitorActionsFactory;
   _claimantSolicitorGaActionsFactory: ClaimantSolicitorGaActionsFactory;
   _ctscAdminActionsFactory: CtscAdminActionsFactory;
+  _ctscTeamLeaderActionsFactory: CtscTeamLeaderActionsFactory;
   _hearingCenterAdminGaActionsFactory: HearingCenterAdminGaActionsFactory;
   _judgeGaActionsFactory: JudgeGaActionsFactory;
   _defendantActionsFactory: DefendantActionsFactory;
@@ -62,6 +64,9 @@ export const test = mergeTests(testUtils, requestFactories).extend<UiActionsFixt
   },
   _ctscAdminActionsFactory: async ({ page, _testData }, use) => {
     await use(new CtscAdminActionsFactory(page, _testData));
+  },
+  _ctscTeamLeaderActionsFactory: async ({ page, _testData }, use) => {
+    await use(new CtscTeamLeaderActionsFactory(page, _testData));
   },
   _hearingCenterAdminGaActionsFactory: async ({ page, _testData }, use) => {
     await use(new HearingCenterAdminGaActionsFactory(page, _testData));

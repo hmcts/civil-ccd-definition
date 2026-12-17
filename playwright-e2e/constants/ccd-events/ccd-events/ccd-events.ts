@@ -287,6 +287,18 @@ const ccdEvents: CCDEvents = {
     description: 'Settle this claim',
     order: 13,
   },
+  SETTLE_CLAIM_UNSPEC: {
+    id: 'SETTLE_CLAIM_UNSPEC',
+    name: 'Settle this claim',
+    description: 'Settle this claim',
+    order: 12,
+  },
+  CANCEL_UNISSUED_CLAIM: {
+    id: 'CANCEL_UNISSUED_CLAIM',
+    name: 'Cancel unissued claim',
+    description: 'Claimant cancels a claim before it is issued',
+    order: 1,
+  },
   DECISION_ON_RECONSIDERATION_REQUEST: {
     id: 'DECISION_ON_RECONSIDERATION_REQUEST',
     name: 'Decision on reconsideration',

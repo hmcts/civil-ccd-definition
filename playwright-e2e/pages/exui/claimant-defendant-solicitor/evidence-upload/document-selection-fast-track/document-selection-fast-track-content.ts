@@ -80,3 +80,8 @@ export const checkboxes = {
     selector: '#bundleSelectionEvidence-BUNDLE_UPLOAD',
   },
 };
+
+export const part36Checkbox = {
+  label: 'Without prejudice/Part 36 offers or rejections',
+  selector: '#withoutPrejudiceSelectionEvidence-PART36_REJECTION',
+};

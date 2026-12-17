@@ -26,6 +26,8 @@ import NotifyClaimDetailsSchemaBuilder from './notify-claim-details/unspec/notif
 import QueryManagementRaiseSchemaBuilder from '../common/query-management-raise/query-management-raise-schema-builder';
 import QueryManagementRespondSchemaBuilder from '../common/query-management-respond/query-management-respond-schema-builder';
 import SettleClaimSchemaBuilder from './settle-claim/lr-spec/settle-claim-schema-builder';
+import SettleClaimUnspecSchemaBuilder from './settle-claim/unspec/settle-claim-unspec-schema-builder';
+import CancelUnissuedClaimSchemaBuilder from './cancel-unissued-claim/cancel-unissued-claim-schema-builder';
 import RequestForReconsiderationSchemaBuilder from './request-for-reconsideration/lr-spec/request-for-reconsideration-schema-builder';
 import UploadMediationDocumentsSchemaBuilder from './upload-mediation-documents/lr-spec/upload-mediation-documents-schema-builder';
 import TrialReadinessSchemaBuilder from './trial-readiness/trial-readiness-schema-builder';
@@ -146,6 +148,14 @@ export default class ClaimantDefendantSolicitorSchemaBuilderFactory extends Base
 
   get settleClaimSchemaBuilder() {
     return new SettleClaimSchemaBuilder(this.testData);
+  }
+
+  get settleClaimUnspecSchemaBuilder() {
+    return new SettleClaimUnspecSchemaBuilder(this.testData);
+  }
+
+  get cancelUnissuedClaimSchemaBuilder() {
+    return new CancelUnissuedClaimSchemaBuilder(this.testData);
   }
 
   get discontinueClaimSchemaBuilder() {

@@ -9,6 +9,7 @@ const {expect, assert} = chai;
 const {waitForFinishedBusinessProcess} = require('../api/testingSupport');
 const {assignCaseRoleToUser, addUserCaseMapping, unAssignAllUsers} = require('./caseRoleAssignmentHelper');
 const apiRequest = require('./apiRequest.js');
+const {verifyPart36DocumentUploaded, verifyPart36DocumentVisibleToCitizen} = require('./part36Helper.js');
 const claimData = require('../fixtures/events/createClaimSpec.js');
 const claimDataSpecFastLRvLiP = require('../fixtures/events/cui/createClaimSpecFastTrackCui.js');
 const claimDataSpecIntLRvLiP = require('../fixtures/events/cui/createClaimSpecIntermediateTrackCui.js');
@@ -39,6 +40,7 @@ const judgeDecisionToReconsiderationRequest = require('../fixtures/events/judgeD
 const stayCase = require('../fixtures/events/stayCase');
 const manageStay = require('../fixtures/events/manageStay');
 const dismissCase = require('../fixtures/events/dismissCase');
+const cancelUnissuedClaim = require('../fixtures/events/cancelUnissuedClaim');
 const { toJSON } = require('lodash/seq');
 const sendAndReplyMessage = require('../fixtures/events/sendAndReplyMessages');
 const judgmentMarkPaidInFull = require('../fixtures/events/cui/judgmentMarkPaidInFullCui');
@@ -102,6 +104,7 @@ const data = {
   MANAGE_STAY_UPDATE: () => manageStay.manageStayRequestUpdate(),
   MANAGE_STAY_LIFT: () => manageStay.manageStayLiftStay(),
   DISMISS_CASE: () => dismissCase.dismissCase(),
+  CANCEL_UNISSUED_CLAIM: () => cancelUnissuedClaim.cancelUnissuedClaim(),
   SEND_MESSAGE: () => sendAndReplyMessage.sendMessageLr(),
   REPLY_MESSAGE: (messageCode, messageLabel) => sendAndReplyMessage.replyMessageLr(messageCode, messageLabel)
 };
@@ -187,6 +190,35 @@ const pollNotificationAudit = async (
   return [...collected.values()];
 };
 
+const collectRpaEvents = (node, found = []) => {
+  if (Array.isArray(node)) {
+    node.forEach(item => collectRpaEvents(item, found));
+  } else if (node && typeof node === 'object') {
+    if (node.eventCode !== undefined && node.eventCode !== null) {
+      found.push(node);
+    }
+    Object.values(node).forEach(value => collectRpaEvents(value, found));
+  }
+  return found;
+};
+
+const fetchRpaFeed = async (forCaseId, {unspec = false, activeJudgmentState, withoutActiveJudgment = false} = {}) => {
+  const response = await apiRequest.fetchCaseDetails(config.adminUser, forCaseId);
+  const cd = Object.assign({}, response.case_data, {ccdCaseReference: forCaseId, ccdState: response.state});
+  if (withoutActiveJudgment) {
+    delete cd.activeJudgment;
+  } else if (activeJudgmentState) {
+    cd.activeJudgment = Object.assign({}, cd.activeJudgment, {state: activeJudgmentState});
+  }
+  const rpa = unspec ? await testingSupport.getRpaJson(cd) : await testingSupport.getRpaJsonSpec(cd);
+  const events = collectRpaEvents(JSON.parse(rpa));
+  const judgmentState = cd.activeJudgment ? cd.activeJudgment.state : 'none';
+  console.log(`RPA event codes for case ${forCaseId} (state ${response.state}, activeJudgment.state ${judgmentState}): [${events.map(e => e.eventCode).join(',')}]`);
+  return {events, caseData: cd, judgmentState};
+};
+
+const londonDate = value => new Intl.DateTimeFormat('en-CA', {timeZone: 'Europe/London'}).format(new Date(value));
+
 module.exports = {
 
   /**
@@ -269,7 +301,7 @@ module.exports = {
     return apiRequest.taskActionByUser(user, taskId, 'claim');
   },
 
-  createSpecifiedClaimWithUnrepresentedRespondent: async (user, multipartyScenario, claimType, carmEnabled = false, withInterest = false) => {
+  createSpecifiedClaimWithUnrepresentedRespondent: async (user, multipartyScenario, claimType, carmEnabled = false, withInterest = false, payClaimFee = true) => {
     console.log(' Creating specified claim' + (withInterest ? ' WITH 8% interest' : ''));
     eventName = 'CREATE_CLAIM_SPEC';
     caseId = null;
@@ -297,6 +329,11 @@ module.exports = {
 
     await assertSubmittedEvent('PENDING_CASE_ISSUED');
     await waitForFinishedBusinessProcess(caseId);
+
+    if (!payClaimFee) {
+      // leave the claim unissued (PENDING_CASE_ISSUED), e.g. to cancel it
+      return caseId;
+    }
 
     await apiRequest.paymentUpdate(caseId, '/service-request-update-claim-issued',
     claimData.serviceUpdateDto(caseId, 'paid'));
@@ -507,6 +544,79 @@ module.exports = {
     assert.isTrue(rpa.length > 100 && rpa.trim().startsWith('{'), 'expected a non-empty RPA robotics JSON payload');
   },
 
+  verifyRpaEvent: async (eventCode, expectedInFeed, options = {}) => {
+    const forCaseId = options.caseId || caseId;
+    const {events, judgmentState} = await fetchRpaFeed(forCaseId, options);
+    const codes = events.map(e => String(e.eventCode));
+    if (expectedInFeed) {
+      assert.include(codes, eventCode,
+        `expected RPA event ${eventCode} for case ${forCaseId} (activeJudgment.state ${judgmentState}), got [${codes.join(',')}]`);
+    } else {
+      assert.notInclude(codes, eventCode,
+        `RPA event ${eventCode} must not be sent for case ${forCaseId} (activeJudgment.state ${judgmentState}), got [${codes.join(',')}]`);
+    }
+  },
+
+  verifyRpaMiscEvent: async (text, options = {}) => {
+    const forCaseId = options.caseId || caseId;
+    const {events} = await fetchRpaFeed(forCaseId, options);
+    const miscTexts = events.map(e => (e.eventDetails && e.eventDetails.miscText) || '');
+    assert.isTrue(miscTexts.some(t => t.endsWith(text)),
+      `expected RPA misc event "${text}" for case ${forCaseId}, got ${JSON.stringify(miscTexts)}`);
+  },
+
+  verifyRpaDefaultJudgmentNotReported: async () => {
+    const {events, judgmentState} = await fetchRpaFeed(caseId);
+    const codes = events.map(e => String(e.eventCode));
+    const judgmentRecorded = events.filter(e => e.eventDetails && e.eventDetails.miscText === 'Judgment recorded.');
+    assert.notInclude(codes, '230',
+      `default judgment must not be reported for case ${caseId} (activeJudgment.state ${judgmentState}), got [${codes.join(',')}]`);
+    assert.isEmpty(judgmentRecorded,
+      `"Judgment recorded." must not be sent for case ${caseId} (activeJudgment.state ${judgmentState})`);
+  },
+
+  verifyRpaDefaultJudgmentReported: async () => {
+    const {events, caseData} = await fetchRpaFeed(caseId);
+    const defaultJudgments = events.filter(e => String(e.eventCode) === '230');
+    assert.lengthOf(defaultJudgments, 1, `expected one default judgment (230) in the RPA feed for case ${caseId}`);
+    const judgment = caseData.activeJudgment || (caseData.historicJudgment || []).map(j => j.value).pop();
+    assert.ok(judgment && judgment.issueDate, `expected a granted judgment with an issue date on case ${caseId}`);
+    assert.equal(londonDate(defaultJudgments[0].dateReceived), judgment.issueDate,
+      `expected the default judgment (230) to be dated the issue date ${judgment.issueDate}, got ${defaultJudgments[0].dateReceived}`);
+  },
+
+  verifyDjRequestDataCleared: async () => {
+    const cd = (await apiRequest.fetchCaseDetails(config.adminUser, caseId)).case_data;
+    for (const field of ['defendantDetailsSpec', 'paymentTypePBASpec']) {
+      assert.isTrue(cd[field] === null || cd[field] === undefined, `expected ${field} cleared on case ${caseId}, got ${JSON.stringify(cd[field])}`);
+    }
+  },
+
+  addCaseNote: async (user) => {
+    await apiRequest.setupTokens(user);
+    eventName = 'ADD_CASE_NOTE';
+    caseData = await apiRequest.startEvent(eventName, caseId);
+    const caseNote = {userInput: require('../fixtures/events/addCaseNote.js').valid};
+    for (let pageId of Object.keys(caseNote.userInput)) {
+      await assertValidData(caseNote, pageId);
+    }
+    const state = (await apiRequest.fetchCaseDetails(config.adminUser, caseId)).state;
+    await assertSubmittedEvent(state);
+    await waitForFinishedBusinessProcess(caseId);
+  },
+
+  caseProceedsInCaseman: async (user) => {
+    await apiRequest.setupTokens(user);
+    eventName = 'CASE_PROCEEDS_IN_CASEMAN';
+    caseData = await apiRequest.startEvent(eventName, caseId);
+    const proceedsInCaseman = {userInput: require('../fixtures/events/caseProceedsInCasemanSpec.js').valid};
+    for (let pageId of Object.keys(proceedsInCaseman.userInput)) {
+      await assertValidData(proceedsInCaseman, pageId);
+    }
+    await assertSubmittedEvent('PROCEEDS_IN_HERITAGE_SYSTEM');
+    await waitForFinishedBusinessProcess(caseId);
+  },
+
   verifyActiveJudgmentState: async (expectedState) => {
     const aj = (await apiRequest.fetchCaseDetails(config.adminUser, caseId)).case_data.activeJudgment || {};
     console.log(`activeJudgment.state = ${aj.state} (expected ${expectedState}), case ${caseId}`);
@@ -675,6 +785,38 @@ module.exports = {
 
     caseData = await apiRequest.startEventForCitizen(eventName, caseId, payload);
     await waitForFinishedBusinessProcess(caseId);
+  },
+
+  evidenceUploadApplicantLR: async (user, uploadPart36 = false) => {
+    await apiRequest.setupTokens(user);
+    eventName = 'EVIDENCE_UPLOAD_APPLICANT';
+    caseData = await apiRequest.startEvent(eventName, caseId);
+    const track = caseData.caseProgAllocatedTrack;
+    console.log('evidence upload LR claimant for case id ' + caseId + ', track ' + track);
+
+    let uploadData = track === 'SMALL_CLAIM'
+      ? evidenceUploadApplicant.createApplicantSmallClaimsEvidenceUpload('ONE_V_ONE')
+      : evidenceUploadApplicant.createApplicantFastClaimsEvidenceUpload('ONE_V_ONE', track);
+    if (uploadPart36) {
+      uploadData = evidenceUploadApplicant.addPart36RejectionUpload(uploadData);
+    }
+    uploadData = await updateCaseDataWithPlaceholders(uploadData, await uploadDocument());
+
+    for (let pageId of Object.keys(uploadData.valid)) {
+      await assertValidData(uploadData, pageId);
+    }
+    await assertSubmittedEvent('CASE_PROGRESSION', null, false);
+    await waitForFinishedBusinessProcess(caseId);
+  },
+
+  verifyPart36DocumentUploaded: async (user) => {
+    await apiRequest.setupTokens(user);
+    await verifyPart36DocumentUploaded(user, caseId);
+  },
+
+  verifyPart36DocumentVisibleToCitizen: async (citizenUser) => {
+    await apiRequest.setupTokens(citizenUser);
+    await verifyPart36DocumentVisibleToCitizen(citizenUser, caseId);
   },
 
   evidenceUploadDefendant: async (user) => {
@@ -978,6 +1120,34 @@ module.exports = {
     const backdated = `${p.year}-${p.month}-${p.day}T${hour}:${p.minute}:${p.second}`;
     await testingSupport.updateCaseData(caseId, {'joDJCreatedDate': backdated});
     console.log(`joDJCreatedDate backdated to ${backdated} (Europe/London, ${hoursAgo}h ago)`);
+  },
+
+  setJoDJCreatedDate: async (requestedAt) => {
+    await testingSupport.updateCaseData(caseId, {'joDJCreatedDate': requestedAt});
+    console.log(`joDJCreatedDate set to ${requestedAt} (Europe/London)`);
+  },
+
+  verifyJudgmentReleasedByScheduler: async (forCaseId, expectedReleased, maxAttempts = 24, intervalMs = 5000) => {
+    let state;
+    let judgmentState;
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      const response = await apiRequest.fetchCaseDetails(config.adminUser, forCaseId);
+      const cd = response.case_data || {};
+      state = response.state;
+      judgmentState = cd.activeJudgment && cd.activeJudgment.state;
+      if (!expectedReleased || (state === 'All_FINAL_ORDERS_ISSUED' && judgmentState === 'ISSUED')) {
+        break;
+      }
+      await new Promise(resolve => setTimeout(resolve, intervalMs));
+    }
+    if (expectedReleased) {
+      assert.equal(state, 'All_FINAL_ORDERS_ISSUED', `expected case ${forCaseId} released by the scheduler, got state ${state}`);
+      assert.equal(judgmentState, 'ISSUED', `expected activeJudgment ISSUED on case ${forCaseId}, got ${judgmentState}`);
+    } else {
+      assert.equal(state, 'JUDGMENT_REQUESTED', `expected case ${forCaseId} held in the buffer, got state ${state}`);
+      assert.equal(judgmentState, 'PENDING_ISSUE', `expected activeJudgment PENDING_ISSUE on case ${forCaseId}, got ${judgmentState}`);
+    }
+    console.log(`case ${forCaseId}: state=${state}, activeJudgment.state=${judgmentState}`);
   },
 
   listSchedulers: async (user = config.applicantSolicitorUser) => {
@@ -1346,6 +1516,26 @@ module.exports = {
     await waitForFinishedBusinessProcess(caseId);
   },
 
+  cancelUnissuedClaim: async (user) => {
+    console.log('Cancel unissued claim for case id ' + caseId);
+    await apiRequest.setupTokens(user);
+    eventName = 'CANCEL_UNISSUED_CLAIM';
+
+    let returnedCaseData = await apiRequest.startEvent(eventName, caseId);
+    delete returnedCaseData['SearchCriteria'];
+    caseData = returnedCaseData;
+    let cancelData = data.CANCEL_UNISSUED_CLAIM();
+    for (let pageId of Object.keys(cancelData.userInput)) {
+      await assertValidData(cancelData, pageId);
+    }
+    await assertSubmittedEvent('UNISSUED_CLAIM_CANCELLED', {
+      header: '# This claim has been cancelled',
+      body: ''
+    }, true);
+
+    await waitForFinishedBusinessProcess(caseId);
+  },
+
   dismissCase: async (user) => {
     console.log('Dismiss case for case id ' + caseId);
     await apiRequest.setupTokens(user);
@@ -1455,7 +1645,7 @@ const assertValidData = async (data, pageId) => {
   }
   let userData;
   if (eventName === 'CREATE_SDO' || eventName === 'NotSuitable_SDO' || eventName === 'HEARING_SCHEDULED'
-  || eventName === 'GENERATE_DIRECTIONS_ORDER') {
+  || eventName === 'GENERATE_DIRECTIONS_ORDER' || eventName === 'EVIDENCE_UPLOAD_APPLICANT') {
     userData = data.valid[pageId];
   } else {
     userData = data.userInput[pageId];

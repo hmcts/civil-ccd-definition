@@ -89,6 +89,12 @@ module.exports = {
     description: 'Take case offline',
     order: 15,
   },
+  CANCEL_UNISSUED_CLAIM: {
+    id: 'CANCEL_UNISSUED_CLAIM',
+    name: 'Cancel unissued claim',
+    description: 'Cancel unissued claim',
+    order: 3,
+  },
   RESUBMIT_CLAIM: {
     id: 'RESUBMIT_CLAIM',
     name: 'Resubmit claim',
@@ -226,6 +232,12 @@ module.exports = {
     name: 'Settle this claim',
     description: 'Settle this claim',
     order: 13,
+  },
+  SETTLE_CLAIM_UNSPEC: {
+    id: 'SETTLE_CLAIM_UNSPEC',
+    name: 'Settle this claim',
+    description: 'Settle this claim',
+    order: 12,
   },
   SETTLE_CLAIM: {
     id: 'SETTLE_CLAIM',

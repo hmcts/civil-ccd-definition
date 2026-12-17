@@ -27,6 +27,8 @@ import DefaultJudgementDataBuilder from './default-judgement/unspec/default-judg
 import DefaultJudgementSpecDataBuilder from './default-judgement/lr-spec/default-judgement-spec-data-builder.ts';
 import JudgmentPaidInFullDataBuilder from './judgment-paid-in-full/lr-spec/judgment-paid-in-full-data-builder';
 import SettleClaimDataBuilder from './settle-claim/lr-spec/settle-claim-data-builder';
+import SettleClaimUnspecDataBuilder from './settle-claim/unspec/settle-claim-unspec-data-builder';
+import CancelUnissuedClaimDataBuilder from './cancel-unissued-claim/cancel-unissued-claim-data-builder';
 import DiscontinueClaimDataBuilder from './discontinue-claim/lr-spec/discontinue-claim-data-builder';
 import UploadMediationDocumentsDataBuilder from './upload-mediation-documents/lr-spec/upload-mediation-documents-data-builder';
 import TrialReadinessDataBuilder from './trial-readiness/trial-readiness-data-builder';
@@ -146,6 +148,14 @@ export default class ClaimantDefendantSolicitorDataBuilderFactory extends BaseDa
 
   get settleClaimDataBuilder() {
     return new SettleClaimDataBuilder(this.requestsFactory, this.testData);
+  }
+
+  get settleClaimUnspecDataBuilder() {
+    return new SettleClaimUnspecDataBuilder(this.requestsFactory, this.testData);
+  }
+
+  get cancelUnissuedClaimDataBuilder() {
+    return new CancelUnissuedClaimDataBuilder(this.requestsFactory, this.testData);
   }
 
   get discontinueClaimDataBuilder() {
