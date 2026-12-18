@@ -24,6 +24,22 @@ export default class InitiateGeneralApplicationDataBuilder extends BaseDataBuild
     return this.buildData({withNotice: WithNotice.YES});
   }
 
+  async buildVaryJudgementWithNoticeCS1() {
+    return this.buildData({
+      gaTypesLr: [GaTypeLr.VARY_PAYMENT_TERMS_OF_JUDGMENT],
+      withNotice: WithNotice.YES,
+    });
+  }
+
+  async buildVaryJudgementWithNoticeDS1() {
+    return this.buildData({
+      gaTypesLr: [GaTypeLr.VARY_PAYMENT_TERMS_OF_JUDGMENT],
+      withNotice: WithNotice.YES,
+      solicitorParty: partys.DEFENDANT_SOLICITOR_1,
+      solicitorUser: defendantSolicitor1User,
+    });
+  }
+
   async buildDS1() {
     return this.buildData({ solicitorParty: partys.DEFENDANT_SOLICITOR_1, solicitorUser: defendantSolicitor1User });
   }
