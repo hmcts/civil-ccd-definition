@@ -1,0 +1,37 @@
+# Runs this PR's preview with CIVIL and GENERALAPPLICATION cases kept by civil-service's decentralised runtime
+# (hmcts/civil-service#8496). The pipeline adds this file when the PR has the label pr-values:decentralised. It needs
+# a civil-service image with the runtime, from the label civilServicePr:<n>, and pr-values:enableWA for work allocation.
+civil-service:
+  java:
+    environment:
+      CIVIL_DECENTRALISED_ENABLED: true
+      # The ccd-definition/exclusions.json entry this environment loads.
+      CIVIL_DECENTRALISED_DEFINITIONS_ENVIRONMENT: preview
+      # civil-service sends the case events it queues on to this preview's CCD case events topic, which work
+      # allocation reads. ccd-message-publisher does the same for the events data store queues.
+      CCD_SERVICEBUS_ENABLED: true
+      CCD_SERVICEBUS_DESTINATION: ${SERVICE_NAME}-asb-ccd-case-events
+    secrets:
+      CCD_SERVICEBUS_CONNECTION_STRING:
+        secretRef: civil-sb-preview
+        key: connectionString
+
+ccd:
+  ccd-data-store-api:
+    java:
+      environment:
+        # A decentralised event holds a connection while civil-service runs it, then takes a second to record the
+        # result, so concurrent events can each hold one and wait for another. The chart's 10 run out in a full
+        # functional run.
+        DATA_STORE_DB_MAX_POOL_SIZE: 30
+        SPRING_APPLICATION_JSON: |
+          {
+            "ccd": {
+              "decentralised": {
+                "case-type-service-urls": {
+                  "CIVIL": "https://civil-ccd-pr-${CHANGE_ID}.preview.platform.hmcts.net",
+                  "GENERALAPPLICATION": "https://civil-ccd-pr-${CHANGE_ID}.preview.platform.hmcts.net"
+                }
+              }
+            }
+          }

@@ -1,0 +1,53 @@
+# Temporary: since the afternoon of 14 December 2026, AAT IDAM's https://idam-web-public.aat.platform.hmcts.net/o
+# discovery document gives its issuer as https://hmcts-access.aat.platform.hmcts.net/o. Spring checks the two match,
+# so every service that takes its OIDC issuer-uri from idam-web-public fails to start. This points them at
+# hmcts-access instead. The pipeline adds this file when the PR has the label pr-values:idamIssuer.
+civil-service:
+  java:
+    environment:
+      SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_OIDC_ISSUER_URI: https://hmcts-access.aat.platform.hmcts.net/o
+
+aac-manage-case-assignment:
+  java:
+    environment:
+      SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_OIDC_ISSUER_URI: https://hmcts-access.aat.platform.hmcts.net/o
+
+am-org-role-mapping-service:
+  java:
+    environment:
+      SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_OIDC_ISSUER_URI: https://hmcts-access.aat.platform.hmcts.net/o
+
+ccd-case-document-am-api:
+  java:
+    environment:
+      SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_OIDC_ISSUER_URI: https://hmcts-access.aat.platform.hmcts.net/o
+
+em-ccdorc:
+  java:
+    environment:
+      SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_OIDC_ISSUER_URI: https://hmcts-access.aat.platform.hmcts.net/o
+
+em-stitching:
+  java:
+    environment:
+      SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_OIDC_ISSUER_URI: https://hmcts-access.aat.platform.hmcts.net/o
+
+ccd:
+  am-role-assignment-service:
+    java:
+      environment:
+        SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_OIDC_ISSUER_URI: https://hmcts-access.aat.platform.hmcts.net/o
+  ccd-data-store-api:
+    java:
+      environment:
+        SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_OIDC_ISSUER_URI: https://hmcts-access.aat.platform.hmcts.net/o
+  ccd-definition-store-api:
+    java:
+      environment:
+        SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_OIDC_ISSUER_URI: https://hmcts-access.aat.platform.hmcts.net/o
+
+wa:
+  wa-task-management-api:
+    java:
+      environment:
+        SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_OIDC_ISSUER_URI: https://hmcts-access.aat.platform.hmcts.net/o
