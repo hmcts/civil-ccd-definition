@@ -161,7 +161,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@cucumber/messages@npm:32.3.1, @cucumber/messages@npm:>=31.0.0 <33":
+"@cucumber/messages@npm:35.0.0":
+  version: 35.0.0
+  resolution: "@cucumber/messages@npm:35.0.0"
+  checksum: 10/2733a6b23ca269c1838b8640481c98b094b0dc68318ae27dd6b842fca89159e860a36a524af0e597a5205527674da0b89d3ca0034ebf825e55cdb0e77ffe1866
+  languageName: node
+  linkType: hard
+
+"@cucumber/messages@npm:>=31.0.0 <33":
   version: 32.3.1
   resolution: "@cucumber/messages@npm:32.3.1"
   dependencies:
@@ -1588,7 +1595,7 @@ __metadata:
     allure-js-commons: "npm:^3.4.2"
     allure-playwright: "npm:2.15.1"
     chai: "npm:^6.0.0"
-    codeceptjs: "npm:4.2.9"
+    codeceptjs: "npm:4.2.10"
     custom-eslint-plugin: "portal:./plugins/custom-eslint-plugins"
     deep-equal-in-any-order: "npm:^2.0.0"
     dotenv: "npm:^18.0.0"
@@ -1715,15 +1722,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"codeceptjs@npm:4.2.9":
-  version: 4.2.9
-  resolution: "codeceptjs@npm:4.2.9"
+"codeceptjs@npm:4.2.10":
+  version: 4.2.10
+  resolution: "codeceptjs@npm:4.2.10"
   dependencies:
     "@codeceptjs/configure": "npm:^4.0.0-beta.4"
     "@codeceptjs/helper": "npm:2.0.4"
     "@cucumber/cucumber-expressions": "npm:18"
     "@cucumber/gherkin": "npm:38.0.0"
-    "@cucumber/messages": "npm:32.3.1"
+    "@cucumber/messages": "npm:35.0.0"
     "@jridgewell/trace-mapping": "npm:^0.3.31"
     "@modelcontextprotocol/sdk": "npm:^1.26.0"
     "@xmldom/xmldom": "npm:^0.9.12"
@@ -1742,7 +1749,7 @@ __metadata:
     escape-string-regexp: "npm:4.0.0"
     figures: "npm:3.2.0"
     fn-args: "npm:4.0.0"
-    fs-extra: "npm:11.3.3"
+    fs-extra: "npm:11.4.1"
     fuse.js: "npm:^7.0.0"
     glob: "npm:>=9.0.0 <14"
     html-minifier-terser: "npm:7.2.0"
@@ -1775,7 +1782,7 @@ __metadata:
     codeceptjs: bin/codecept.js
     codeceptjs-mcp: bin/mcp-server.js
     codeceptq: bin/codeceptq.js
-  checksum: 10/c9bfe4dce0a10f4079744288e7ed704ee2637e201979107407ddaa1058f0bc7726c11241f72da7c85555708a1e26f1ec05e0cd012a3c5df2ad939ce6aec4a563
+  checksum: 10/16a5366317bd6bd4306220dfabbddb3277449c2475bfc5341edb857e986195d8e846dd01b093d2df99fb97c19c0170e4dd4d3ab449fefb4a6a87c10b61dd98ee
   languageName: node
   linkType: hard
 
@@ -2902,14 +2909,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"fs-extra@npm:11.3.3":
-  version: 11.3.3
-  resolution: "fs-extra@npm:11.3.3"
+"fs-extra@npm:11.4.1":
+  version: 11.4.1
+  resolution: "fs-extra@npm:11.4.1"
   dependencies:
     graceful-fs: "npm:^4.2.0"
     jsonfile: "npm:^6.0.1"
     universalify: "npm:^2.0.0"
-  checksum: 10/daeaefafbebe8fa6efd2fb96fc926f2c952be5877811f00a6794f0d64e0128e3d0d93368cd328f8f063b45deacf385c40e3d931aa46014245431cd2f4f89c67a
+  checksum: 10/8805c7413442ed9e94fb25eeafd28d705e2a732deba3eeb7b43cf687ce60c94e8a298b882de38249034ca84db7d21a0e4a237a041e8141f8f24f0d5ac2c6056a
   languageName: node
   linkType: hard
 
