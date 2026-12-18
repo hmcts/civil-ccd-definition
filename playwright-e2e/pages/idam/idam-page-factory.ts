@@ -4,10 +4,15 @@ import EnterEmailPage from './enter-email/enter-email-page';
 import EnterPasswordPage from './enter-password/enter-password-page';
 import IdamCookiesBanner from './idam-cookies-banner.ts/idam-cookies-banner';
 import LoginPage from './login/login-page';
+import SimulatorLoginPage from './simulator-login/simulator-login-page';
 
 export default class IdamPageFactory extends BasePageFactory {
   get loginPage() {
     return new LoginPage(this.page);
+  }
+
+  get simulatorLoginPage() {
+    return new SimulatorLoginPage(this.page);
   }
 
   get enterEmailPage() {

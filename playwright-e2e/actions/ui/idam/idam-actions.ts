@@ -40,6 +40,7 @@ export default class IdamActions extends BaseApi {
     if (!config.runExuiAuthSetup || this.isSetupTest || !(await CookiesHelper.cookiesExist(user))) {
       const { enterEmailPage } = this.idamPageFactory;
       const { enterPasswordPage } = this.idamPageFactory;
+      const { simulatorLoginPage } = this.idamPageFactory;
       const { caseListPage, myWorkPage } = this.exuiDashboardPageFactory;
       let retries = config.idam.eventRetries;
       let firstAttempt = false;
@@ -63,13 +64,18 @@ export default class IdamActions extends BaseApi {
           // await loginPage.openManageCase();
           // await loginPage.verifyContent();
           // await loginPage.manageCaseLogin(user);
-          await enterEmailPage.openManageCase();
-          await enterEmailPage.verifyContent();
-          await enterEmailPage.enterEmail(user);
-          await enterEmailPage.submit();
-          await enterPasswordPage.verifyContent();
-          await enterPasswordPage.enterPassword(user);
-          await enterPasswordPage.submit();
+          if (config.idamSimulator) {
+            await simulatorLoginPage.openManageCase();
+            await simulatorLoginPage.login(user);
+          } else {
+            await enterEmailPage.openManageCase();
+            await enterEmailPage.verifyContent();
+            await enterEmailPage.enterEmail(user);
+            await enterEmailPage.submit();
+            await enterPasswordPage.verifyContent();
+            await enterPasswordPage.enterPassword(user);
+            await enterPasswordPage.submit();
+          }
           if(user.wa) {
             await myWorkPage.verifyUrl();
           } else {

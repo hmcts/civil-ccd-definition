@@ -9,6 +9,8 @@ dotenv.config({path: '.env.tests.local'})
 const config = {
   environment: process.env.ENVIRONMENT as Environment,
   idamStudEnabled: process.env.IDAM_STUB_ENABLED === 'true',
+  // The stack under test runs the IDAM simulator, as a local cftlib stack does, in place of IDAM.
+  idamSimulator: process.env.IDAM_SIMULATOR === 'true',
   runExuiAuthSetup: process.env.PLAYWRIGHT_RUN_EXUI_AUTH_SETUP === 'true',
   runCuiUserSetup: process.env.PLAYWRIGHT_RUN_CUI_USER_SETUP === 'true',
   runExuiUserDataSetup: process.env.PLAYWRIGHT_RUN_EXUI_USER_DATA_SETUP === 'true',

@@ -28,6 +28,7 @@ declare global {
       PLAYWRIGHT_SHOW_BROWSER_WINDOW: string;
       PLAYWRIGHT_UI_SOFT_EXPECT: string;
       IDAM_STUB_ENABLED: string;
+      IDAM_SIMULATOR: string;
       PLAYWRIGHT_RUN_ACCESSIBILITY_TESTS: string;
       S2S_SECRET: string;
       XUI_S2S_SECRET: string;
