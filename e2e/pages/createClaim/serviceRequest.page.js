@@ -93,7 +93,8 @@ module.exports = {
           const body = document.body.innerText;
           return body.includes('Payment successful') ||
             body.includes('Sorry, there is a problem with the service') ||
-            body.includes('Your PBA account cannot be found');
+            body.includes('Your PBA account cannot be found') ||
+            body.includes('enough funds in your PBA account');
         }, null, { timeout: 30000 });
 
         const body = await page.locator('body').innerText();
