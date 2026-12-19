@@ -22,10 +22,8 @@ def type = "nodejs"
 def product = "civil"
 def component = "ccd"
 def civilServiceBpmnRef = "master"
-// The civil-service ref whose ccd-definition/SOURCE_OF_TRUTH decides where this build's CCD definitions come
-// from (bin/pull-ccd-definitions-from-source-of-truth.sh). It agrees with build.gradle's sharedCcdEnvironments:
-// master on master, the branch of the same name on demo, perftest and ithc, and on a PR the civilServicePr:N
-// PR or master.
+// The civil-service ref this build copies the CCD definitions from (bin/pull-ccd-definitions-from-source-of-truth.sh)
+// before importing them into its own stacks: on a PR the civilServicePr:N PR or master, otherwise master.
 def civilServiceDefinitionsRef = "master"
 def dmnBranch = "master"
 def waStandaloneBranch = "master"
@@ -288,53 +286,19 @@ def uploadDmnDiagrams(String env) {
   }
 }
 
+// Builds and archives the preview spreadsheets. High level data setup runs only on PRs (see withPipeline below).
 def archiveCoreCaseDataDefinitions() {
-  if (env.ENVIRONMENT == 'aat') {
-    echo "current environment is ${env.ENVIRONMENT}"
-    for (PROD_ENV in ["aat", "prod"]) {
-      echo "environment is ${PROD_ENV}"
-      dir("${WORKSPACE}/bin") {
-        sh """
-          set -e
-          eval \$(./variables/load-${PROD_ENV}-environment-variables.sh)
-          ./build-release-ccd-definition.sh ${PROD_ENV}
-        """
-      }
+  dir("${WORKSPACE}/bin") {
+    sh """
+        set -e
+        eval \$(./variables/load-preview-environment-variables.sh ${CHANGE_ID})
+        ./build-release-ccd-definition.sh preview
+    """
+  }
 
-      dir("${WORKSPACE}/build") {
-        steps.archiveArtifacts artifacts: "ccd-release-config/civil-ccd-${PROD_ENV}.xlsx"
-        steps.archiveArtifacts artifacts: "ccd-release-config/civil-ga-ccd-${PROD_ENV}.xlsx"
-      }
-    }
-
-  } else if (env.ENVIRONMENT == 'preview') {
-    dir("${WORKSPACE}/bin") {
-      sh """
-          set -e
-          eval \$(./variables/load-${env.ENVIRONMENT}-environment-variables.sh ${CHANGE_ID})
-          ./build-release-ccd-definition.sh ${env.ENVIRONMENT}
-      """
-    }
-
-
-
-    dir("${WORKSPACE}/build") {
-      steps.archiveArtifacts artifacts: "ccd-release-config/civil-ccd-${env.ENVIRONMENT}.xlsx"
-      steps.archiveArtifacts artifacts: "ccd-release-config/civil-ga-ccd-${env.ENVIRONMENT}.xlsx"
-    }
-  } else {
-    dir("${WORKSPACE}/bin") {
-      sh """
-          set -e
-          eval \$(./variables/load-${env.ENVIRONMENT}-environment-variables.sh)
-          ./build-release-ccd-definition.sh ${env.ENVIRONMENT}
-        """
-    }
-
-    dir("${WORKSPACE}/build") {
-      steps.archiveArtifacts artifacts: "ccd-release-config/civil-ccd-${env.ENVIRONMENT}.xlsx"
-      steps.archiveArtifacts artifacts: "ccd-release-config/civil-ga-ccd-${env.ENVIRONMENT}.xlsx"
-    }
+  dir("${WORKSPACE}/build") {
+    steps.archiveArtifacts artifacts: "ccd-release-config/civil-ccd-preview.xlsx"
+    steps.archiveArtifacts artifacts: "ccd-release-config/civil-ga-ccd-preview.xlsx"
   }
 }
 
@@ -366,7 +330,11 @@ def getCivilServiceImage() {
 
 
 withPipeline(type, product, component) {
-  enableHighLevelDataSetup()
+  // Only PR previews: civil-service owns the Civil CCD definitions and imports them into AAT, prod, demo,
+  // perftest and ithc. This repo's AAT staging stack is imported in before('smoketest:aat').
+  onPR {
+    enableHighLevelDataSetup()
+  }
   loadVaultSecrets(secrets)
   env.PLAYWRIGHT_TEST_RESULTS_DIR = 'playwright-test-results'
   env.PLAYWRIGHT_BOOTSTRAP_TEST_RESULTS_DIR = 'civil-ccd-bootstrap'
@@ -412,16 +380,13 @@ withPipeline(type, product, component) {
   }
   onDemo {
     env.ENVIRONMENT = "demo"
-    civilServiceDefinitionsRef = "demo"
   }
   onPerftest {
     env.ENVIRONMENT = "perftest"
-    civilServiceDefinitionsRef = "perftest"
   }
 
   onIthc {
     env.ENVIRONMENT = "ithc"
-    civilServiceDefinitionsRef = "ithc"
   }
 
   before('highleveldatasetup') {
@@ -431,7 +396,7 @@ withPipeline(type, product, component) {
       text: libraryResource('uk/gov/hmcts/gradle/init.gradle')
     // Pull shared scripts from civil-service early - needed by build and import scripts
     sh "./bin/pull-latest-civil-shared.sh ${getCivilServiceSharedBranch()}"
-    // Before the definitions are built. Leaves ccd-definition/ as it is while civil-ccd-definition is the source of truth.
+    // The definitions come from civil-service; this repo has none of its own.
     sh "./bin/pull-ccd-definitions-from-source-of-truth.sh ${civilServiceDefinitionsRef}"
     yarnBuilder.yarn('setup')
     archiveCoreCaseDataDefinitions()

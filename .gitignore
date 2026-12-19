@@ -90,3 +90,7 @@ __files/
 bin/shared/*
 !bin/shared/.gitkeep
 .civil-service-sparse/
+
+# The CCD definitions live in civil-service. Jenkins copies them in here before it builds them
+# (bin/pull-ccd-definitions-from-source-of-truth.sh). Never commit them.
+/ccd-definition/

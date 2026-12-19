@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 #
-# Makes ccd-definition/civil and ccd-definition/generalapplication hold the definitions from whichever repo is
-# the source of truth for them. Jenkinsfile_CNP runs it before every stage that builds or imports them.
+# Copies the Civil CCD definitions, ccd-definition/civil and ccd-definition/generalapplication, from
+# civil-service into this checkout. civil-service is their source of truth, and this repo keeps no copy of its
+# own (ccd-definition/ is gitignored). Jenkinsfile_CNP runs it before every stage that builds or imports them,
+# and bin/build-release-ccd-definition.sh needs it run first locally.
 #
-# It runs civil-service's bin/shared/pull-ccd-definitions.sh with "-" as the civil-ccd-definition ref:
-#   - ccd-definition/SOURCE_OF_TRUTH absent at the civil-service ref: civil-ccd-definition is the source of
-#     truth, and this checkout is left exactly as it is.
-#   - present: civil/ and generalapplication/ are replaced with civil-service's at that ref.
+# It runs civil-service's bin/shared/pull-ccd-definitions.sh. The "-" tells that script never to fetch
+# definitions from civil-ccd-definition, which has none. If nothing is copied (an old civil-service branch),
+# bin/build-release-ccd-definition.sh fails on the missing folders.
 #
 # That script is fetched from civil-service master every time, not taken from bin/shared, because bin/shared
 # can come from a civilShared:<branch> label whose branch may be older than the script.

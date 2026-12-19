@@ -12,7 +12,7 @@
     "setup": "echo yarn:setup",
     "postinstall": "./bin/pull-latest-civil-shared.sh || true",
     "install-dependencies": "/usr/bin/yarn install --immutable --silent",
-    "test": "NODE_PATH=. mocha e2e/tests/unit/definitions/**/*.js",
+    "test": "echo test",
     "test:a11y": "echo test:a11y",
     "test:coverage": "echo test:coverage",
     "highLevelDataSetup": "./bin/run-high-level-data-setup.sh",

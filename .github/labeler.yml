@@ -1,5 +1,0 @@
-data-changes:
-  - changed-files:
-      - any-glob-to-any-file:
-          - ccd-definition/**/CaseField/**
-          - ccd-definition/**/ComplexTypes/**
