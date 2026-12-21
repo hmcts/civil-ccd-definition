@@ -7,6 +7,7 @@ import ClaimantSolicitorSpecSteps from '../../steps/ui/exui/claimant-solicitor-s
 import ClaimantSolcitorSteps from '../../steps/ui/exui/claimant-solicitor-steps';
 import ClaimantSolicitorGaSteps from '../../steps/ui/ga-exui/claimant-solicitor-ga-steps';
 import CtscAdminSteps from '../../steps/ui/exui/ctsc-admin-steps';
+import CtscTeamLeaderSteps from '../../steps/ui/exui/ctsc-team-leader-steps';
 import DefendantSolicitor1SpecSteps from '../../steps/ui/exui/defendant-solicitor-1-spec-steps';
 import DefendantSolicitor1Steps from '../../steps/ui/exui/defendant-solicitor-1-steps';
 import HearingCenterAdminGaSteps from '../../steps/ui/ga-exui/hearing-center-admin-ga-steps';
@@ -28,6 +29,7 @@ type UiStepsFixtures = {
   ClaimantSolicitorSpecSteps: ClaimantSolicitorSpecSteps;
   ClaimantSolicitorGaSteps: ClaimantSolicitorGaSteps;
   CtscAdminSteps: CtscAdminSteps;
+  CtscTeamLeaderSteps: CtscTeamLeaderSteps;
   HearingCenterAdminGaSteps: HearingCenterAdminGaSteps;
   JudgeGaSteps: JudgeGaSteps;
   DefendantSolicitor1Steps: DefendantSolicitor1Steps;
@@ -60,6 +62,9 @@ export const test = mergeTests(testUtils, uiActionsFactories, requestFactories).
   },
   CtscAdminSteps: async ({ _exuiDashboardActions, _idamActions, _ctscAdminActionsFactory, _requestsFactory, _testData }, use) => {
     await use(new CtscAdminSteps(_exuiDashboardActions, _idamActions, _ctscAdminActionsFactory, _requestsFactory, _testData));
+  },
+  CtscTeamLeaderSteps: async ({ _exuiDashboardActions, _idamActions, _ctscTeamLeaderActionsFactory, _requestsFactory, _testData }, use) => {
+    await use(new CtscTeamLeaderSteps(_exuiDashboardActions, _idamActions, _ctscTeamLeaderActionsFactory, _requestsFactory, _testData));
   },
   HearingCenterAdminGaSteps: async ({ _gaExuiDashboardActions, _idamActions, _hearingCenterAdminGaActionsFactory, _requestsFactory, _testData }, use) => {
     await use(new HearingCenterAdminGaSteps(_gaExuiDashboardActions, _idamActions, _hearingCenterAdminGaActionsFactory, _requestsFactory, _testData));

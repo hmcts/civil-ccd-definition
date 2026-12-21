@@ -204,7 +204,11 @@ module.exports = function () {
     grabCaseNumber: async function () {
       await this.waitForElement(CASE_HEADER);
       const caseHeader = await this.grabTextFrom(CASE_HEADER);
-      return caseHeader.split(' ')[0].split('-').join('').substring(1);
+      const match = caseHeader.match(/\b(?:\d{16}|\d{4}(?:-\d{4}){3})\b/);
+      if (!match) {
+        throw new Error('Unable to extract CCD case reference from case header');
+      }
+      return match[0].replace(/-/g, '');
     },
 
     async signOut() {

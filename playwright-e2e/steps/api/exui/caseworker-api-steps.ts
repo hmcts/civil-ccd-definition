@@ -8,6 +8,7 @@ import TestData from '../../../models/test-utils/test-data';
 import RequestsFactory from '../../../requests/requests-factory';
 import CaseworkerDataBuilderFactory from '../../../data-builders/exui/caseworker/caseworker-data-builder-factory';
 import CaseworkerSchemaBuilderFactory from '../../../schema-builders/exui/caseworker/caseworker-schema-builder-factory';
+import Part36Helper from '../../../helpers/part36-helper';
 
 @AllMethodsStep()
 export default class CaseworkerApiSteps extends BaseApi {
@@ -342,5 +343,22 @@ export default class CaseworkerApiSteps extends BaseApi {
         await caseProceedsInCasemanSchemaBuilder.build(caseDataBeforeSubmission);
       ZodHelper.safeParse(caseProceedsInCasemanSchema, this.ccdCaseData);
     });
+  }
+
+  async ManageDocumentsPart36() {
+    await this.setupApiStep(civilAdminUser);
+    const { manageDocumentsDataBuilder } = this.caseworkerDataBuilderFactory;
+    const manageDocumentsData = await manageDocumentsDataBuilder.buildData();
+    await super.submitCCDEvent(civilAdminUser, ccdEvents.MANAGE_DOCUMENTS, manageDocumentsData);
+  }
+
+  async VerifyPart36DocumentUploaded() {
+    await this.setupApiStep(civilAdminUser);
+    await Part36Helper.verifyUploaded(
+      this.requestsFactory,
+      civilAdminUser,
+      this.ccdCaseData.id,
+      'CASEWORKER',
+    );
   }
 }

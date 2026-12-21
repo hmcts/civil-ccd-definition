@@ -105,3 +105,17 @@ export const inputs = {
     },
   },
 };
+
+export const part36Rejection = {
+  container: { selector: '#documentPart36Rejection' },
+  addNew: { label: 'Add new' },
+  description: {
+    label: 'Document description',
+    selector: (documentNumber: number) =>
+      `#documentPart36Rejection_${documentNumber}_documentDescription`,
+  },
+  file: {
+    label: 'Upload a file',
+    selector: (documentNumber: number) => `#documentPart36Rejection_${documentNumber}_document`,
+  },
+};

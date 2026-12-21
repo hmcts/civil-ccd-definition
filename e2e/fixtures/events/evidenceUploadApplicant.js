@@ -1,7 +1,35 @@
 const {listElement, date} = require('../../api/dataHelper');
 const selectedOptionApp = listElement('Claimants 1 and 2');
 
+const part36RejectionDocument = () => ([{
+  value: {
+    documentDescription: 'Part 36 offer rejection letter',
+    document: {
+      document_url: '${TEST_DOCUMENT_URL}',
+      document_binary_url: '${TEST_DOCUMENT_BINARY_URL}',
+      document_filename: '${TEST_DOCUMENT_FILENAME}'
+    },
+    createdDatetime: '2023-02-06T13:11:52.466Z'
+  }
+}]);
+
 module.exports = {
+  addPart36RejectionUpload: (eventData) => {
+    const valid = eventData.valid;
+    if (valid.DocumentSelectionFastTrack) {
+      valid.DocumentSelectionFastTrack.withoutPrejudiceSelectionEvidence = ['PART36_REJECTION'];
+    }
+    if (valid.DocumentSelectionSmallClaim) {
+      valid.DocumentSelectionSmallClaim.withoutPrejudiceSelectionEvidenceSmallClaim = ['PART36_REJECTION'];
+    }
+    valid.DocumentUpload = {
+      ...valid.DocumentUpload,
+      documentPart36Rejection: part36RejectionDocument()
+    };
+    return eventData;
+  },
+
+
   createApplicantSmallClaimsEvidenceUpload: (mpScenario) => {
     switch (mpScenario) {
       case 'TWO_V_ONE': {

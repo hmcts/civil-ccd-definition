@@ -815,6 +815,40 @@ export default class ClaimantSolicitorSteps extends BaseExui {
     );
   }
 
+  async EvidenceUploadPart36Fast() {
+    const { evidenceUploadApplicantActions } = this.claimantSolicitorActionsFactory;
+    await super.retryCCDEvent(
+      async () => {
+        await evidenceUploadApplicantActions.evidenceUpload();
+        await evidenceUploadApplicantActions.documentSelectionFastTrackPart36();
+        await evidenceUploadApplicantActions.documentUploadPart36();
+        await evidenceUploadApplicantActions.submitEvidenceUpload();
+      },
+      async () => {
+        await evidenceUploadApplicantActions.evidenceUploadConfirm();
+      },
+      ccdEvents.EVIDENCE_UPLOAD_APPLICANT,
+      { verifySuccessEvent: false, expectedState: CaseState.CASE_PROGRESSION },
+    );
+  }
+
+  async EvidenceUploadPart36Small() {
+    const { evidenceUploadApplicantActions } = this.claimantSolicitorActionsFactory;
+    await super.retryCCDEvent(
+      async () => {
+        await evidenceUploadApplicantActions.evidenceUpload();
+        await evidenceUploadApplicantActions.documentSelectionSmallClaimPart36();
+        await evidenceUploadApplicantActions.documentUploadPart36();
+        await evidenceUploadApplicantActions.submitEvidenceUpload();
+      },
+      async () => {
+        await evidenceUploadApplicantActions.evidenceUploadConfirm();
+      },
+      ccdEvents.EVIDENCE_UPLOAD_APPLICANT,
+      { verifySuccessEvent: false, expectedState: CaseState.CASE_PROGRESSION },
+    );
+  }
+
   async EvidenceUploadBundle() {
     const { evidenceUploadApplicantActions } = this.claimantSolicitorActionsFactory;
     await super.retryCCDEvent(
@@ -882,39 +916,6 @@ export default class ClaimantSolicitorSteps extends BaseExui {
       },
       ccdEvents.DISCONTINUE_CLAIM_CLAIMANT,
       { verifySuccessEvent: false, expectedState: CaseState.HEARING_READINESS },
-    );
-  }
-
-  async RequestRefund() {
-    const { refundActions } = this.claimantSolicitorActionsFactory;
-    await super.retryRequestRefundEvent(
-      async () => {
-        await refundActions.review();
-        await refundActions.issueRefund();
-        await refundActions.selectFee();
-        await refundActions.selectAmendedClaim();
-        await refundActions.enterContactInformation();
-        await refundActions.refundRequestSubmit();
-      },
-      async () => {
-        await refundActions.refundConfirmSubmittedPage();
-      },
-    );
-  }
-
-  async AmendReturnedRefund() {
-    const { refundActions } = this.claimantSolicitorActionsFactory;
-    await super.retryRefundEvent(
-      async () => {
-        await refundActions.reviewRefund();
-        await refundActions.changeRefundDetails();
-        await refundActions.changeReason();
-        await refundActions.selectSystemTechnicalError();
-        await refundActions.refundRequestSubmit();
-      },
-      async () => {
-        await refundActions.refundConfirmSubmittedPage();
-      },
     );
   }
 
