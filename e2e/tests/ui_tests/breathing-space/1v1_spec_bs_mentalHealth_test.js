@@ -22,7 +22,7 @@ const liftBreathingSpaceDetails = [
   'test reason'
 ];
 
-Feature('Enter into BS Mental Health and then Exit  - 1v1 - spec').tag('@ui-breathing-space');
+Feature('Enter into BS Mental Health and then Exit  - 1v1 - spec').tag('@civil-ccd-nightly @ui-breathing-space @nonprod-definition');
 
 Scenario('01 1v1 spec with state as Awaiting Defendant Response', async ({api_spec_small, LRspec}) => {
   await api_spec_small.createClaimWithRepresentedRespondent(config.applicantSolicitorUser, 'ONE_V_ONE');
