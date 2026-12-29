@@ -45,7 +45,7 @@ if (config.runWAApiTest) {
 }
 
 Feature('1v2 UnSpec Different Solicitors fast track - Breathing Space')
-  .tag('@ui-breathing-space');
+  .tag('@civil-ccd-nightly @ui-breathing-space @nonprod-definition');
 
 Scenario('01 Claimant solicitor raises a claim against 2 defendants who have different solicitors', async ({I, api}) => {
   await api.createClaimWithRepresentedRespondent(config.applicantSolicitorUser, mpScenario);
