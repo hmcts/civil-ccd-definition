@@ -21,12 +21,28 @@ const expectedStatusMessage = (expectedStatus) => {
   return Array.isArray(expectedStatus) ? expectedStatus.join(', ') : expectedStatus;
 };
 
+// CCD answers a callback that returned errors with 422 and an empty statusText, so a failure
+// reported from statusText alone says nothing at all. The body carries the callbackErrors that
+// name the problem, so read it before throwing. Cloned so the caller can still read the stream.
+const unexpectedStatusError = async (response, expectedStatus) => {
+  let detail = '';
+  try {
+    const text = await response.clone().text();
+    if (text) {
+      detail = `, body: ${text.slice(0, 2000)}`;
+    }
+  } catch (ignored) {
+    detail = ', body: <could not be read>';
+  }
+  return new Error(`Expected status: ${expectedStatusMessage(expectedStatus)}, actual status: ${response.status}, `
+    + `message: ${response.statusText}, url: ${response.url}${detail}`);
+};
+
 const retriedRequest = async (url, headers, body, method = 'POST', expectedStatus = 200) => {
   return retry(() => {
-    return request(url, headers, body, method).then(response => {
+    return request(url, headers, body, method).then(async response => {
       if (!isExpectedStatus(response.status, expectedStatus)) {
-        throw new Error(`Expected status: ${expectedStatusMessage(expectedStatus)}, actual status: ${response.status}, `
-          + `message: ${response.statusText}, url: ${response.url}`);
+        throw await unexpectedStatusError(response, expectedStatus);
       }
       return response;
     });
@@ -35,10 +51,9 @@ const retriedRequest = async (url, headers, body, method = 'POST', expectedStatu
 
 const retriedRequestFor201 = async (url, headers, body, method = 'POST', expectedStatus = 201) => {
   return retry(() => {
-    return request(url, headers, body, method).then(response => {
+    return request(url, headers, body, method).then(async response => {
       if (!isExpectedStatus(response.status, expectedStatus)) {
-        throw new Error(`Expected status: ${expectedStatusMessage(expectedStatus)}, actual status: ${response.status}, `
-          + `message: ${response.statusText}, url: ${response.url}`);
+        throw await unexpectedStatusError(response, expectedStatus);
       }
       return response;
     });
@@ -47,10 +62,9 @@ const retriedRequestFor201 = async (url, headers, body, method = 'POST', expecte
 
 const retriedRequestFor400 = async (url, headers, body, method = 'POST', expectedStatus = 400) => {
   return retry(() => {
-    return request(url, headers, body, method).then(response => {
+    return request(url, headers, body, method).then(async response => {
       if (!isExpectedStatus(response.status, expectedStatus)) {
-        throw new Error(`Expected status: ${expectedStatusMessage(expectedStatus)}, actual status: ${response.status}, `
-          + `message: ${response.statusText}, url: ${response.url}`);
+        throw await unexpectedStatusError(response, expectedStatus);
       }
       return response;
     });
@@ -61,8 +75,7 @@ const retriedJsonRequest = async (url, headers, body, method = 'POST', expectedS
   return retry(() => {
     return request(url, headers, body, method).then(async response => {
       if (!isExpectedStatus(response.status, expectedStatus)) {
-        throw new Error(`Expected status: ${expectedStatusMessage(expectedStatus)}, actual status: ${response.status}, `
-          + `message: ${response.statusText}, url: ${response.url}`);
+        throw await unexpectedStatusError(response, expectedStatus);
       }
 
       const responseText = await response.text();
@@ -93,10 +106,9 @@ const retriedFormRequest = async (url, headers, body, method = 'POST', expectedS
       body,
       headers: headers || undefined,
       keepalive: true
-    }).then(response => {
+    }).then(async response => {
       if (!isExpectedStatus(response.status, expectedStatus)) {
-        throw new Error(`Expected status: ${expectedStatusMessage(expectedStatus)}, actual status: ${response.status}, `
-          + `message: ${response.statusText}, url: ${response.url}`);
+        throw await unexpectedStatusError(response, expectedStatus);
       }
       return response;
     });
