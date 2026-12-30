@@ -16,7 +16,6 @@ import ClaimType from '../../../constants/cases/claim-type';
 import DefendantResponseType from '../../../constants/ccd-events/ccd-events/defendant-response/defendant-response-type';
 import partys from '../../../constants/users/partys';
 import RespondentAgreed from '../../../constants/ccd-events/ccd-events/initiate-general-application/respondent-agreed';
-import RespondentAgreed from '../../../constants/ccd-events/ccd-events/initiate-general-application/respondent-agreed';
 
 @AllMethodsStep()
 export default class DefendantSolicitor1ApiSteps extends BaseApi {
