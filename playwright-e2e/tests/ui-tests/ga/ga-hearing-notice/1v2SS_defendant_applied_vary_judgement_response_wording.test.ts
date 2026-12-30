@@ -34,7 +34,7 @@ test.describe(
       await DefendantSolicitor1GaApiSteps.MakePaymentForClaimIssued();
 
       await ClaimantSolicitorGaSteps.Login();
-      await ClaimantSolicitorGaSteps.RespondToApplication(defaultConsentPrompt);
+      await ClaimantSolicitorGaSteps.RespondToApplication(defaultConsentPrompt, true);
     });
   },
 );
