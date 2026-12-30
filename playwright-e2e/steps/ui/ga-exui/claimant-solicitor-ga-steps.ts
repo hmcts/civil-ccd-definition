@@ -40,12 +40,7 @@ export default class ClaimantSolicitorGaSteps extends BaseGaExui {
         if (acceptDebtorOffer) {
           await respondToApplicationActions.respDebtorOfferScreen();
         }
-        if (expectedConsentPrompt) {
-          await respondToApplicationActions.respConsentScreen(expectedConsentPrompt);
-        }
-        if (!expectedConsentPrompt) {
-          await respondToApplicationActions.respScreen();
-        }
+        await respondToApplicationActions.respScreen(expectedConsentPrompt);
         await respondToApplicationActions.respHearingScreen();
         await respondToApplicationActions.submit();
       },

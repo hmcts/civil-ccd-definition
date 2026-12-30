@@ -3,8 +3,8 @@ import ClaimTrack from '../../../../constants/cases/claim-track';
 import ClaimType from '../../../../constants/cases/claim-type';
 import RespondentAgreed from '../../../../constants/ccd-events/ccd-events/initiate-general-application/respondent-agreed';
 
-const defaultConsentPrompt =
-  'The applicant has confirmed that you have agreed to the order that the applicant has requested the court to make. Is this correct?';
+const defendantAppliedVaryPaymentTermsPrompt =
+  'Do both defendants agree the court should make the order that the applicant has requested?';
 
 test.describe(
   '1v2 same solicitor defendant-applied Vary Payment Terms response wording',
@@ -37,7 +37,7 @@ test.describe(
       await DefendantSolicitor1GaApiSteps.MakePaymentForClaimIssued();
 
       await ClaimantSolicitorGaSteps.Login();
-      await ClaimantSolicitorGaSteps.RespondToApplication(defaultConsentPrompt, true);
+      await ClaimantSolicitorGaSteps.RespondToApplication(defendantAppliedVaryPaymentTermsPrompt, true);
     });
   },
 );
