@@ -19,6 +19,10 @@ export default class RespScreenPage extends GaExuiPage(BasePage) {
     await super.clickBySelector(radioButtons.yes.selector);
   }
 
+  async verifyConsentPrompt(prompt: string) {
+    await super.expectLabel(prompt);
+  }
+
   async submit() {
     await super.retryClickSubmit();
   }
