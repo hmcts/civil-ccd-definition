@@ -37,10 +37,11 @@ export default class ClaimantSolicitorGaSteps extends BaseGaExui {
     const { respondToApplicationActions } = this.claimantSolicitorGaActionsFactory;
     await super.retryGaCCDEvent(
       async () => {
+        if (acceptDebtorOffer) {
+          await respondToApplicationActions.respDebtorOfferScreen();
+        }
         if (expectedConsentPrompt) {
           await respondToApplicationActions.respConsentScreen(expectedConsentPrompt);
-        } else if (acceptDebtorOffer) {
-          await respondToApplicationActions.respDebtorOfferScreen();
         }
         if (!expectedConsentPrompt) {
           await respondToApplicationActions.respScreen();
