@@ -40,7 +40,17 @@ export default class IdamActions extends BaseApi {
     if (!config.runExuiAuthSetup || this.isSetupTest || !(await CookiesHelper.cookiesExist(user))) {
       await this.loginWithIdam(user);
     } else {
-      const cookies = await CookiesHelper.getCookies(user, this.isTeardownTest);
+      let cookies: Awaited<ReturnType<typeof CookiesHelper.getCookies>>;
+      try {
+        cookies = await CookiesHelper.getCookies(user, this.isTeardownTest);
+      } catch (error) {
+        if (this.isTeardownTest) throw error;
+        console.log(`Cached EXUI cookies failed for ${user.name}, falling back to IDAM login`);
+        await pageCookiesManager.cookiesSignOut();
+        await this.loginWithIdam(user);
+        return;
+      }
+
       try {
         await pageCookiesManager.cookiesLogin(user, cookies);
       } catch {
