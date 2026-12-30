@@ -7,7 +7,6 @@ import {
 import GaTypeLr from '../../../../constants/ccd-events/ccd-events/initiate-general-application/ga-type-lr';
 import GaUrgency from '../../../../constants/ccd-events/ccd-events/initiate-general-application/ga-urgency';
 import RespondentAgreed from '../../../../constants/ccd-events/ccd-events/initiate-general-application/respondent-agreed';
-import RespondentAgreed from '../../../../constants/ccd-events/ccd-events/initiate-general-application/respondent-agreed';
 import WithNotice from '../../../../constants/ccd-events/ccd-events/initiate-general-application/with-notice';
 import partys from '../../../../constants/users/partys';
 import { AllMethodsStep } from '../../../../decorators/test-steps';

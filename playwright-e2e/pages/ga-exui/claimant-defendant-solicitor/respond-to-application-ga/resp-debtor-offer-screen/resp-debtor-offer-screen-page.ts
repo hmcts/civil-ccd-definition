@@ -17,6 +17,9 @@ export default class RespDebtorOfferScreenPage extends GaExuiPage(BasePage) {
 
   async acceptOffer() {
     await super.clickByLabel(debtorOffer.accept);
+  }
+
+  async submit() {
     await super.retryClickSubmit();
   }
 }
