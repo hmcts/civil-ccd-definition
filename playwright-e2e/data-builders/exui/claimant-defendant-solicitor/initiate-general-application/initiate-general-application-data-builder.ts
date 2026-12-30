@@ -31,10 +31,11 @@ export default class InitiateGeneralApplicationDataBuilder extends BaseDataBuild
     });
   }
 
-  async buildVaryJudgementWithNoticeDS1() {
+  async buildVaryJudgementWithNoticeDS1(respondentAgreed = RespondentAgreed.NO) {
     return this.buildData({
       gaTypesLr: [GaTypeLr.VARY_PAYMENT_TERMS_OF_JUDGMENT],
       withNotice: WithNotice.YES,
+      respondentAgreed,
       solicitorParty: partys.DEFENDANT_SOLICITOR_1,
       solicitorUser: defendantSolicitor1User,
     });

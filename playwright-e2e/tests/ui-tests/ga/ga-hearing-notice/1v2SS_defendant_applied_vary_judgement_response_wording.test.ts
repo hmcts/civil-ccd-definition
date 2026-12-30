@@ -1,6 +1,7 @@
 import { test } from '../../../../playwright-fixtures';
 import ClaimTrack from '../../../../constants/cases/claim-track';
 import ClaimType from '../../../../constants/cases/claim-type';
+import RespondentAgreed from '../../../../constants/ccd-events/ccd-events/initiate-general-application/respondent-agreed';
 
 const defaultConsentPrompt =
   'The applicant has confirmed that you have agreed to the order that the applicant has requested the court to make. Is this correct?';
@@ -30,11 +31,13 @@ test.describe(
       });
       await ClaimantSolicitorApiSteps.RespondFastProceed1v2SS();
 
-      await DefendantSolicitor1ApiSteps.InitiateGeneralApplicationVaryJudgementWithNotice();
+      await DefendantSolicitor1ApiSteps.InitiateGeneralApplicationVaryJudgementWithNotice(
+        RespondentAgreed.YES,
+      );
       await DefendantSolicitor1GaApiSteps.MakePaymentForClaimIssued();
 
       await ClaimantSolicitorGaSteps.Login();
-      await ClaimantSolicitorGaSteps.RespondToApplication(defaultConsentPrompt, true);
+      await ClaimantSolicitorGaSteps.RespondToApplication(defaultConsentPrompt);
     });
   },
 );

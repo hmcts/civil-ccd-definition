@@ -15,6 +15,7 @@ import ClaimTrack from '../../../constants/cases/claim-track';
 import ClaimType from '../../../constants/cases/claim-type';
 import DefendantResponseType from '../../../constants/ccd-events/ccd-events/defendant-response/defendant-response-type';
 import partys from '../../../constants/users/partys';
+import RespondentAgreed from '../../../constants/ccd-events/ccd-events/initiate-general-application/respondent-agreed';
 
 @AllMethodsStep()
 export default class DefendantSolicitor1ApiSteps extends BaseApi {
@@ -384,14 +385,14 @@ export default class DefendantSolicitor1ApiSteps extends BaseApi {
     );
   }
 
-  async InitiateGeneralApplicationVaryJudgementWithNotice() {
+  async InitiateGeneralApplicationVaryJudgementWithNotice(respondentAgreed = RespondentAgreed.NO) {
     await this.setupApiStep(defendantSolicitor1User);
     const caseDataBeforeSubmission = structuredClone(this.ccdCaseData);
 
     const { initiateGeneralApplicationDataBuilder } =
       this.claimantDefendantSolicitorDataBuilderFactory;
     const initiateGeneralApplicationData =
-      await initiateGeneralApplicationDataBuilder.buildVaryJudgementWithNoticeDS1();
+      await initiateGeneralApplicationDataBuilder.buildVaryJudgementWithNoticeDS1(respondentAgreed);
     await super.submitCCDEvent(
       defendantSolicitor1User,
       ccdEvents.INITIATE_GENERAL_APPLICATION,
