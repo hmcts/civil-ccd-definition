@@ -15,6 +15,8 @@ import ClaimTrack from '../../../constants/cases/claim-track';
 import ClaimType from '../../../constants/cases/claim-type';
 import DefendantResponseType from '../../../constants/ccd-events/ccd-events/defendant-response/defendant-response-type';
 import partys from '../../../constants/users/partys';
+import RespondentAgreed from '../../../constants/ccd-events/ccd-events/initiate-general-application/respondent-agreed';
+import RespondentAgreed from '../../../constants/ccd-events/ccd-events/initiate-general-application/respondent-agreed';
 
 @AllMethodsStep()
 export default class DefendantSolicitor1ApiSteps extends BaseApi {
@@ -381,6 +383,40 @@ export default class DefendantSolicitor1ApiSteps extends BaseApi {
     UserAssignedCasesHelper.addAssignedCaseToUser(
       defendantSolicitor1User,
       super.getGaCCDCaseIdFromParentCase(),
+    );
+  }
+
+  async InitiateGeneralApplicationVaryJudgementWithNotice(respondentAgreed = RespondentAgreed.NO) {
+    await this.setupApiStep(defendantSolicitor1User);
+    const caseDataBeforeSubmission = structuredClone(this.ccdCaseData);
+
+    const { initiateGeneralApplicationDataBuilder } =
+      this.claimantDefendantSolicitorDataBuilderFactory;
+    const initiateGeneralApplicationData =
+      await initiateGeneralApplicationDataBuilder.buildVaryJudgementWithNoticeDS1(respondentAgreed);
+    await super.submitCCDEvent(
+      defendantSolicitor1User,
+      ccdEvents.INITIATE_GENERAL_APPLICATION,
+      initiateGeneralApplicationData,
+    );
+
+    await this.runZodValidation(async () => {
+      const { initiateGeneralApplicationSchemaBuilder } =
+        this.claimantDefendantSolicitorSchemaBuilderFactory;
+      const initiateGeneralApplicationSchema =
+        await initiateGeneralApplicationSchemaBuilder.buildDS1(caseDataBeforeSubmission);
+      ZodHelper.safeParse(initiateGeneralApplicationSchema, this.ccdCaseData);
+
+      const { initiateGeneralApplicationGaSchemaBuilder } =
+        this.claimantDefendantSolicitorSchemaBuilderFactory;
+      const initiateGeneralApplicationGaSchema =
+        await initiateGeneralApplicationGaSchemaBuilder.build();
+      ZodHelper.safeParse(initiateGeneralApplicationGaSchema, super.getGaCCDCaseData());
+    });
+
+    UserAssignedCasesHelper.addAssignedCaseToUser(
+      defendantSolicitor1User,
+      super.getGaCCDCaseData()?.id,
     );
   }
 }

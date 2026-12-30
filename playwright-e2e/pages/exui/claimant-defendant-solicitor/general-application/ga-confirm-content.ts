@@ -3,7 +3,7 @@ export const headings = {
 };
 
 export const paragraphs = {
-  paymentDue: 'Your application fee of £321.00 is now due for payment.',
+  paymentDue: 'Your application fee of £100.00 is now due for payment.',
 };
 
 export const link = {

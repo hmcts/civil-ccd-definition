@@ -7,6 +7,7 @@ import {
 import GaTypeLr from '../../../../constants/ccd-events/ccd-events/initiate-general-application/ga-type-lr';
 import GaUrgency from '../../../../constants/ccd-events/ccd-events/initiate-general-application/ga-urgency';
 import RespondentAgreed from '../../../../constants/ccd-events/ccd-events/initiate-general-application/respondent-agreed';
+import RespondentAgreed from '../../../../constants/ccd-events/ccd-events/initiate-general-application/respondent-agreed';
 import WithNotice from '../../../../constants/ccd-events/ccd-events/initiate-general-application/with-notice';
 import partys from '../../../../constants/users/partys';
 import { AllMethodsStep } from '../../../../decorators/test-steps';
@@ -22,6 +23,23 @@ export default class InitiateGeneralApplicationDataBuilder extends BaseDataBuild
 
   async buildWithNoticeCS1() {
     return this.buildData({withNotice: WithNotice.YES});
+  }
+
+  async buildVaryJudgementWithNoticeCS1() {
+    return this.buildData({
+      gaTypesLr: [GaTypeLr.VARY_PAYMENT_TERMS_OF_JUDGMENT],
+      withNotice: WithNotice.YES,
+    });
+  }
+
+  async buildVaryJudgementWithNoticeDS1(respondentAgreed = RespondentAgreed.NO) {
+    return this.buildData({
+      gaTypesLr: [GaTypeLr.VARY_PAYMENT_TERMS_OF_JUDGMENT],
+      withNotice: WithNotice.YES,
+      respondentAgreed,
+      solicitorParty: partys.DEFENDANT_SOLICITOR_1,
+      solicitorUser: defendantSolicitor1User,
+    });
   }
 
   async buildDS1() {
