@@ -6,10 +6,10 @@ import { radioButtons, subheading } from './resp-screen-content';
 
 @AllMethodsStep()
 export default class RespScreenPage extends GaExuiPage(BasePage) {
-  async verifyContent(gaCaseData: GaCCDCaseData) {
+  async verifyContent(gaCaseData: GaCCDCaseData, agreementPrompt = subheading.agreement) {
     await super.runVerifications([
       super.verifyHeadings(gaCaseData),
-      super.expectSubheading(subheading.agreement),
+      super.expectSubheading(agreementPrompt),
       super.expectSelector(radioButtons.yes.selector),
       super.expectSelector(radioButtons.no.selector),
     ]);
@@ -17,10 +17,6 @@ export default class RespScreenPage extends GaExuiPage(BasePage) {
 
   async selectYes() {
     await super.clickBySelector(radioButtons.yes.selector);
-  }
-
-  async verifyConsentPrompt(prompt: string) {
-    await super.expectLabel(prompt);
   }
 
   async submit() {
