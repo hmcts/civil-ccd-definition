@@ -933,7 +933,7 @@ export default abstract class BasePage {
       throw new ExpectError("'count' cannot be set to 0");
     }
 
-    let locator = this.page.locator('label').getByText(label, { exact: options.exact ?? true });
+    let locator = this.page.locator('label, legend').getByText(label, { exact: options.exact ?? true });
     locator = this.getNewLocator(locator, options.containerSelector, options.index, options.first);
 
     if (options.ignoreDuplicates) {
