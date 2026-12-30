@@ -38,54 +38,73 @@ export default class IdamActions extends BaseApi {
     const { pageCookiesManager } = this.pageUtilsFactory;
     await pageCookiesManager.cookiesSignOut();
     if (!config.runExuiAuthSetup || this.isSetupTest || !(await CookiesHelper.cookiesExist(user))) {
-      const { enterEmailPage } = this.idamPageFactory;
-      const { enterPasswordPage } = this.idamPageFactory;
-      const { caseListPage, myWorkPage } = this.exuiDashboardPageFactory;
-      let retries = config.idam.eventRetries;
-      let firstAttempt = false;
-      while (retries >= 0) {
-        try {
-          if(!firstAttempt) {
-            await pageCookiesManager.addIdamCookies();
-            await this.setupUserData(user);
-            await pageCookiesManager.addExuiCookies(user);
-          } else {
-            try {
-              if(user.wa) {
-                await myWorkPage.openManageCase();
-              } else {
-                await caseListPage.openManageCase();
-              }
-              break;
-              // eslint-disable-next-line no-empty
-            } catch(error) {}
-          }
-          // await loginPage.openManageCase();
-          // await loginPage.verifyContent();
-          // await loginPage.manageCaseLogin(user);
-          await enterEmailPage.openManageCase();
-          await enterEmailPage.verifyContent();
-          await enterEmailPage.enterEmail(user);
-          await enterEmailPage.submit();
-          await enterPasswordPage.verifyContent();
-          await enterPasswordPage.enterPassword(user);
-          await enterPasswordPage.submit();
-          if(user.wa) {
-            await myWorkPage.verifyUrl();
-          } else {
-            await caseListPage.verifyUrl();
-          }
-          break;
-        } catch(error) {
-          if (retries <= 0) throw error;
-          console.log(`Login user: ${user.name}, email: ${user.email}, failed, trying again (Retries left: ${retries})`);
-          retries--;
-          firstAttempt = true
-        }
-      }
+      await this.loginWithIdam(user);
     } else {
-      const cookies = await CookiesHelper.getCookies(user, this.isTeardownTest);
-      await pageCookiesManager.cookiesLogin(user, cookies);
+      let cookies: Awaited<ReturnType<typeof CookiesHelper.getCookies>>;
+      try {
+        cookies = await CookiesHelper.getCookies(user, this.isTeardownTest);
+      } catch (error) {
+        if (this.isTeardownTest) throw error;
+        console.log(`Cached EXUI cookies failed for ${user.name}, falling back to IDAM login`);
+        await pageCookiesManager.cookiesSignOut();
+        await this.loginWithIdam(user);
+        return;
+      }
+
+      try {
+        await pageCookiesManager.cookiesLogin(user, cookies);
+      } catch {
+        console.log(`Cached EXUI cookies failed for ${user.name}, falling back to IDAM login`);
+        await pageCookiesManager.cookiesSignOut();
+        await this.loginWithIdam(user);
+      }
+    }
+  }
+
+  private async loginWithIdam(user: User) {
+    const { pageCookiesManager } = this.pageUtilsFactory;
+    const { enterEmailPage, enterPasswordPage } = this.idamPageFactory;
+    const { caseListPage, myWorkPage } = this.exuiDashboardPageFactory;
+    let retries = config.idam.eventRetries;
+    let firstAttempt = false;
+    while (retries >= 0) {
+      try {
+        if (!firstAttempt) {
+          await pageCookiesManager.addIdamCookies();
+          await this.setupUserData(user);
+          await pageCookiesManager.addExuiCookies(user);
+        } else {
+          try {
+            if (user.wa) {
+              await myWorkPage.openManageCase();
+            } else {
+              await caseListPage.openManageCase();
+            }
+            break;
+            // eslint-disable-next-line no-empty
+          } catch (error) {}
+        }
+        await enterEmailPage.openManageCase();
+        await enterEmailPage.verifyContent();
+        await enterEmailPage.enterEmail(user);
+        await enterEmailPage.submit();
+        await enterPasswordPage.verifyContent();
+        await enterPasswordPage.enterPassword(user);
+        await enterPasswordPage.submit();
+        if (user.wa) {
+          await myWorkPage.verifyUrl();
+        } else {
+          await caseListPage.verifyUrl();
+        }
+        break;
+      } catch (error) {
+        if (retries <= 0) throw error;
+        console.log(
+          `Login user: ${user.name}, email: ${user.email}, failed, trying again (Retries left: ${retries})`,
+        );
+        retries--;
+        firstAttempt = true;
+      }
     }
   }
 }
