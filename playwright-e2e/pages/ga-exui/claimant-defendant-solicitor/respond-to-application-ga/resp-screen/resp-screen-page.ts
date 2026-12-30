@@ -10,8 +10,8 @@ export default class RespScreenPage extends GaExuiPage(BasePage) {
     await super.runVerifications([
       super.verifyHeadings(gaCaseData),
       super.expectSubheading(subheading.agreement),
-      super.expectLabel(radioButtons.yes.label),
-       super.expectLabel(radioButtons.no.label),
+      super.expectSelector(radioButtons.yes.selector),
+      super.expectSelector(radioButtons.no.selector),
     ]);
   }
 
