@@ -15,11 +15,18 @@ export default class RespondToApplicationGaActions extends BaseTestData {
     this.respondToApplicationGaPageFactory = respondToApplicationGaPageFactory;
   }
 
-  async respScreen() {
+  async respScreen(expectedAgreementPrompt?: string) {
     const { respScreenPage } = this.respondToApplicationGaPageFactory;
-    await respScreenPage.verifyContent(this.getGaCCDCaseData()!);
+    await respScreenPage.verifyContent(this.getGaCCDCaseData()!, expectedAgreementPrompt);
     await respScreenPage.selectYes();
     await respScreenPage.submit();
+  }
+
+  async respDebtorOfferScreen() {
+    const { respDebtorOfferScreenPage } = this.respondToApplicationGaPageFactory;
+    await respDebtorOfferScreenPage.verifyContent(this.getGaCCDCaseData()!);
+    await respDebtorOfferScreenPage.acceptOffer();
+    await respDebtorOfferScreenPage.submit();
   }
 
   async respHearingScreen() {

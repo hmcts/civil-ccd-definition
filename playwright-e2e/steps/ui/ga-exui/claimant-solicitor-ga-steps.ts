@@ -33,11 +33,21 @@ export default class ClaimantSolicitorGaSteps extends BaseGaExui {
     await super.gaExuiDashboardActions.goToGaCaseDetails();
   }
 
-  async RespondToApplication() {
+  async RespondToApplication(
+    expectedAgreementPrompt?: string,
+    acceptDebtorOffer = false,
+    showRespondentAgreementPage = true,
+    validateRespondentResponseState = true,
+  ) {
     const { respondToApplicationActions } = this.claimantSolicitorGaActionsFactory;
     await super.retryGaCCDEvent(
       async () => {
-        await respondToApplicationActions.respScreen();
+        if (acceptDebtorOffer) {
+          await respondToApplicationActions.respDebtorOfferScreen();
+        }
+        if (showRespondentAgreementPage) {
+          await respondToApplicationActions.respScreen(expectedAgreementPrompt);
+        }
         await respondToApplicationActions.respHearingScreen();
         await respondToApplicationActions.submit();
       },
@@ -45,7 +55,11 @@ export default class ClaimantSolicitorGaSteps extends BaseGaExui {
         await respondToApplicationActions.confirm();
       },
       gaCCDEvents.RESPOND_TO_APPLICATION,
-      { expectedState: GaCaseState.AWAITING_RESPONDENT_RESPONSE },
+      {
+        expectedState: validateRespondentResponseState
+          ? GaCaseState.AWAITING_RESPONDENT_RESPONSE
+          : undefined,
+      },
     );
   }
 }
