@@ -9,7 +9,7 @@ export default class RespScreenPage extends GaExuiPage(BasePage) {
   async verifyContent(gaCaseData: GaCCDCaseData, agreementPrompt = subheading.agreement) {
     await super.runVerifications([
       super.verifyHeadings(gaCaseData),
-      super.expectSubheading(agreementPrompt),
+      super.expectLabel(agreementPrompt),
       super.expectSelector(radioButtons.yes.selector),
       super.expectSelector(radioButtons.no.selector),
     ]);

@@ -3,14 +3,11 @@ import ClaimTrack from '../../../../constants/cases/claim-track';
 import ClaimType from '../../../../constants/cases/claim-type';
 import RespondentAgreed from '../../../../constants/ccd-events/ccd-events/initiate-general-application/respondent-agreed';
 
-const defendantAppliedVaryPaymentTermsPrompt =
-  'Do both defendants agree the court should make the order that the applicant has requested?';
-
 test.describe(
-  '1v2 same solicitor defendant-applied Vary Payment Terms response wording',
+  '1v2 same solicitor defendant-applied Vary Payment Terms response',
   { tag: ['@civil-service-pr', '@ui-ga-hearing-notice', '@ui-ga-response-wording'] },
   () => {
-    test('shows claimant response wording when defendants applied', async ({
+    test('does not show two-defendant response wording when defendants applied', async ({
       ClaimantSolicitorApiSteps,
       CaseRoleAssignmentApiSteps,
       DefendantSolicitor1ApiSteps,
@@ -32,12 +29,12 @@ test.describe(
       await ClaimantSolicitorApiSteps.RespondFastProceed1v2SS();
 
       await DefendantSolicitor1ApiSteps.InitiateGeneralApplicationVaryJudgementWithNotice(
-        RespondentAgreed.YES,
+        RespondentAgreed.NO,
       );
       await DefendantSolicitor1GaApiSteps.MakePaymentForClaimIssued();
 
       await ClaimantSolicitorGaSteps.Login();
-      await ClaimantSolicitorGaSteps.RespondToApplication(defendantAppliedVaryPaymentTermsPrompt, true);
+      await ClaimantSolicitorGaSteps.RespondToApplication(undefined, true, false);
     });
   },
 );
