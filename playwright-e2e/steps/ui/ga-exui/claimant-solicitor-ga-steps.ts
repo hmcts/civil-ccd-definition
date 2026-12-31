@@ -37,6 +37,7 @@ export default class ClaimantSolicitorGaSteps extends BaseGaExui {
     expectedAgreementPrompt?: string,
     acceptDebtorOffer = false,
     showRespondentAgreementPage = true,
+    validateRespondentResponseState = true,
   ) {
     const { respondToApplicationActions } = this.claimantSolicitorGaActionsFactory;
     await super.retryGaCCDEvent(
@@ -54,7 +55,11 @@ export default class ClaimantSolicitorGaSteps extends BaseGaExui {
         await respondToApplicationActions.confirm();
       },
       gaCCDEvents.RESPOND_TO_APPLICATION,
-      { expectedState: GaCaseState.AWAITING_RESPONDENT_RESPONSE },
+      {
+        expectedState: validateRespondentResponseState
+          ? GaCaseState.AWAITING_RESPONDENT_RESPONSE
+          : undefined,
+      },
     );
   }
 }
